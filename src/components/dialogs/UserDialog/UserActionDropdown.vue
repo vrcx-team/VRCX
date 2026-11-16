@@ -106,8 +106,7 @@
                             {{ t('dialog.user.actions.request_invite_with_message') }}
                             <DropdownMenuShortcut
                                 v-if="
-                                    isActionRecent(userDialog.id, 'Request Invite Message') ||
-                                    isActionRecent(userDialog.id, 'Request Invite Photo')
+                                    isAnyActionRecent(userDialog.id, ['Request Invite Message', 'Request Invite Photo'])
                                 ">
                                 <Clock class="size-3.5 text-muted-foreground" />
                             </DropdownMenuShortcut>
@@ -128,10 +127,7 @@
                                 <MessageSquare class="size-4" />
                                 {{ t('dialog.user.actions.invite_with_message') }}
                                 <DropdownMenuShortcut
-                                    v-if="
-                                        isActionRecent(userDialog.id, 'Invite Message') ||
-                                        isActionRecent(userDialog.id, 'Invite Photo')
-                                    ">
+                                    v-if="isAnyActionRecent(userDialog.id, ['Invite Message', 'Invite Photo'])">
                                     <Clock class="size-3.5 text-muted-foreground" />
                                 </DropdownMenuShortcut>
                             </DropdownMenuItem>
@@ -160,9 +156,6 @@
                     <DropdownMenuItem v-else @click="onCommand('Send Friend Request')">
                         <Plus class="size-4" />
                         {{ t('dialog.user.actions.send_friend_request') }}
-                        <DropdownMenuShortcut v-if="isActionRecent(userDialog.id, 'Send Friend Request')">
-                            <Clock class="size-3.5 text-muted-foreground" />
-                        </DropdownMenuShortcut>
                     </DropdownMenuItem>
                     <DropdownMenuItem @click="onCommand('Edit Note Memo')">
                         <Pencil class="size-4" />
@@ -324,7 +317,7 @@
     } from '../../ui/dropdown-menu';
     import { useGameStore, useLocationStore, useUserStore } from '../../../stores';
     import { useInviteChecks } from '../../../composables/useInviteChecks';
-    import { isActionRecent } from '../../../composables/useRecentActions';
+    import { isActionRecent, isAnyActionRecent } from '../../../composables/useRecentActions';
     import { invertHexColor } from '@/shared/utils';
 
     const props = defineProps({

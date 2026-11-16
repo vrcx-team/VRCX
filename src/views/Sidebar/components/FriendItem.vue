@@ -87,7 +87,7 @@
 
     import { useAppearanceSettingsStore, useFriendStore } from '../../../stores';
     import { useUserDisplay } from '../../../composables/useUserDisplay';
-    import { isActionRecent } from '../../../composables/useRecentActions';
+    import { INVITE_ACTIONS, isAnyActionRecent } from '../../../composables/useRecentActions';
 
     import '@/styles/status-icon.css';
     import { showUserDialog } from '../../../coordinators/userCoordinator';
@@ -107,15 +107,7 @@
 
     const isFriendTraveling = computed(() => props.friend.ref?.location === 'traveling');
     const isFriendActiveOrOffline = computed(() => props.friend.state === 'active' || props.friend.state === 'offline');
-    const hasRecentInviteAction = computed(
-        () =>
-            isActionRecent(props.friend.id, 'Invite') ||
-            isActionRecent(props.friend.id, 'Invite Photo') ||
-            isActionRecent(props.friend.id, 'Invite Message') ||
-            isActionRecent(props.friend.id, 'Request Invite') ||
-            isActionRecent(props.friend.id, 'Request Invite Photo') ||
-            isActionRecent(props.friend.id, 'Request Invite Message')
-    );
+    const hasRecentInviteAction = computed(() => isAnyActionRecent(props.friend.id, INVITE_ACTIONS));
 
     const friendStatusClass = computed(() => {
         return userStatusClass(props.friend.ref, props.friend.pendingOffline);
