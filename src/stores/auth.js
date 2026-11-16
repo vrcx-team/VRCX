@@ -10,6 +10,7 @@ import { AppDebug } from '../services/appConfig';
 import { authRequest } from '../api';
 import { database } from '../services/database';
 import { escapeTag } from '../shared/utils';
+import { flashWindow } from '../shared/utils/base/ui';
 import { links } from '../shared/constants/link';
 import { initWebsocket } from '../services/websocket';
 import { request } from '../services/request';
@@ -655,7 +656,7 @@ export const useAuthStore = defineStore('Auth', () => {
         if (twoFactorAuthDialogVisible.value) {
             return;
         }
-        AppApi.FlashWindow();
+        flashWindow();
         twoFactorAuthDialogVisible.value = true;
         modalStore
             .otpPrompt({
@@ -734,7 +735,7 @@ export const useAuthStore = defineStore('Auth', () => {
         if (twoFactorAuthDialogVisible.value) {
             return;
         }
-        AppApi.FlashWindow();
+        flashWindow();
         twoFactorAuthDialogVisible.value = true;
         modalStore
             .otpPrompt({

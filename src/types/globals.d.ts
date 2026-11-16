@@ -40,6 +40,7 @@ declare global {
             getClipboardText: () => Promise<string>;
             getNoUpdater: () => Promise<boolean>;
             setTrayIconNotification: (notify: boolean) => Promise<void>;
+            flashWindow: () => Promise<void>;
             setThemeSource: (source: 'system' | 'light' | 'dark') => Promise<void>;
             onSystemThemeChanged: (Function: (event: any, isDark: boolean) => void) => () => void;
             openFileDialog: () => Promise<string>;

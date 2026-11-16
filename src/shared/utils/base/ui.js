@@ -465,6 +465,14 @@ function redirectToToolsTab() {
     toast(i18n.global.t('view.tools.redirect_message'), { duration: 3000 });
 }
 
+function flashWindow() {
+    if (LINUX) {
+        window.electron.flashWindow();
+    } else {
+        AppApi.FlashWindow();
+    }
+}
+
 export {
     systemIsDarkMode,
     changeAppThemeStyle,
@@ -482,5 +490,6 @@ export {
     changeHtmlLangAttribute,
     getThemeMode,
     setSystemIsDarkMode,
-    redirectToToolsTab
+    redirectToToolsTab,
+    flashWindow
 };

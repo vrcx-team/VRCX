@@ -27,6 +27,7 @@ import { instanceRequest, queryRequest, userRequest, worldRequest } from '../api
 import { accessTypeLocaleKeyMap, instanceContentSettings } from '../shared/constants';
 import { database } from '../services/database';
 import { resolveRef } from '../shared/utils/resolveRef';
+import { flashWindow } from '../shared/utils/base/ui';
 import { useAppearanceSettingsStore } from './settings/appearance';
 import { useFriendStore } from './friend';
 import { useGroupStore } from './group';
@@ -1156,7 +1157,7 @@ export const useInstanceStore = defineStore('Instance', () => {
         notificationStore.notificationTable.data.push(noty);
         if (notificationsSettingsStore.queueReadyAlarm) {
             playQueueReadyChime();
-            AppApi.FlashWindow();
+            flashWindow();
         }
     }
 
@@ -1401,6 +1402,7 @@ export const useInstanceStore = defineStore('Instance', () => {
         addInstanceJoinHistory,
         getCurrentInstanceUserList,
         getInstanceJoinHistory,
-        getInstanceName
+        getInstanceName,
+        playQueueReadyChime
     };
 });

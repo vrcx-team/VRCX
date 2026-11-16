@@ -2,6 +2,7 @@ import { toast } from 'vue-sonner';
 import { i18n } from '../plugins/i18n';
 
 import { AppDebug } from '../services/appConfig';
+import { flashWindow } from '../shared/utils/base/ui';
 import { useAdvancedSettingsStore } from '../stores/settings/advanced';
 import { useAuthStore } from '../stores/auth';
 
@@ -43,7 +44,7 @@ export async function runHandleAutoLoginFlow({ isOnline = () => navigator.onLine
         );
         authStore.setAttemptingAutoLogin(false);
         await authStore.handleLogoutEvent();
-        AppApi.FlashWindow();
+        flashWindow();
         return;
     }
     authStore.autoLoginAttempts.add(currentTimestamp);
