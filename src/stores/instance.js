@@ -642,16 +642,12 @@ export const useInstanceStore = defineStore('Instance', () => {
             if (D.groupAccessType === 'members') {
                 params.roleIds = D.roleIds;
             }
+            if (D.ageGate && hasGroupPermission(D.groupRef, 'group-instance-age-gated-create')) {
+                params.ageGate = true;
+            }
         }
         if (D.minimumAvatarPerformance) {
             params.minimumAvatarPerformance = D.minimumAvatarPerformance;
-        }
-        const canAgeGate =
-            type === 'group'
-                ? hasGroupPermission(D.groupRef, 'group-instance-age-gated-create')
-                : userStore.currentUser.ageVerificationStatus === '18+';
-        if (D.ageGate && canAgeGate) {
-            params.ageGate = true;
         }
         if (D.displayName) {
             params.displayName = D.displayName;

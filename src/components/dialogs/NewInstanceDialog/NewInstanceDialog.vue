@@ -740,12 +740,11 @@
         instanceVibes
     } = useNewInstanceBuilder(toRef(props, 'newInstanceDialogLocationTag'));
 
-    const canAgeGate = computed(() => {
-        if (newInstanceDialog.value.accessType === 'group') {
-            return hasGroupPermission(newInstanceDialog.value.groupRef, 'group-instance-age-gated-create');
-        }
-        return currentUser.value?.ageVerificationStatus === '18+';
-    });
+    const canAgeGate = computed(
+        () =>
+            newInstanceDialog.value.accessType === 'group' &&
+            hasGroupPermission(newInstanceDialog.value.groupRef, 'group-instance-age-gated-create')
+    );
 
     const languageOptions = computed(() =>
         Object.entries(subsetOfLanguages.value ?? {}).map(([value, label]) => ({
