@@ -2665,7 +2665,8 @@
             "import_bans_placeholder": "Paste CSV or user IDs here (one per line)\nusr_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
             "import_bans_start": "Import & Ban",
             "import_bans_clear_errors": "Clear Errors",
-            "clear_user_filter": "Clear user filter",
+            "date_range": "Date Range",
+            "clear_user_filter": "Clear User Filter",
             "group_history": "Group History"
         },
         "group_roles": {

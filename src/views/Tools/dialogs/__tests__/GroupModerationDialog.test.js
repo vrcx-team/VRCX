@@ -94,4 +94,28 @@ describe('GroupModerationDialog.vue', () => {
         expect(wrapper.text()).not.toContain('grp_beta');
         expect(mocks.getGroupJoinRequests).toHaveBeenCalledTimes(2);
     });
+
+    it('ignores a load that finishes after the dialog was closed and reopened', async () => {
+        mocks.groupStore.currentUserGroups.value = new Map([['grp_a', group('grp_a', ['*'])]]);
+        let resolveOld;
+        let resolveNew;
+        mocks.getGroupJoinRequests
+            .mockReturnValueOnce(new Promise((resolve) => (resolveOld = resolve)))
+            .mockReturnValueOnce(new Promise((resolve) => (resolveNew = resolve)));
+
+        const wrapper = await mountDialog();
+        await wrapper.setProps({ visible: false });
+        await wrapper.setProps({ visible: true });
+        resolveOld({ json: new Array(5).fill({}) });
+        await flushPromises();
+
+        expect(wrapper.find('[data-testid="join-request-count"]').exists()).toBe(false);
+        expect(wrapper.vm.isLoading).toBe(true);
+
+        resolveNew({ json: new Array(2).fill({}) });
+        await flushPromises();
+
+        expect(wrapper.find('[data-testid="join-request-count"]').text()).toBe('2');
+        expect(wrapper.vm.isLoading).toBe(false);
+    });
 });

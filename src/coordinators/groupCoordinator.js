@@ -367,6 +367,9 @@ export function clearGroupMemberModerationDialog() {
     D.tables.logs.pageIndex = 0;
 }
 
+// Only the latest open may apply its group fetch, even when the same group is opened twice.
+let moderationOpenSeq = 0;
+
 /**
  * @param groupId
  * @param userId
@@ -391,8 +394,9 @@ export function showGroupMemberModerationDialog(groupId, userId = '', inviteTab 
 
     D.groupRef = {};
     D.auditLogTypes = [];
+    const seq = ++moderationOpenSeq;
     queryRequest.fetch('group.dialog', { groupId }).then((args) => {
-        if (D.id !== groupId) {
+        if (seq !== moderationOpenSeq) {
             return;
         }
         // Switch only once permissions are known: a disabled tab loses focus to Members, which then selects it.

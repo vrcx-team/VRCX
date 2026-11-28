@@ -20,7 +20,7 @@
                 <PopoverTrigger as-child>
                     <Button variant="outline" size="sm" class="h-8 shrink-0 gap-1.5" :disabled="loading">
                         <CalendarRange class="size-4" />
-                        {{ t('view.game_log.sessions.date_range') }}
+                        {{ t('dialog.group_member_moderation.date_range') }}
                         <Badge
                             v-if="startDate || endDate"
                             variant="secondary"

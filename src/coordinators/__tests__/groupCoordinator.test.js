@@ -56,4 +56,17 @@ describe('showGroupMemberModerationDialog', () => {
         expect(mocks.groupStore.groupMemberModeration).toMatchObject({ id: 'grp_b', activeTab: 'members' });
         expect(mocks.groupStore.groupMemberModeration.groupRef.id).toBe('grp_b');
     });
+
+    test('ignores an older fetch when the same group is opened again without a tab', async () => {
+        let resolveFirst;
+        mocks.fetchGroup
+            .mockReturnValueOnce(new Promise((resolve) => (resolveFirst = resolve)))
+            .mockReturnValueOnce(new Promise(() => {}));
+        showGroupMemberModerationDialog('grp_a', '', 'join');
+        showGroupMemberModerationDialog('grp_a');
+        resolveFirst(groupRef('grp_a', ['group-invites-manage']));
+        await flushPromises();
+
+        expect(mocks.groupStore.groupMemberModeration).toMatchObject({ activeTab: 'members', activeInviteTab: 'sent' });
+    });
 });
