@@ -79,6 +79,16 @@ function refetchActiveGroupScope(groupId) {
             console.error('Failed to refresh scoped group queries:', err);
         });
 }
+type GroupLogsParams = {
+    groupId: string;
+    n: number;
+    offset: number;
+    eventTypes?: string[];
+    startDate?: string;
+    endDate?: string;
+    targetIds?: string[];
+};
+
 const groupReq = {
     setGroupRepresentation(groupId: string, params: UpdateGroupRepresentation['body']) {
         return request(`groups/${groupId}/representation`, {
@@ -613,10 +623,9 @@ const groupReq = {
             return args;
         });
     },
-    getGroupLogs(params: { groupId: string; n: number; offset: number; eventTypes?: string[] }): Promise<{
-        json: Json<PaginatedGroupAuditLogList>;
-        params: { groupId: string; n: number; offset: number; eventTypes?: string[] };
-    }> {
+    getGroupLogs(
+        params: GroupLogsParams
+    ): Promise<{ json: Json<PaginatedGroupAuditLogList>; params: GroupLogsParams }> {
         return request(`groups/${params.groupId}/auditLogs`, {
             method: 'GET',
             params

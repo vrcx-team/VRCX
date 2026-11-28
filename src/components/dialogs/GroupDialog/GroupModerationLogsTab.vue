@@ -16,6 +16,46 @@
                     </SelectItem>
                 </SelectContent>
             </Select>
+            <Popover v-model:open="datePopoverOpen">
+                <PopoverTrigger as-child>
+                    <Button variant="outline" size="sm" class="h-8 shrink-0 gap-1.5" :disabled="loading">
+                        <CalendarRange class="size-4" />
+                        {{ t('view.game_log.sessions.date_range') }}
+                        <Badge
+                            v-if="startDate || endDate"
+                            variant="secondary"
+                            class="ml-0.5 h-4.5 min-w-4.5 rounded-full px-1 text-xs">
+                            1
+                        </Badge>
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent class="w-auto" side="bottom" align="end">
+                    <RangeCalendar
+                        v-model="dateRange"
+                        :locale="locale"
+                        :max-value="todayDate"
+                        :number-of-months="2"
+                        :week-starts-on="weekStartsOn" />
+                    <div class="flex justify-end gap-2 mt-3">
+                        <Button variant="outline" size="sm" @click="clearDateFilter">
+                            {{ t('common.actions.clear') }}
+                        </Button>
+                        <Button size="sm" @click="applyDateFilter">
+                            {{ t('common.actions.confirm') }}
+                        </Button>
+                    </div>
+                </PopoverContent>
+            </Popover>
+            <Badge v-if="targetIds.length" variant="secondary" class="h-8 shrink-0 gap-1">
+                {{ targetDisplayName }}
+                <button
+                    type="button"
+                    :disabled="loading"
+                    :aria-label="t('dialog.group_member_moderation.clear_user_filter')"
+                    @click="clearTargetUser">
+                    <X class="size-3" />
+                </button>
+            </Badge>
             <InputGroupField
                 v-model="tableData.filters[0].value"
                 clearable
@@ -37,10 +77,17 @@
 </template>
 
 <script setup>
-    import { RefreshCw } from 'lucide-vue-next';
+    import { CalendarRange, RefreshCw, X } from 'lucide-vue-next';
     import { computed, ref } from 'vue';
+    import { getLocalTimeZone, today } from '@internationalized/date';
+    import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
+    import dayjs from 'dayjs';
+    import { useAppearanceSettingsStore } from '@/stores';
+    import { Badge } from '@/components/ui/badge';
     import { Button } from '@/components/ui/button';
+    import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+    import { RangeCalendar } from '@/components/ui/range-calendar';
     import { Spinner } from '@/components/ui/spinner';
     import { InputGroupField } from '@/components/ui/input-group';
     import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -63,11 +110,52 @@
 
     const emit = defineEmits(['refresh', 'export']);
 
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
+    const { weekStartsOn } = storeToRefs(useAppearanceSettingsStore());
 
     const selectedAuditLogTypes = ref([]);
 
-    defineExpose({ selectedAuditLogTypes });
+    const datePopoverOpen = ref(false);
+    const todayDate = today(getLocalTimeZone());
+    const dateRange = ref(undefined);
+    const startDate = ref('');
+    const endDate = ref('');
+    const targetIds = ref([]);
+    const targetDisplayName = ref('');
+
+    function applyDateFilter() {
+        const s = dateRange.value?.start;
+        const e = dateRange.value?.end;
+        startDate.value = s ? dayjs(`${s.year}-${s.month}-${s.day}`).startOf('day').toISOString() : '';
+        endDate.value = e ? dayjs(`${e.year}-${e.month}-${e.day}`).endOf('day').toISOString() : '';
+        datePopoverOpen.value = false;
+        emit('refresh');
+    }
+
+    function clearDateFilter() {
+        dateRange.value = undefined;
+        startDate.value = '';
+        endDate.value = '';
+        datePopoverOpen.value = false;
+        emit('refresh');
+    }
+
+    /**
+     * @param {string} userId
+     * @param {string} displayName
+     */
+    function setTargetUser(userId, displayName) {
+        targetIds.value = [userId];
+        targetDisplayName.value = displayName;
+    }
+
+    function clearTargetUser() {
+        targetIds.value = [];
+        targetDisplayName.value = '';
+        emit('refresh');
+    }
+
+    defineExpose({ selectedAuditLogTypes, startDate, endDate, targetIds, setTargetUser });
 
     const logsSearch = computed(() =>
         String(props.tableData.filters?.[0]?.value ?? '')

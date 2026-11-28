@@ -450,14 +450,24 @@ export function useGroupModerationData(deps) {
     // ── Logs ─────────────────────────────────────────────────────
 
     /**
-     * @param groupId
-     * @param eventTypes
+     * @param {string} groupId
+     * @param {string[]} [eventTypes]
+     * @param {{ startDate?: string; endDate?: string; targetIds?: string[] }} [filters]
      */
-    async function getAllGroupLogs(groupId, eventTypes = []) {
+    async function getAllGroupLogs(groupId, eventTypes = [], { startDate = '', endDate = '', targetIds = [] } = {}) {
         tables.logs.data = [];
         const params = { groupId, n: 100, offset: 0 };
         if (eventTypes.length) {
             params.eventTypes = eventTypes;
+        }
+        if (startDate) {
+            params.startDate = startDate;
+        }
+        if (endDate) {
+            params.endDate = endDate;
+        }
+        if (targetIds.length) {
+            params.targetIds = targetIds;
         }
         const count = 50; // 5000 max
         isGroupMembersLoading.value = true;

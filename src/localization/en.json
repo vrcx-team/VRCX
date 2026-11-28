@@ -2657,6 +2657,7 @@
             "remove_roles": "Remove Roles",
             "add_roles": "Add Roles",
             "export_logs": "Export Logs",
+            "clear_user_filter": "Clear user filter",
             "export_bans": "Export Bans",
             "import_bans": "Import Bans",
             "import_bans_description": "Paste CSV or user IDs below. The userId column will be auto-detected from CSV headers, or all usr_ IDs will be extracted.",

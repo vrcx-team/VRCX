@@ -78,6 +78,7 @@
 
                     <template #logs>
                         <GroupModerationLogsTab
+                            :key="groupMemberModeration.id"
                             ref="logsTabRef"
                             :loading="isGroupMembersLoading"
                             :table-data="tables.logs"
@@ -359,8 +360,12 @@
         selectUserId.value = '';
     }
     function handleLogsRefresh() {
-        const eventTypes = logsTabRef.value?.selectedAuditLogTypes ?? [];
-        getAllGroupLogs(groupMemberModeration.value.id, eventTypes);
+        const tab = logsTabRef.value;
+        getAllGroupLogs(groupMemberModeration.value.id, tab?.selectedAuditLogTypes ?? [], {
+            startDate: tab?.startDate,
+            endDate: tab?.endDate,
+            targetIds: tab?.targetIds
+        });
     }
 
     function tabClick(newTab) {

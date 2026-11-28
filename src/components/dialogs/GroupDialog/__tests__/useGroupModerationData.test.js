@@ -286,6 +286,35 @@ describe('useGroupModerationData', () => {
                 })
             );
         });
+
+        test('passes date range and targetIds only when set', async () => {
+            const deps = createDeps();
+            deps.groupRequest.getGroupLogs.mockResolvedValue({
+                json: { results: [], hasNext: false },
+                params: { groupId: 'grp_test' }
+            });
+
+            const { getAllGroupLogs } = useGroupModerationData(deps);
+            await getAllGroupLogs('grp_test', [], { startDate: '', endDate: undefined, targetIds: [] });
+            expect(Object.keys(deps.groupRequest.getGroupLogs.mock.calls[0][0]).sort()).toEqual([
+                'groupId',
+                'n',
+                'offset'
+            ]);
+
+            await getAllGroupLogs('grp_test', [], {
+                startDate: '2026-01-01T00:00:00.000Z',
+                endDate: '2026-01-31T23:59:59.999Z',
+                targetIds: ['usr_1']
+            });
+            expect(deps.groupRequest.getGroupLogs.mock.calls[1][0]).toEqual(
+                expect.objectContaining({
+                    startDate: '2026-01-01T00:00:00.000Z',
+                    endDate: '2026-01-31T23:59:59.999Z',
+                    targetIds: ['usr_1']
+                })
+            );
+        });
     });
 
     describe('getAllGroupInvitesAndJoinRequests', () => {
