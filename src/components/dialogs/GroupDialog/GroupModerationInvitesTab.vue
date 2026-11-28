@@ -84,7 +84,15 @@
                         :table="joinRequestsTanstackTable"
                         :loading="loading"
                         :page-sizes="pageSizes"
-                        :total-items="joinRequestsTotalItems" />
+                        :total-items="joinRequestsTotalItems">
+                        <template #row-context-menu="{ row }">
+                            <GroupModerationRowMenu
+                                :user-id="row.original.userId"
+                                :display-name="row.original.user?.displayName ?? row.original.$displayName"
+                                :group-ref="groupRef"
+                                @show-history="(...args) => $emit('show-history', ...args)" />
+                        </template>
+                    </DataTableLayout>
                 </div>
             </template>
 
@@ -118,6 +126,7 @@
 <script setup>
     import { Button } from '@/components/ui/button';
     import { DataTableLayout } from '@/components/ui/data-table';
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
     import { RefreshCw } from 'lucide-vue-next';
     import { Spinner } from '@/components/ui/spinner';
     import { TabsUnderline } from '@/components/ui/tabs';
@@ -156,7 +165,8 @@
         'accept-invite-request',
         'reject-invite-request',
         'block-join-request',
-        'delete-blocked-request'
+        'delete-blocked-request',
+        'show-history'
     ]);
 
     const { t } = useI18n();

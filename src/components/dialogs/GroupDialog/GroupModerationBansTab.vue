@@ -43,7 +43,15 @@
             :loading="loading"
             :page-sizes="pageSizes"
             :total-items="totalItems"
-            :on-page-change="handlePageChange" />
+            :on-page-change="handlePageChange">
+            <template #row-context-menu="{ row }">
+                <GroupModerationRowMenu
+                    :user-id="row.original.userId"
+                    :display-name="row.original.user?.displayName ?? row.original.$displayName"
+                    :group-ref="groupRef"
+                    @show-history="(...args) => $emit('show-history', ...args)" />
+            </template>
+        </DataTableLayout>
     </div>
 </template>
 
@@ -55,6 +63,7 @@
     import { Spinner } from '@/components/ui/spinner';
     import { InputGroupField } from '@/components/ui/input-group';
     import { DataTableLayout } from '@/components/ui/data-table';
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
     import { hasGroupPermission } from '@/shared/utils';
     import { createColumns } from './groupMemberModerationBansColumns.jsx';
     import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
@@ -71,7 +80,7 @@
         handlePageChange: { type: Function, required: true }
     });
 
-    defineEmits(['refresh', 'select-all', 'export', 'import']);
+    defineEmits(['refresh', 'select-all', 'export', 'import', 'show-history']);
 
     const { t } = useI18n();
 

@@ -39,7 +39,8 @@
                             @search="groupMembersSearch"
                             @sort-change="setGroupMemberSortOrder"
                             @filter-change="setGroupMemberFilter"
-                            @select-all="selectAll" />
+                            @select-all="selectAll"
+                            @show-history="handleShowHistory" />
                     </template>
 
                     <template #bans>
@@ -53,7 +54,8 @@
                             @refresh="getAllGroupBans(groupMemberModeration.id)"
                             @select-all="selectAll"
                             @export="isGroupBansExportDialogVisible = true"
-                            @import="isGroupBansImportDialogVisible = true" />
+                            @import="isGroupBansImportDialogVisible = true"
+                            @show-history="handleShowHistory" />
                     </template>
 
                     <template #invites>
@@ -73,7 +75,8 @@
                             @accept-invite-request="handleAcceptInviteRequest"
                             @reject-invite-request="handleRejectInviteRequest"
                             @block-join-request="handleBlockJoinRequest"
-                            @delete-blocked-request="handleDeleteBlockedRequest" />
+                            @delete-blocked-request="handleDeleteBlockedRequest"
+                            @show-history="handleShowHistory" />
                     </template>
 
                     <template #logs>
@@ -366,6 +369,16 @@
             endDate: tab?.endDate,
             targetIds: tab?.targetIds
         });
+    }
+
+    /**
+     * @param {string} userId
+     * @param {string} displayName
+     */
+    function handleShowHistory(userId, displayName) {
+        groupMemberModeration.value.activeTab = 'logs';
+        logsTabRef.value?.setTargetUser(userId, displayName);
+        handleLogsRefresh();
     }
 
     function tabClick(newTab) {

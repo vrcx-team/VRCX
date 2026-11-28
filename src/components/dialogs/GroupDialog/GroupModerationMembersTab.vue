@@ -65,7 +65,15 @@
             :table="tanstackTable"
             :loading="loading"
             :page-sizes="pageSizes"
-            :total-items="totalItems" />
+            :total-items="totalItems">
+            <template #row-context-menu="{ row }">
+                <GroupModerationRowMenu
+                    :user-id="row.original.userId"
+                    :display-name="row.original.user?.displayName ?? row.original.$displayName"
+                    :group-ref="groupRef"
+                    @show-history="(...args) => $emit('show-history', ...args)" />
+            </template>
+        </DataTableLayout>
     </div>
 </template>
 
@@ -83,6 +91,7 @@
         DropdownMenuTrigger
     } from '@/components/ui/dropdown-menu';
     import { DataTableLayout } from '@/components/ui/data-table';
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
     import { hasGroupPermission } from '@/shared/utils';
     import { createColumns } from './groupMemberModerationMembersColumns.jsx';
     import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
@@ -104,7 +113,15 @@
         handlePageChange: { type: Function, required: true }
     });
 
-    defineEmits(['refresh', 'update:memberSearch', 'search', 'sort-change', 'filter-change', 'select-all']);
+    defineEmits([
+        'refresh',
+        'update:memberSearch',
+        'search',
+        'sort-change',
+        'filter-change',
+        'select-all',
+        'show-history'
+    ]);
 
     const { t } = useI18n();
 
