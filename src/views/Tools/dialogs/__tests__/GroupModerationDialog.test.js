@@ -29,6 +29,13 @@ vi.mock('@/components/ui/button', () => ({
     Button: { emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' }
 }));
 vi.mock('@/components/ui/data-table', () => ({ DataTableEmpty: { template: '<div data-testid="empty" />' } }));
+vi.mock('@/components/ui/input-group', () => ({
+    InputGroupSearch: {
+        props: ['modelValue'],
+        emits: ['update:modelValue'],
+        template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />'
+    }
+}));
 
 import GroupModerationDialog from '../GroupModerationDialog.vue';
 
@@ -60,5 +67,27 @@ describe('GroupModerationDialog.vue', () => {
 
         await counts[1].trigger('click');
         expect(mocks.showGroupMemberModerationDialog).toHaveBeenCalledWith('grp_few', '', 'join');
+    });
+
+    it('filters groups by name without re-fetching counts', async () => {
+        mocks.groupStore.currentUserGroups.value = new Map([
+            ['grp_alpha', group('grp_alpha', ['*'])],
+            ['grp_beta', group('grp_beta', ['*'])]
+        ]);
+        mocks.getGroupJoinRequests.mockReset().mockResolvedValue({ json: [] });
+
+        const wrapper = mount(GroupModerationDialog, {
+            props: { visible: false },
+            global: { stubs: { TooltipWrapper: { template: '<div><slot /></div>' } } }
+        });
+        await wrapper.setProps({ visible: true });
+        await flushPromises();
+
+        await wrapper.find('input').setValue(' ALP ');
+        await flushPromises();
+
+        expect(wrapper.text()).toContain('grp_alpha');
+        expect(wrapper.text()).not.toContain('grp_beta');
+        expect(mocks.getGroupJoinRequests).toHaveBeenCalledTimes(2);
     });
 });

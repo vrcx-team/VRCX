@@ -5,16 +5,21 @@
                 <DialogTitle>{{ t('dialog.group_moderation.header') }}</DialogTitle>
             </DialogHeader>
 
-            <div class="flex items-center">
-                <Button size="sm" variant="outline" class="ml-auto" :disabled="isLoading" @click="loadCounts">
+            <div class="flex items-center gap-2">
+                <InputGroupSearch
+                    v-model="search"
+                    size="sm"
+                    class="flex-1"
+                    :placeholder="t('dialog.group_moderation.search_placeholder')" />
+                <Button size="sm" variant="outline" :disabled="isLoading" @click="loadCounts">
                     <RefreshCw class="size-4" :class="{ 'animate-spin': isLoading }" />
                 </Button>
             </div>
 
             <div class="max-h-[60vh] overflow-y-auto">
-                <DataTableEmpty v-if="!groups.length" type="nodata" />
+                <DataTableEmpty v-if="!filteredGroups.length" type="nodata" />
                 <div
-                    v-for="group in groups"
+                    v-for="group in filteredGroups"
                     :key="group.id"
                     class="flex items-center gap-3 border-b py-2 last:border-b-0">
                     <Avatar class="size-9 flex-none">
@@ -54,6 +59,7 @@
     import { computed, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
     import { DataTableEmpty } from '@/components/ui/data-table';
+    import { InputGroupSearch } from '@/components/ui/input-group';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
@@ -79,6 +85,11 @@
     const groups = computed(() =>
         Array.from(currentUserGroups.value.values()).filter((group) => hasGroupModerationPermission(group))
     );
+    const search = ref('');
+    const filteredGroups = computed(() => {
+        const q = search.value.trim().toLowerCase();
+        return q ? groups.value.filter((group) => group.name?.toLowerCase().includes(q)) : groups.value;
+    });
     /** @type {import('vue').Ref<Record<string, number | string>>} */
     const counts = ref({});
     const isLoading = ref(false);
