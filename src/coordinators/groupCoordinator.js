@@ -392,6 +392,9 @@ export function showGroupMemberModerationDialog(groupId, userId = '', inviteTab 
     D.groupRef = {};
     D.auditLogTypes = [];
     queryRequest.fetch('group.dialog', { groupId }).then((args) => {
+        if (D.id !== groupId) {
+            return;
+        }
         // Switch only once permissions are known: a disabled tab loses focus to Members, which then selects it.
         if (inviteTab && hasGroupPermission(args.ref, 'group-invites-manage')) {
             D.activeTab = 'invites';

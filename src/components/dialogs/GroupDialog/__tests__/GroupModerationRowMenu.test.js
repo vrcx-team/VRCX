@@ -26,11 +26,14 @@ import GroupModerationRowMenu from '../GroupModerationRowMenu.vue';
 
 function mountMenu(permissions) {
     return mount(GroupModerationRowMenu, {
-        props: { userId: 'usr_1', displayName: 'Alice', groupRef: { myMember: { permissions } } }
+        props: {
+            member: { userId: 'usr_1', user: { displayName: 'Alice' } },
+            groupRef: { myMember: { permissions } }
+        }
     });
 }
 
-describe('GroupModerationRowMenu', () => {
+describe('GroupModerationRowMenu.vue', () => {
     test('history emits show-history and report opens the report dialog', async () => {
         const wrapper = mountMenu(['group-audit-view']);
         const [history, report] = wrapper.findAll('.menu-item');

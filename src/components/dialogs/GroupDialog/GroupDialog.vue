@@ -755,6 +755,7 @@
 
     const { groupDialogCommand } = useGroupDialogCommands(groupDialog, {
         t,
+        toast,
         modalStore,
         currentUser,
         showGroupDialog,

@@ -198,6 +198,21 @@ describe('useGroupModerationData', () => {
             expect(deps.groupRequest.getGroupBans).toHaveBeenCalledTimes(2);
         });
 
+        test('stops without touching the table when the group changes mid-load', async () => {
+            const deps = createDeps();
+            deps.groupRequest.getGroupBans.mockImplementation(async (params) => {
+                deps.groupMemberModeration.value.id = 'grp_other';
+                deps.tables.bans.data = [{ userId: 'usr_other_group' }];
+                return { json: [{ userId: 'usr_old' }], params };
+            });
+
+            const { getAllGroupBans } = useGroupModerationData(deps);
+            await getAllGroupBans('grp_test');
+
+            expect(deps.groupRequest.getGroupBans).toHaveBeenCalledTimes(1);
+            expect(deps.tables.bans.data.map((b) => b.userId)).toEqual(['usr_other_group']);
+        });
+
         test('skips data from wrong group', async () => {
             const deps = createDeps();
             deps.groupRequest.getGroupBans.mockResolvedValue({
@@ -314,6 +329,42 @@ describe('useGroupModerationData', () => {
                     targetIds: ['usr_1']
                 })
             );
+        });
+
+        test('a newer load wins over an older one that finishes later', async () => {
+            const deps = createDeps();
+            let resolveOld;
+            deps.groupRequest.getGroupLogs
+                .mockReturnValueOnce(new Promise((resolve) => (resolveOld = resolve)))
+                .mockResolvedValueOnce({
+                    json: { results: [{ id: 'log_new' }], hasNext: false },
+                    params: { groupId: 'grp_test' }
+                });
+
+            const { getAllGroupLogs, isGroupMembersLoading } = useGroupModerationData(deps);
+            const oldLoad = getAllGroupLogs('grp_test');
+            await getAllGroupLogs('grp_test', [], { targetIds: ['usr_1'] });
+            resolveOld({ json: { results: [{ id: 'log_old' }], hasNext: false }, params: { groupId: 'grp_test' } });
+            await oldLoad;
+
+            expect(deps.tables.logs.data.map((l) => l.id)).toEqual(['log_new']);
+            expect(isGroupMembersLoading.value).toBe(false);
+        });
+
+        test('stops without touching the table when the group changes mid-load', async () => {
+            const deps = createDeps();
+            deps.tables.logs.data = [{ id: 'log_other_group' }];
+            deps.groupRequest.getGroupLogs.mockImplementation(async (params) => {
+                deps.groupMemberModeration.value.id = 'grp_other';
+                deps.tables.logs.data = [{ id: 'log_other_group' }];
+                return { json: { results: [{ id: 'log_old' }], hasNext: true }, params };
+            });
+
+            const { getAllGroupLogs } = useGroupModerationData(deps);
+            await getAllGroupLogs('grp_test');
+
+            expect(deps.groupRequest.getGroupLogs).toHaveBeenCalledTimes(1);
+            expect(deps.tables.logs.data.map((l) => l.id)).toEqual(['log_other_group']);
         });
     });
 

@@ -298,7 +298,7 @@ export function useGroupModerationData(deps) {
                 const args = await groupRequest.getGroupBans(params);
                 if (args && args.json) {
                     if (groupMemberModeration.value.id !== args.params.groupId) {
-                        continue;
+                        return;
                     }
                     args.json.forEach((json) => {
                         const ref = applyGroupMember(json);
@@ -449,12 +449,14 @@ export function useGroupModerationData(deps) {
 
     // ── Logs ─────────────────────────────────────────────────────
 
+    let logsLoadId = 0;
     /**
      * @param {string} groupId
      * @param {string[]} [eventTypes]
      * @param {{ startDate?: string; endDate?: string; targetIds?: string[] }} [filters]
      */
     async function getAllGroupLogs(groupId, eventTypes = [], { startDate = '', endDate = '', targetIds = [] } = {}) {
+        const loadId = ++logsLoadId;
         tables.logs.data = [];
         const params = { groupId, n: 100, offset: 0 };
         if (eventTypes.length) {
@@ -475,9 +477,13 @@ export function useGroupModerationData(deps) {
         try {
             for (let i = 0; i < count; i++) {
                 const args = await groupRequest.getGroupLogs(params);
+                // a newer load (e.g. a different filter) replaced this one
+                if (loadId !== logsLoadId) {
+                    return;
+                }
                 if (args) {
                     if (groupMemberModeration.value.id !== args.params.groupId) {
-                        continue;
+                        return;
                     }
                     for (const json of args.json.results) {
                         const existsInData = newData.some((dataItem) => dataItem.id === json.id);
@@ -498,7 +504,9 @@ export function useGroupModerationData(deps) {
         } catch {
             toast.error('Failed to get group logs');
         } finally {
-            isGroupMembersLoading.value = false;
+            if (loadId === logsLoadId) {
+                isGroupMembersLoading.value = false;
+            }
         }
     }
 

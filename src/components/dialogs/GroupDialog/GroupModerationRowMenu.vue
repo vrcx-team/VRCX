@@ -16,19 +16,21 @@
 
 <script setup>
     import { Flag, History } from 'lucide-vue-next';
+    import { computed } from 'vue';
     import { useI18n } from 'vue-i18n';
     import { ContextMenuContent, ContextMenuItem } from '@/components/ui/context-menu';
     import { useModerationStore } from '@/stores';
     import { hasGroupPermission } from '@/shared/utils';
 
-    defineProps({
-        userId: { type: String, required: true },
-        displayName: { type: String, default: '' },
+    const props = defineProps({
+        member: { type: Object, required: true },
         groupRef: { type: Object, default: () => ({}) }
     });
 
     const emit = defineEmits(['show-history']);
 
     const { t } = useI18n();
+    const userId = computed(() => props.member.userId);
+    const displayName = computed(() => props.member.user?.displayName ?? props.member.$displayName);
     const { showModerationReportDialog } = useModerationStore();
 </script>

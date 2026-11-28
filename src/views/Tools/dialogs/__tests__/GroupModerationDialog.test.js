@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 
 const mocks = vi.hoisted(() => ({
@@ -41,7 +41,21 @@ import GroupModerationDialog from '../GroupModerationDialog.vue';
 
 const group = (id, permissions) => ({ id, name: id, myMember: { permissions } });
 
+async function mountDialog() {
+    const wrapper = mount(GroupModerationDialog, {
+        props: { visible: false },
+        global: { stubs: { TooltipWrapper: { template: '<div><slot /></div>' } } }
+    });
+    await wrapper.setProps({ visible: true });
+    await flushPromises();
+    return wrapper;
+}
+
 describe('GroupModerationDialog.vue', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
     it('loads join request counts for groups with invite permission, capped at 100+', async () => {
         mocks.groupStore.currentUserGroups.value = new Map([
             ['grp_full', group('grp_full', ['group-invites-manage'])],
@@ -53,12 +67,7 @@ describe('GroupModerationDialog.vue', () => {
             Promise.resolve({ json: new Array(groupId === 'grp_full' ? 100 : 3).fill({}) })
         );
 
-        const wrapper = mount(GroupModerationDialog, {
-            props: { visible: false },
-            global: { stubs: { TooltipWrapper: { template: '<div><slot /></div>' } } }
-        });
-        await wrapper.setProps({ visible: true });
-        await flushPromises();
+        const wrapper = await mountDialog();
 
         expect(mocks.getGroupJoinRequests.mock.calls.map(([p]) => p.groupId)).toEqual(['grp_full', 'grp_few']);
         expect(wrapper.text()).not.toContain('grp_member');
@@ -74,14 +83,9 @@ describe('GroupModerationDialog.vue', () => {
             ['grp_alpha', group('grp_alpha', ['*'])],
             ['grp_beta', group('grp_beta', ['*'])]
         ]);
-        mocks.getGroupJoinRequests.mockReset().mockResolvedValue({ json: [] });
+        mocks.getGroupJoinRequests.mockResolvedValue({ json: [] });
 
-        const wrapper = mount(GroupModerationDialog, {
-            props: { visible: false },
-            global: { stubs: { TooltipWrapper: { template: '<div><slot /></div>' } } }
-        });
-        await wrapper.setProps({ visible: true });
-        await flushPromises();
+        const wrapper = await mountDialog();
 
         await wrapper.find('input').setValue(' ALP ');
         await flushPromises();

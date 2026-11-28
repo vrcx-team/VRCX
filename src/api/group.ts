@@ -79,6 +79,7 @@ function refetchActiveGroupScope(groupId) {
             console.error('Failed to refresh scoped group queries:', err);
         });
 }
+
 type GroupLogsParams = {
     groupId: string;
     n: number;

@@ -3,14 +3,6 @@ import { ref } from 'vue';
 
 import { useGroupDialogCommands } from '../useGroupDialogCommands';
 
-const mocks = vi.hoisted(() => ({
-    toastSuccess: vi.fn()
-}));
-
-vi.mock('vue-sonner', () => ({
-    toast: { success: (...args) => mocks.toastSuccess(...args) }
-}));
-
 vi.mock('../../../../shared/utils', () => ({
     copyToClipboard: vi.fn()
 }));
@@ -29,6 +21,7 @@ function createGroupDialog(overrides = {}) {
 function createDeps(overrides = {}) {
     return {
         t: vi.fn((key) => key),
+        toast: { success: vi.fn() },
         modalStore: {
             confirm: vi.fn().mockResolvedValue({ ok: true })
         },
@@ -120,7 +113,7 @@ describe('useGroupDialogCommands', () => {
         });
     });
 
-    it('Cancel Group Transfer confirms, cancels and refreshes the group', async () => {
+    it('Cancel Group Transfer confirms and cancels the transfer', async () => {
         const groupDialog = createGroupDialog();
         const deps = createDeps();
         const { groupDialogCommand } = useGroupDialogCommands(groupDialog, deps);
@@ -131,10 +124,7 @@ describe('useGroupDialogCommands', () => {
             expect(deps.groupRequest.cancelGroupTransfer).toHaveBeenCalledWith({
                 groupId: 'grp_123'
             });
-            expect(mocks.toastSuccess).toHaveBeenCalledWith('message.group.transfer_cancelled');
-            expect(deps.showGroupDialog).toHaveBeenCalledWith('grp_123', {
-                forceRefresh: true
-            });
+            expect(deps.toast.success).toHaveBeenCalledWith('message.group.transfer_cancelled');
         });
     });
 

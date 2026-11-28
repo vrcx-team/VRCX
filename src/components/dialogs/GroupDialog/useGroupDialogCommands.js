@@ -1,5 +1,3 @@
-import { toast } from 'vue-sonner';
-
 import { copyToClipboard } from '../../../shared/utils';
 
 /**
@@ -9,6 +7,7 @@ import { copyToClipboard } from '../../../shared/utils';
  * @param {import('vue').Ref} groupDialog - Reactive ref to the group dialog state
  * @param {object} deps - External dependencies
  * @param deps.t
+ * @param deps.toast
  * @param deps.modalStore
  * @param deps.currentUser
  * @param deps.showGroupDialog
@@ -29,6 +28,7 @@ export function useGroupDialogCommands(
     groupDialog,
     {
         t,
+        toast,
         modalStore,
         currentUser,
         showGroupDialog,
@@ -148,11 +148,8 @@ export function useGroupDialogCommands(
                     description: t('confirm.cancel_group_transfer')
                 }),
                 handler: (id) => {
-                    groupRequest.cancelGroupTransfer({ groupId: id }).then((args) => {
+                    groupRequest.cancelGroupTransfer({ groupId: id }).then(() => {
                         toast.success(t('message.group.transfer_cancelled'));
-                        if (groupDialog.value.visible && groupDialog.value.id === args.params.groupId) {
-                            showGroupDialog(args.params.groupId, { forceRefresh: true });
-                        }
                     });
                 }
             }

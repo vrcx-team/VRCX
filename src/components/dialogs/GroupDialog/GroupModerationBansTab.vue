@@ -46,8 +46,7 @@
             :on-page-change="handlePageChange">
             <template #row-context-menu="{ row }">
                 <GroupModerationRowMenu
-                    :user-id="row.original.userId"
-                    :display-name="row.original.user?.displayName ?? row.original.$displayName"
+                    :member="row.original"
                     :group-ref="groupRef"
                     @show-history="(...args) => $emit('show-history', ...args)" />
             </template>
