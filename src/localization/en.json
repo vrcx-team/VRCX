@@ -477,7 +477,8 @@
                 "invite": "Invite",
                 "decline": "Decline",
                 "delete_log": "Delete log",
-                "decline_with_message": "Decline with message"
+                "decline_with_message": "Decline with message",
+                "open_moderation": "Open moderation"
             },
             "filters": {
                 "requestInvite": "Request Invite",

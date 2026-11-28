@@ -3,7 +3,20 @@ import { Avatar, AvatarFallback, AvatarImage } from '../../components/ui/avatar'
 import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipWrapper } from '../../components/ui/tooltip';
-import { ArrowUpDown, Ban, BellOff, Check, Image, Link, MessageCircle, Reply, Tag, Trash2, X } from 'lucide-vue-next';
+import {
+    ArrowUpDown,
+    Ban,
+    BellOff,
+    Check,
+    Image,
+    Link,
+    MessageCircle,
+    Reply,
+    ShieldUser,
+    Tag,
+    Trash2,
+    X
+} from 'lucide-vue-next';
 import { storeToRefs } from 'pinia';
 
 import { formatDateFilter } from '../../shared/utils';
@@ -19,7 +32,7 @@ import {
 } from '../../stores';
 import { showUserDialog } from '../../coordinators/userCoordinator';
 import { showWorldDialog } from '../../coordinators/worldCoordinator';
-import { showGroupDialog } from '../../coordinators/groupCoordinator';
+import { showGroupDialog, showGroupMemberModerationDialog } from '../../coordinators/groupCoordinator';
 
 import Emoji from '../../components/Emoji.vue';
 
@@ -467,6 +480,9 @@ export const createColumns = ({
                     !original.type?.includes('instance.') &&
                     !original.link?.startsWith('economy.');
                 const showDeleteLog = original.type !== 'friendRequest' && original.type !== 'ignoredFriendRequest';
+                const groupId = isGroupId(original.senderUserId)
+                    ? original.senderUserId
+                    : original.data?.groupId || original.details?.groupId || '';
 
                 return (
                     <div class="flex items-center justify-end gap-2">
@@ -626,6 +642,23 @@ export const createColumns = ({
                                     </Tooltip>
                                 ) : null}
                             </span>
+                        ) : null}
+                        {original.type === 'group.joinRequest' && groupId ? (
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <button
+                                        type="button"
+                                        class="inline-flex h-6 ml-1 items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                                        aria-label={t('view.notification.actions.open_moderation')}
+                                        onClick={() => showGroupMemberModerationDialog(groupId, '', 'join')}
+                                    >
+                                        <ShieldUser class="h-4 w-4" />
+                                    </button>
+                                </TooltipTrigger>
+                                <TooltipContent side="top">
+                                    <span>{t('view.notification.actions.open_moderation')}</span>
+                                </TooltipContent>
+                            </Tooltip>
                         ) : null}
                         {showDeleteLog ? (
                             <Tooltip>
