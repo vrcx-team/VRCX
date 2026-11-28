@@ -5,6 +5,7 @@ const initialDialogState = () => ({
     groupCalendar: false,
     blockedGroups: false,
     groupInvites: false,
+    groupModeration: false,
     noteExport: false,
     exportDiscordNames: false,
     exportFriendsList: false,

@@ -379,4 +379,15 @@
         },
         { immediate: true }
     );
+
+    // The coordinator switches to invites when groupRef arrives, so load then rather than on open.
+    watch(
+        () => groupMemberModeration.value.groupRef,
+        () => {
+            if (groupMemberModeration.value.activeTab === 'invites') {
+                getAllGroupInvitesAndJoinRequests(groupMemberModeration.value.id);
+            }
+        },
+        { immediate: true }
+    );
 </script>

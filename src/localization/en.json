@@ -686,7 +686,9 @@
                 "blocked_groups": "Blocked Groups",
                 "blocked_groups_description": "View and unblock groups you have blocked",
                 "group_invites": "Group Invites",
-                "group_invites_description": "Accept, decline or block pending group invites"
+                "group_invites_description": "Accept, decline or block pending group invites",
+                "group_moderation": "Group Moderation",
+                "group_moderation_description": "Open moderation for groups you manage and see pending join requests"
             },
             "user": {
                 "discord_names_description": "Find the Discord usernames of your VRChat friends",
@@ -2798,6 +2800,9 @@
             "decline": "Decline",
             "block": "Block",
             "accepted": "Joined group"
+        },
+        "group_moderation": {
+            "header": "Group Moderation"
         },
         "inventory_bundle_dialog": {
             "header": "New Inventory Bundles",

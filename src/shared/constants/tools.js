@@ -187,6 +187,16 @@ const toolDefinitions = [
         action: { type: 'dialog', dialogKey: 'group-invites' }
     },
     {
+        key: 'group-moderation',
+        category: 'group',
+        iconKey: 'shield',
+        navIcon: 'ri-shield-user-line',
+        titleKey: 'view.tools.group.group_moderation',
+        descriptionKey: 'view.tools.group.group_moderation_description',
+        navEligible: true,
+        action: { type: 'dialog', dialogKey: 'group-moderation' }
+    },
+    {
         key: 'discord-names',
         category: 'user',
         iconKey: 'users',

@@ -370,8 +370,9 @@ export function clearGroupMemberModerationDialog() {
 /**
  * @param groupId
  * @param userId
+ * @param {string} [inviteTab] Open on the Invites tab at this sub-tab ('sent' | 'join' | 'blocked')
  */
-export function showGroupMemberModerationDialog(groupId, userId = '') {
+export function showGroupMemberModerationDialog(groupId, userId = '', inviteTab = '') {
     const uiStore = useUiStore();
     const groupStore = useGroupStore();
     const isMainDialogOpen = uiStore.openDialog({
@@ -384,10 +385,18 @@ export function showGroupMemberModerationDialog(groupId, userId = '') {
     }
     D.id = groupId;
     D.openWithUserId = userId;
+    if (D.activeTab === 'invites') {
+        D.activeTab = 'members';
+    }
 
     D.groupRef = {};
     D.auditLogTypes = [];
     queryRequest.fetch('group.dialog', { groupId }).then((args) => {
+        // Switch only once permissions are known: a disabled tab loses focus to Members, which then selects it.
+        if (inviteTab && hasGroupPermission(args.ref, 'group-invites-manage')) {
+            D.activeTab = 'invites';
+            D.activeInviteTab = inviteTab;
+        }
         D.groupRef = args.ref;
         uiStore.setDialogCrumbLabel('group-member-moderation', D.id, D.groupRef?.name || D.id);
         if (hasGroupPermission(D.groupRef, 'group-audit-view')) {
