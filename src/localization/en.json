@@ -1991,6 +1991,7 @@
                 "manage_roles": "Manage Roles",
                 "view_roles": "View Roles",
                 "transfer": "Transfer Group",
+                "cancel_transfer": "Cancel Group Transfer",
                 "delete": "Delete Group",
                 "leave": "Leave Group",
                 "block": "Block Group",
@@ -2942,6 +2943,7 @@
         "delete_gallery": "Are you sure you want to delete the gallery {name} and all of its images?",
         "block_group": "Are you sure you want to block this group?",
         "unblock_group": "Are you sure you want to unblock this group?",
+        "cancel_group_transfer": "Are you sure you want to cancel the pending transfer of this group?",
         "leave_group": "Are you sure you want to leave this group?",
         "disable_gamelog": "Continue? Disable GameLog",
         "youtube_bot_error_title": "YouTube video failed to load",
@@ -3235,7 +3237,8 @@
             "visibility_updated": "Group visibility updated",
             "subscription_updated": "Group subscription updated",
             "event_announcement_updated": "Group event announcements updated",
-            "transfer_requested": "Group transfer request sent"
+            "transfer_requested": "Group transfer request sent",
+            "transfer_cancelled": "Group transfer cancelled"
         },
         "invite": {
             "self_sent": "Self invite sent",

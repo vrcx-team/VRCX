@@ -1,3 +1,5 @@
+import { toast } from 'vue-sonner';
+
 import { copyToClipboard } from '../../../shared/utils';
 
 /**
@@ -138,6 +140,20 @@ export function useGroupDialogCommands(
                                 showGroupDialog(args.params.groupId);
                             }
                         });
+                }
+            },
+            'Cancel Group Transfer': {
+                confirm: () => ({
+                    title: t('confirm.title'),
+                    description: t('confirm.cancel_group_transfer')
+                }),
+                handler: (id) => {
+                    groupRequest.cancelGroupTransfer({ groupId: id }).then((args) => {
+                        toast.success(t('message.group.transfer_cancelled'));
+                        if (groupDialog.value.visible && groupDialog.value.id === args.params.groupId) {
+                            showGroupDialog(args.params.groupId, { forceRefresh: true });
+                        }
+                    });
                 }
             }
         };

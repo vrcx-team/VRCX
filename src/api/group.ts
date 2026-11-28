@@ -204,6 +204,21 @@ const groupReq = {
         });
     },
 
+    cancelGroupTransfer(params: { groupId: string }): Promise<{ json: Json<Success>; params: { groupId: string } }> {
+        return request(`groups/${params.groupId}/transfer`, {
+            method: 'DELETE'
+        }).then((json) => {
+            const args = {
+                json,
+                params
+            };
+            // the API may omit transferTargetId after a cancel, and applyGroup merges, so clear it here
+            applyGroup({ id: params.groupId, transferTargetId: null });
+            refetchActiveGroupScope(params.groupId);
+            return args;
+        });
+    },
+
     deleteGroup(
         params: { groupId: string } & DeleteGroup['query']
     ): Promise<{ json: Json<Success>; params: { groupId: string } & DeleteGroup['query'] }> {
