@@ -388,8 +388,9 @@ let moderationOpenRequestId = 0;
  * @param groupId
  * @param userId
  * @param {string} [inviteTab] Open on the Invites tab at this sub-tab ('sent' | 'join' | 'blocked')
+ * @param {{ id: string; displayName: string }} [historyUser] Open on the Logs tab filtered to this user
  */
-export function showGroupMemberModerationDialog(groupId, userId = '', inviteTab = '') {
+export function showGroupMemberModerationDialog(groupId, userId = '', inviteTab = '', historyUser = null) {
     const uiStore = useUiStore();
     const groupStore = useGroupStore();
     const isMainDialogOpen = uiStore.openDialog({
@@ -404,6 +405,7 @@ export function showGroupMemberModerationDialog(groupId, userId = '', inviteTab 
     D.id = groupId;
     D.openWithUserId = userId;
     D.loadInvitesOnOpen = Boolean(inviteTab);
+    D.openWithHistoryUser = historyUser;
     if (D.activeTab === 'invites') {
         D.activeTab = 'members';
     }

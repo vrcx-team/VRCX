@@ -68,6 +68,16 @@ describe('showGroupMemberModerationDialog', () => {
         });
     });
 
+    test('passes the history user to the dialog and a plain open resets it', () => {
+        mocks.fetchGroup.mockReturnValue(new Promise(() => {}));
+        const historyUser = { id: 'usr_1', displayName: 'Bob' };
+        showGroupMemberModerationDialog('grp_a', '', '', historyUser);
+        expect(mocks.groupStore.groupMemberModeration.openWithHistoryUser).toBe(historyUser);
+
+        showGroupMemberModerationDialog('grp_a');
+        expect(mocks.groupStore.groupMemberModeration.openWithHistoryUser).toBeNull();
+    });
+
     test('opening another group resets the log filters and invalidates a running logs load', () => {
         mocks.fetchGroup.mockReturnValue(new Promise(() => {}));
         const { tables } = mocks.groupStore.groupMemberModeration;

@@ -105,4 +105,38 @@ describe('GroupMemberModerationDialog.vue', () => {
         expect(D.tables.logs.actorDisplayName).toBe('');
         expect(mocks.getAllGroupLogs).toHaveBeenCalledWith('grp_a');
     });
+
+    test('opens logs filtered by the history user once the group with audit-view arrives', async () => {
+        mocks.getAllGroupLogs.mockClear();
+        mountDialog();
+        const D = mocks.groupStore.groupMemberModeration.value;
+        D.openWithHistoryUser = { id: 'usr_1', displayName: 'Bob' };
+
+        // The coordinator's {} placeholder must not consume the flag.
+        D.groupRef = {};
+        await flushPromises();
+        expect(mocks.getAllGroupLogs).not.toHaveBeenCalled();
+        expect(D.openWithHistoryUser).toEqual({ id: 'usr_1', displayName: 'Bob' });
+
+        D.groupRef = { id: 'grp_a', myMember: { permissions: ['group-audit-view'] } };
+        await flushPromises();
+        expect(D.activeTab).toBe('logs');
+        expect(D.tables.logs.targetIds).toEqual(['usr_1']);
+        expect(D.tables.logs.targetDisplayName).toBe('Bob');
+        expect(mocks.getAllGroupLogs).toHaveBeenCalledWith('grp_a');
+        expect(D.openWithHistoryUser).toBeNull();
+    });
+
+    test('drops the history user without loading logs when audit-view is missing', async () => {
+        mocks.getAllGroupLogs.mockClear();
+        mountDialog();
+        const D = mocks.groupStore.groupMemberModeration.value;
+        D.openWithHistoryUser = { id: 'usr_1', displayName: 'Bob' };
+
+        D.groupRef = { id: 'grp_a', myMember: { permissions: [] } };
+        await flushPromises();
+        expect(D.activeTab).toBe('members');
+        expect(mocks.getAllGroupLogs).not.toHaveBeenCalled();
+        expect(D.openWithHistoryUser).toBeNull();
+    });
 });

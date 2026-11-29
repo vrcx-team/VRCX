@@ -406,6 +406,13 @@
                 D.loadInvitesOnOpen = false;
                 getAllGroupInvitesAndJoinRequests(D.id);
             }
+            // groupRef is {} until the fetch resolves; wait for the real ref so permissions are known.
+            if (D.openWithHistoryUser && D.groupRef.id) {
+                if (hasGroupPermission(D.groupRef, 'group-audit-view')) {
+                    handleShowHistory(D.openWithHistoryUser.id, D.openWithHistoryUser.displayName);
+                }
+                D.openWithHistoryUser = null;
+            }
         },
         { immediate: true }
     );
