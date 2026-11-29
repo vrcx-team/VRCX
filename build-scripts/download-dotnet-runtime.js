@@ -6,7 +6,7 @@ const { getArchAndPlatform } = require('./utils');
 const { pipeline } = require('stream/promises');
 const { unlink, copyFile, rename } = require('node:fs/promises');
 
-const DOTNET_VERSION = '10.0.8';
+const DOTNET_VERSION = '10.0.15';
 const DOTNET_RUNTIME_DIR = path.join(__dirname, '..', 'build', 'Electron', 'dotnet-runtime');
 
 const DOTNET_CACHE_DIR = path.join(os.homedir(), '.cache', 'vrcx-build', 'dotnet-cache');
