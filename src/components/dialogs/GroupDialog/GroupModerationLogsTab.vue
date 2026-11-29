@@ -52,6 +52,27 @@
                     </div>
                 </PopoverContent>
             </Popover>
+            <DropdownMenu v-if="!tableData.actorIds.length">
+                <DropdownMenuTrigger as-child :disabled="loading || !actors.length">
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        class="shrink-0"
+                        :disabled="loading || !actors.length"
+                        @click.stop>
+                        {{ t('dialog.group_member_moderation.moderator') }}
+                        <ArrowDown />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    <DropdownMenuItem
+                        v-for="actor in actors"
+                        :key="actor.actorId"
+                        @click="setActor(actor.actorId, actor.actorDisplayName)">
+                        {{ actor.actorDisplayName }}
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
             <Badge v-if="tableData.targetIds.length" variant="secondary" class="h-8 shrink-0 gap-1">
                 {{ tableData.targetDisplayName }}
                 <button
@@ -59,6 +80,16 @@
                     :disabled="loading"
                     :aria-label="t('dialog.group_member_moderation.clear_user_filter')"
                     @click="clearTargetUser">
+                    <X class="size-3" />
+                </button>
+            </Badge>
+            <Badge v-if="tableData.actorIds.length" variant="secondary" class="h-8 shrink-0 gap-1">
+                {{ t('dialog.group_member_moderation.moderator_filter', { name: tableData.actorDisplayName }) }}
+                <button
+                    type="button"
+                    :disabled="loading"
+                    :aria-label="t('dialog.group_member_moderation.clear_moderator_filter')"
+                    @click="clearActor">
                     <X class="size-3" />
                 </button>
             </Badge>
@@ -78,12 +109,24 @@
             :loading="loading"
             :page-sizes="pageSizes"
             :total-items="totalItems"
-            :on-page-change="handlePageChange" />
+            :on-page-change="handlePageChange">
+            <template #row-context-menu="{ row }">
+                <!-- The base z-50 sits under dialogs (z-10000+); this menu opens inside the moderation dialog. -->
+                <ContextMenuContent class="z-12000">
+                    <ContextMenuItem
+                        :disabled="!row.original.actorId"
+                        @click="setActor(row.original.actorId, row.original.actorDisplayName)">
+                        <UserSearch class="size-4" />
+                        {{ t('dialog.group_member_moderation.show_moderator_actions') }}
+                    </ContextMenuItem>
+                </ContextMenuContent>
+            </template>
+        </DataTableLayout>
     </div>
 </template>
 
 <script setup>
-    import { CalendarRange, Info, RefreshCw, X } from 'lucide-vue-next';
+    import { ArrowDown, CalendarRange, Info, RefreshCw, UserSearch, X } from 'lucide-vue-next';
     import { computed, ref, watch } from 'vue';
     import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
     import { storeToRefs } from 'pinia';
@@ -91,6 +134,13 @@
     import { useAppearanceSettingsStore } from '@/stores';
     import { Badge } from '@/components/ui/badge';
     import { Button } from '@/components/ui/button';
+    import { ContextMenuContent, ContextMenuItem } from '@/components/ui/context-menu';
+    import {
+        DropdownMenu,
+        DropdownMenuContent,
+        DropdownMenuItem,
+        DropdownMenuTrigger
+    } from '@/components/ui/dropdown-menu';
     import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
     import { RangeCalendar } from '@/components/ui/range-calendar';
     import { Spinner } from '@/components/ui/spinner';
@@ -171,6 +221,29 @@
         props.tableData.targetDisplayName = '';
         emit('refresh');
     }
+
+    function setActor(id, name) {
+        props.tableData.actorIds = [id];
+        props.tableData.actorDisplayName = name;
+        emit('refresh');
+    }
+
+    function clearActor() {
+        props.tableData.actorIds = [];
+        props.tableData.actorDisplayName = '';
+        emit('refresh');
+    }
+
+    // Lists only actors in the loaded rows (no extra request), so other filters narrow it.
+    const actors = computed(() => {
+        const byId = new Map();
+        for (const row of props.tableData.data ?? []) {
+            if (row?.actorId && !byId.has(row.actorId)) {
+                byId.set(row.actorId, row);
+            }
+        }
+        return [...byId.values()];
+    });
 
     const logsSearch = computed(() =>
         String(props.tableData.filters?.[0]?.value ?? '')

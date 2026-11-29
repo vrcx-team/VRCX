@@ -373,6 +373,8 @@
         groupMemberModeration.value.activeTab = 'logs';
         tables.logs.targetIds = [userId];
         tables.logs.targetDisplayName = displayName;
+        tables.logs.actorIds = [];
+        tables.logs.actorDisplayName = '';
         tables.logs.startDate = dayjs().subtract(AUDIT_LOG_MAX_DAYS, 'day').startOf('day').toISOString();
         tables.logs.endDate = dayjs().endOf('day').toISOString();
         getAllGroupLogs(groupMemberModeration.value.id);

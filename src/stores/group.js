@@ -168,6 +168,8 @@ export const useGroupStore = defineStore('Group', () => {
                 endDate: '',
                 targetIds: [],
                 targetDisplayName: '',
+                actorIds: [],
+                actorDisplayName: '',
                 requestId: 0
             }
         }

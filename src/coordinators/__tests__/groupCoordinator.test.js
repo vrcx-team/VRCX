@@ -79,6 +79,8 @@ describe('showGroupMemberModerationDialog', () => {
             endDate: '2026-01-31T23:59:59.999Z',
             targetIds: ['usr_1'],
             targetDisplayName: 'Bob',
+            actorIds: ['usr_2'],
+            actorDisplayName: 'Mod',
             requestId: 3
         });
 
@@ -90,6 +92,8 @@ describe('showGroupMemberModerationDialog', () => {
             endDate: '',
             targetIds: [],
             targetDisplayName: '',
+            actorIds: [],
+            actorDisplayName: '',
             requestId: 4
         });
         expect(tables.joinRequests).toMatchObject({ data: [], pageIndex: 0 });

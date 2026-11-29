@@ -114,6 +114,7 @@ function createTables() {
             startDate: '',
             endDate: '',
             targetIds: [],
+            actorIds: [],
             requestId: 0,
             pageSize: 15
         })
@@ -308,7 +309,7 @@ describe('useGroupModerationData', () => {
             );
         });
 
-        test('passes date range and targetIds only when set', async () => {
+        test('passes date range, targetIds and actorIds only when set', async () => {
             const deps = createDeps();
             deps.groupRequest.getGroupLogs.mockResolvedValue({
                 json: { results: [], hasNext: false },
@@ -326,14 +327,16 @@ describe('useGroupModerationData', () => {
             Object.assign(deps.tables.logs, {
                 startDate: '2026-01-01T00:00:00.000Z',
                 endDate: '2026-01-31T23:59:59.999Z',
-                targetIds: ['usr_1']
+                targetIds: ['usr_1'],
+                actorIds: ['usr_2']
             });
             await getAllGroupLogs('grp_test');
             expect(deps.groupRequest.getGroupLogs.mock.calls[1][0]).toEqual(
                 expect.objectContaining({
                     startDate: '2026-01-01T00:00:00.000Z',
                     endDate: '2026-01-31T23:59:59.999Z',
-                    targetIds: ['usr_1']
+                    targetIds: ['usr_1'],
+                    actorIds: ['usr_2']
                 })
             );
         });

@@ -90,6 +90,7 @@ type GroupLogsParams = {
     startDate?: string;
     endDate?: string;
     targetIds?: string[];
+    actorIds?: string[];
 };
 
 const groupReq = {

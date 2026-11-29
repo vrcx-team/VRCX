@@ -374,6 +374,8 @@ export function clearGroupMemberModerationDialog() {
     D.tables.logs.endDate = '';
     D.tables.logs.targetIds = [];
     D.tables.logs.targetDisplayName = '';
+    D.tables.logs.actorIds = [];
+    D.tables.logs.actorDisplayName = '';
     D.tables.logs.requestId++;
     if (D.activeTab === 'invites') {
         D.activeTab = 'members';
