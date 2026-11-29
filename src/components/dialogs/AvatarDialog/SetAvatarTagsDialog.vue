@@ -181,7 +181,7 @@
     import { processBulk } from '../../../services/request';
     import { compareByCreatedAt, compareByName, compareByUpdatedAt } from '../../../shared/utils';
     import { useAvatarStore, useUserStore } from '../../../stores';
-    import { showAvatarDialog, applyAvatar } from '../../../coordinators/avatarCoordinator';
+    import { showAvatarDialog, applyAvatar, removeAvatarFromCache } from '../../../coordinators/avatarCoordinator';
 
     const CONTENT_TAGS = ['content_horror', 'content_gore', 'content_violence', 'content_adult', 'content_sex'];
     const SORT_COMPARATORS = {
@@ -252,6 +252,7 @@
 
     function fetchOwnAvatars() {
         const token = ++fetchToken;
+        const fetchedIds = new Set();
         loading.value = true;
         processBulk({
             fn: avatarRequest.getAvatars,
@@ -266,17 +267,42 @@
             },
             handle: (args) => {
                 for (const json of args.json) {
-                    applyAvatar(json);
+                    fetchedIds.add(applyAvatar(json).id);
                 }
             },
-            done: () => {
+            done: (success) => {
                 if (token !== fetchToken) {
                     return;
+                }
+                if (success) {
+                    for (const ref of getCachedOwnAvatars()) {
+                        if (!fetchedIds.has(ref.id)) {
+                            removeDeletedAvatar(ref.id);
+                        }
+                    }
                 }
                 ownAvatars.value = getCachedOwnAvatars();
                 loading.value = false;
             }
         });
+    }
+
+    /**
+     * @param {string} avatarId
+     */
+    function deselectAvatar(avatarId) {
+        const ids = new Set(selectedAvatarIds.value);
+        ids.delete(avatarId);
+        selectedAvatarIds.value = ids;
+    }
+
+    /**
+     * @param {string} avatarId
+     */
+    function removeDeletedAvatar(avatarId) {
+        removeAvatarFromCache(avatarId);
+        ownAvatars.value = ownAvatars.value.filter((avatar) => avatar.id !== avatarId);
+        deselectAvatar(avatarId);
     }
 
     /**
@@ -414,23 +440,37 @@
         }
         const avatars = pendingAvatars.value.slice();
         const target = targetContentTags.value;
+        let skipped = 0;
         saving.value = true;
         saveProgress.value = 0;
         saveTotal.value = avatars.length;
         try {
             for (const avatar of avatars) {
                 if (!props.setAvatarTagsDialog.visible) {
-                    break;
+                    return;
                 }
                 const tags = [...target, ...(avatar.tags ?? []).filter((tag) => !tag.startsWith('content_'))];
-                const args = await avatarRequest.saveAvatar({ id: avatar.id, tags });
-                applyAvatar(args.json);
+                try {
+                    const args = await avatarRequest.saveAvatar({ id: avatar.id, tags });
+                    applyAvatar(args.json);
+                    deselectAvatar(avatar.id);
+                } catch (err) {
+                    if (err?.status !== 404) {
+                        throw err;
+                    }
+                    console.warn('Skipping deleted avatar', avatar.id);
+                    removeDeletedAvatar(avatar.id);
+                    skipped++;
+                }
                 saveProgress.value++;
             }
-            closeSetAvatarTagsDialog();
+            if (skipped) {
+                toast.warning(t('dialog.set_avatar_tags.skipped_deleted', { count: skipped }));
+            }
+            toast.success(t('dialog.set_avatar_tags.save_complete', { count: saveProgress.value - skipped }));
         } catch (err) {
             console.error(err);
-            toast.error(t('dialog.set_avatar_tags.save_error'));
+            toast.error(t('dialog.set_avatar_tags.save_paused'));
         } finally {
             saving.value = false;
         }

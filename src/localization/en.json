@@ -2529,7 +2529,9 @@
             "cancel": "Cancel",
             "save": "Save",
             "save_count": "Save ({count})",
-            "save_error": "Error saving avatar tags"
+            "save_paused": "Saving paused due to an error. Remaining avatars are still selected, press Save to resume.",
+            "skipped_deleted": "Skipped {count} deleted avatar(s)",
+            "save_complete": "Updated tags on {count} avatar(s)"
         },
         "set_avatar_styles": {
             "header": "Set Avatar Styles",
