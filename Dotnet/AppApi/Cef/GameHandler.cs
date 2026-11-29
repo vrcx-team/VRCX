@@ -107,6 +107,9 @@ namespace VRCX
 
         public override bool StartGameFromPath(string path, string arguments)
         {
+            if (IsNetworkPath(path))
+                return false;
+
             if (!path.EndsWith(".exe"))
                 path = Path.Join(path, "launch.exe");
 
@@ -121,6 +124,23 @@ namespace VRCX
                 Arguments = arguments
             })?.Dispose();
             return true;
+        }
+
+        private static bool IsNetworkPath(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+                return false;
+
+            try
+            {
+                path = Path.GetFullPath(path);
+            }
+            catch
+            {
+                return true;
+            }
+
+            return path.StartsWith(@"\\") || path.StartsWith("//");
         }
     }
 }

@@ -640,7 +640,7 @@
             return;
         }
         D.isUploading = true;
-        AppApi.GetFileBase64(D.metadata.filePath)
+        AppApi.GetScreenshotBase64(D.metadata.filePath)
             .then((base64Body) => {
                 vrcPlusImageRequest
                     .uploadGalleryImage(base64Body)
