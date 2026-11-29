@@ -1,7 +1,10 @@
 import type {
     AccountStanding,
     ChangeUserTagsRequest,
+    CreateProfileThemeRequest,
+    CreateProfileThemeResponse,
     CurrentUser,
+    DeleteProfileThemeResponse,
     Feedback,
     GetMutualFriends,
     GetMutualGroups,
@@ -11,9 +14,12 @@ import type {
     MutualFriend,
     Mutuals,
     PrivateProfile,
+    ProfileThemeId,
     PublicProfile,
     SearchUsers,
     UpdateProfileRequest,
+    UpdateProfileThemeRequest,
+    UpdateProfileThemeResponse,
     UpdateUserClientConfigRequest,
     UpdateUserRequest,
     User,
@@ -276,13 +282,9 @@ const userReq = {
         });
     },
 
-    saveProfileTheme(params: {
-        buttonColor: string;
-        iconColor: string;
-        themeId: string;
-        name: string;
-        subtextColor: string;
-    }) {
+    saveProfileTheme(
+        params: UpdateProfileThemeRequest & { themeId: ProfileThemeId }
+    ): Promise<{ json: UpdateProfileThemeResponse; params: UpdateProfileThemeRequest & { themeId: ProfileThemeId } }> {
         return request(`profile/theme/${params.themeId}`, {
             method: 'PUT',
             params
@@ -295,7 +297,9 @@ const userReq = {
         });
     },
 
-    createProfileTheme(params: { buttonColor?: string; iconColor?: string; name: string; subtextColor?: string }) {
+    createProfileTheme(
+        params: CreateProfileThemeRequest
+    ): Promise<{ json: Json<CreateProfileThemeResponse>; params: CreateProfileThemeRequest }> {
         return request(`profile/theme`, {
             method: 'POST',
             params
@@ -308,7 +312,9 @@ const userReq = {
         });
     },
 
-    deleteProfileTheme(params: { id: string }) {
+    deleteProfileTheme(params: {
+        id: ProfileThemeId;
+    }): Promise<{ json: DeleteProfileThemeResponse; params: { id: ProfileThemeId } }> {
         return request(`profile/theme/${params.id}`, {
             method: 'DELETE'
         }).then((json) => {

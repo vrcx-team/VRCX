@@ -46,6 +46,7 @@ import type {
     SearchGroupMembers,
     SearchGroupMembersResponse,
     SearchGroups,
+    SearchGroupsStrict,
     Success,
     TransferGroupRequest,
     UpdateCalendarEventRequest,
@@ -261,7 +262,9 @@ const groupReq = {
             return args;
         });
     },
-    groupStrictsearch(params: { query: string }): Promise<{ json: any; params }> {
+    groupStrictsearch(
+        params: SearchGroupsStrict['query']
+    ): Promise<{ json: Json<LimitedGroup[]>; params: SearchGroupsStrict['query'] }> {
         return request(`groups/strictsearch`, {
             method: 'GET',
             params

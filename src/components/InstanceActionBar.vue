@@ -350,6 +350,8 @@
         UserLock,
         UserPlus2
     } from 'lucide-vue-next';
+    import type { HypeTrain } from 'vrchat';
+    import type { Json } from '../types/vrcx';
     import { computed, ref, watch } from 'vue';
     import { useIntervalFn } from '@vueuse/core';
     import { Button } from '@/components/ui/button';
@@ -613,7 +615,7 @@
         );
     });
 
-    const currentHypeTrain = computed(() => props.instance?.hypeTrain?.current ?? null);
+    const currentHypeTrain = computed<Json<HypeTrain> | null>(() => props.instance?.hypeTrain?.current ?? null);
     const hypeTrainStartEpoch = computed(() => {
         const startDate = currentHypeTrain.value?.startDate;
         return startDate ? Date.parse(startDate) || 0 : 0;

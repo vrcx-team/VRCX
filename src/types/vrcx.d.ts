@@ -1,15 +1,4 @@
-import type {
-    CurrentUser,
-    Favorite,
-    Group,
-    Instance,
-    InstanceCategory,
-    InstanceVibe,
-    Notification,
-    UpdateInstanceRequest,
-    User,
-    World
-} from 'vrchat';
+import type { CurrentUser, Favorite, Group, Instance, Notification, UpdateInstanceRequest, User, World } from 'vrchat';
 
 // cursed line to convert Date and bigint to expected types
 export type Json<T> = T extends Date
@@ -101,11 +90,6 @@ export interface InstanceCount {
     asOf: string;
     events: number;
     instances: number;
-}
-
-export interface InstanceOptions {
-    categories: Json<InstanceCategory>[];
-    vibes: Json<InstanceVibe>[];
 }
 
 export interface VrcxUpdateInstanceRequest {

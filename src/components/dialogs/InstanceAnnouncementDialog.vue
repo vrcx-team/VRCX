@@ -151,11 +151,11 @@
             title: 'Instance Announcement',
             message: message.value.trim(),
             imageId: fileId ?? undefined,
-            imageVersion: fileVersion ?? undefined
+            imageVersion: Number(fileVersion) || undefined
         };
         if (gallerySelectDialog.value.selectedFileId) {
             params.imageId = gallerySelectDialog.value.selectedFileId;
-            params.imageVersion = gallerySelectDialog.value.selectedFileVersion;
+            params.imageVersion = Number(gallerySelectDialog.value.selectedFileVersion) || undefined;
         }
 
         loading.value = true;

@@ -1,12 +1,15 @@
 import type {
+    CreateInstanceAnnouncementRequest,
+    CreateInstanceAnnouncementResponse,
     CreateInstanceRequest,
     Instance,
     InstanceCategory,
+    InstanceOptions,
     InstanceShortNameResponse,
     InstanceVibe,
     SentNotification
 } from 'vrchat';
-import type { InstanceCount, InstanceOptions, Json, VrcxUpdateInstanceRequest } from '../types/vrcx';
+import type { InstanceCount, Json, VrcxUpdateInstanceRequest } from '../types/vrcx';
 import { toast } from 'vue-sonner';
 
 import { i18n } from '../plugins/i18n';
@@ -138,19 +141,14 @@ const instanceReq = {
         });
     },
 
-    instanceAnnouncement(params: {
-        location: string;
-        title: string;
-        message: string;
-        imageId?: string;
-        imageVersion?: string;
-    }): Promise<{
-        json: any;
-        params: { location: string; title: string; message: string; imageId?: string; imageVersion?: string };
+    instanceAnnouncement(params: CreateInstanceAnnouncementRequest & { location: string }): Promise<{
+        json: Json<CreateInstanceAnnouncementResponse>;
+        params: CreateInstanceAnnouncementRequest & { location: string };
     }> {
-        return request(`instances/${params.location}/announce`, {
+        const { location, ...body } = params;
+        return request(`instances/${location}/announce`, {
             method: 'POST',
-            params
+            params: body
         }).then((json) => {
             return {
                 json,
@@ -179,7 +177,7 @@ const instanceReq = {
         });
     },
 
-    getInstanceOptions(): Promise<{ json: InstanceOptions }> {
+    getInstanceOptions(): Promise<{ json: Json<InstanceOptions> }> {
         return request('instanceOptions', {
             method: 'GET'
         }).then((json) => {
