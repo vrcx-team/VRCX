@@ -28,7 +28,7 @@
                                 class="inline-flex min-w-0 flex-nowrap items-center overflow-hidden truncate"
                                 @click="handleShowWorldDialog">
                                 <Spinner v-if="isTraveling" class="mr-1 shrink-0" />
-                                <span class="min-w-0 flex-1 truncate">
+                                <span class="min-w-0 flex-1 truncate" :title="fullText">
                                     <span>{{ text }}</span>
                                     <span v-if="showInstanceIdInLocation && instanceName" class="ml-1">{{
                                         `· #${instanceName}`
@@ -39,15 +39,7 @@
                                 </span>
                             </div>
                         </TooltipWrapper>
-                        <div v-if="closedAt">
-                            <TooltipWrapper side="top">
-                                <template #content>
-                                    {{ t('dialog.user.info.instance_closed_at') }}:
-                                    {{ formatDateFilter(closedAt, 'long') }}
-                                </template>
-                                <AlertTriangle class="text-orange-500 my-auto" />
-                            </TooltipWrapper>
-                        </div>
+                        <InstanceClosedWarning v-if="!excludeClosedWarning" class="my-auto" :closed-at="closedAt" />
                         <Lock v-if="strict" class="text-muted-foreground" />
                     </template>
                 </div>
@@ -69,7 +61,7 @@
 
 <script setup>
     import { computed, onBeforeUnmount, ref, watch } from 'vue';
-    import { AlertTriangle, Lock } from 'lucide-vue-next';
+    import { Lock } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
@@ -80,7 +72,6 @@
         getLocationText,
         getWorldName,
         copyToClipboard,
-        formatDateFilter,
         parseLocation,
         resolveRegion,
         translateAccessType
@@ -97,6 +88,7 @@
     import { runNewInstanceSelfInviteFlow } from '../coordinators/inviteCoordinator';
     import { Spinner } from './ui/spinner';
     import InstanceCategory from './InstanceCategory.vue';
+    import InstanceClosedWarning from './InstanceClosedWarning.vue';
     import WorldActionMenuItems from './WorldActionMenuItems.vue';
     import { accessTypeLocaleKeyMap, regionLocaleKeyMap } from '../shared/constants';
     import { cn } from '@/lib/utils';
@@ -129,6 +121,10 @@
             default: ''
         },
         excludeGroupName: {
+            type: Boolean,
+            default: false
+        },
+        excludeClosedWarning: {
             type: Boolean,
             default: false
         },
@@ -170,6 +166,15 @@
             'cursor-pointer': isLocationLink.value
         }
     ]);
+    const fullText = computed(() =>
+        [
+            text.value,
+            showInstanceIdInLocation.value && instanceName.value ? `· #${instanceName.value}` : '',
+            groupName.value ? `(${groupName.value})` : ''
+        ]
+            .filter(Boolean)
+            .join(' ')
+    );
     const tooltipContent = computed(() => `${t('dialog.new_instance.instance_id')}: #${instanceName.value}`);
     const tooltipDisabled = computed(
         () => props.disableTooltip || !instanceName.value || showInstanceIdInLocation.value

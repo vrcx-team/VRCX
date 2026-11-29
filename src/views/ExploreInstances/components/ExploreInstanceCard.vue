@@ -16,11 +16,14 @@
             <div class="cursor-pointer truncate font-medium" :title="instance.world?.name" @click="openWorld">
                 {{ instance.world?.name }}
             </div>
-            <InstanceActionBar
-                :location="instance.location"
-                :instance="instance"
-                :friendcount="friendCount || undefined"
-                :show-refresh="false" />
+            <div class="flex min-w-0 flex-wrap items-center gap-2">
+                <InstanceActionBar :location="instance.location" :instance="instance" />
+                <InstanceInfo
+                    class="text-sm"
+                    :location="instance.location"
+                    :instance="instance"
+                    :friendcount="friendCount || undefined" />
+            </div>
             <div class="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                 <TooltipWrapper v-if="category" side="top" :content="category.name">
                     <i :class="cn('shrink-0 text-sm leading-none', category.icon)" />
@@ -115,6 +118,7 @@
     import { parseLocation, resolveRegion, translateAccessType } from '@/shared/utils';
     import { useGalleryStore, useInstanceStore } from '@/stores';
     import InstanceActionBar from '@/components/InstanceActionBar.vue';
+    import InstanceInfo from '@/components/InstanceInfo.vue';
 
     const MAX_USER_ICONS = 8;
 

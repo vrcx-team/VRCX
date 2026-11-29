@@ -8,17 +8,17 @@
                         :style="{ color: userDialog.theme.subtextColor }">
                         {{ t('dialog.user.info.current_instance') }}
                     </span>
-                    <span v-if="isRealInstance(userDialog.$location.tag)">
+                    <span v-if="isRealInstance(userDialog.$location.tag)" class="flex items-center gap-2">
+                        <InstanceInfo
+                            class="flex-row-reverse text-sm"
+                            :location="userDialog.$location.tag"
+                            :instance="userDialog.instance.ref"
+                            :friendcount="userDialog.instance.friendCount" />
                         <InstanceActionBar
-                            class="mb-1"
-                            :showButtons="true"
                             :buttonStyle="{ color: userDialog.theme.iconColor }"
-                            :showInstanceInfo="false"
                             :location="userDialog.$location.tag"
                             :shortname="userDialog.$location.shortName"
-                            :currentlocation="lastLocation.location"
                             :instance="userDialog.instance.ref"
-                            :friendcount="userDialog.instance.friendCount"
                             :refresh-tooltip="t('dialog.user.info.refresh_instance_info')"
                             :on-refresh="() => refreshInstancePlayerCount(userDialog.$location.tag)" />
                     </span>
@@ -40,22 +40,22 @@
                                 :title="userDialog.instance?.ref?.world?.name || userDialog.$location.worldId"
                                 >{{ userDialog.instance?.ref?.world?.name || userDialog.$location.worldId }}</span
                             >
-                            <div class="flex min-w-0 flex-wrap items-start gap-1.5">
-                                <LocationWorld
-                                    class="text-sm inline-flex min-w-0 w-fit max-w-full border-muted-foreground/30"
-                                    :locationobject="userDialog.$location"
-                                    :currentuserid="currentUser.id" />
-                                <InstanceActionBar
-                                    class="text-sm inline-flex max-w-full shrink-0 border-muted-foreground/30"
-                                    :showButtons="false"
-                                    :showInstanceInfo="true"
+                            <div class="flex min-w-0 items-center gap-2">
+                                <InstanceCategory
                                     :location="userDialog.$location.tag"
-                                    :shortname="userDialog.$location.shortName"
-                                    :currentlocation="lastLocation.location"
-                                    :instance="userDialog.instance.ref"
-                                    :friendcount="userDialog.instance.friendCount"
-                                    :refresh-tooltip="t('dialog.user.info.refresh_instance_info')"
-                                    :on-refresh="() => refreshInstancePlayerCount(userDialog.$location.tag)" />
+                                    :instance="userDialog.instance.ref" />
+                                <InstanceName
+                                    class="text-sm"
+                                    :location-object="userDialog.$location"
+                                    :display-name="userDialog.instance.ref.displayName"
+                                    :current-user-id="currentUser.id" />
+                                <InstanceCreator
+                                    v-if="userDialog.$location.userId"
+                                    :user-id="userDialog.$location.userId"
+                                    :user="userDialog.$location.user" />
+                                <InstanceGroup
+                                    v-else-if="userDialog.$location.groupId"
+                                    :group-id="userDialog.$location.groupId" />
                             </div>
                         </div>
                         <img
@@ -66,68 +66,10 @@
                             @click="showFullscreenImageDialog(userDialog.instance?.ref?.world?.imageUrl)"
                             loading="lazy" />
                     </div>
-                    <div class="flex flex-wrap items-start" style="flex: 1; max-height: 150px; overflow: auto">
-                        <div
-                            v-if="userDialog.$location.userId"
-                            class="box-border flex items-center p-1.5 text-[13px] cursor-pointer w-[167px] hover:rounded-[25px_5px_5px_25px]"
-                            @click="showUserDialog(userDialog.$location.userId)">
-                            <template v-if="userDialog.$location.user">
-                                <div
-                                    class="relative inline-block flex-none size-9 mr-2.5"
-                                    :class="userStatusClass(userDialog.$location.user)">
-                                    <Avatar class="size-9">
-                                        <AvatarImage
-                                            :src="userImage(userDialog.$location.user, true)"
-                                            class="object-cover" />
-                                        <AvatarFallback>
-                                            <User class="size-4 text-muted-foreground" />
-                                        </AvatarFallback>
-                                    </Avatar>
-                                    <IconFrame :icon-frame="userDialog.$location.user.iconFrame" />
-                                </div>
-                                <div class="flex-1 overflow-hidden">
-                                    <span
-                                        class="block truncate font-medium leading-[18px]"
-                                        :style="{ color: userDialog.$location.user.$userColour }"
-                                        v-text="
-                                            userDialog.$location.user.displayName || userDialog.$location.userId
-                                        "></span>
-                                    <span class="block truncate text-xs">{{
-                                        t('dialog.user.info.instance_creator')
-                                    }}</span>
-                                </div>
-                            </template>
-                            <span v-else v-text="userDialog.$location.userId"></span>
-                        </div>
-                        <div
-                            v-for="user in userDialog.users"
-                            :key="user.id"
-                            class="box-border flex items-center p-1.5 text-[13px] cursor-pointer w-[167px] hover:rounded-[25px_5px_5px_25px]"
-                            @click="showUserDialog(user.id)">
-                            <div class="relative inline-block flex-none size-9 mr-2.5" :class="userStatusClass(user)">
-                                <Avatar class="size-9">
-                                    <AvatarImage :src="userImage(user, true)" class="object-cover" />
-                                    <AvatarFallback>
-                                        <User class="size-4 text-muted-foreground" />
-                                    </AvatarFallback>
-                                </Avatar>
-                                <IconFrame :icon-frame="user.iconFrame" />
-                            </div>
-                            <div class="flex-1 overflow-hidden">
-                                <span
-                                    class="block truncate font-medium leading-[18px]"
-                                    :style="{ color: user.$userColour }"
-                                    v-text="user.displayName || user.id"></span>
-                                <span v-if="user.location === 'traveling'" class="block truncate text-xs">
-                                    <Spinner class="inline-block mr-1" />
-                                    <Timer :epoch="user.$travelingToTime" />
-                                </span>
-                                <span v-else class="block truncate text-xs">
-                                    <Timer :epoch="user.$location_at" />
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                    <InstanceUserList
+                        class="mt-1.5 max-h-37.5 overflow-auto"
+                        :users="userDialog.users"
+                        :creator-id="userDialog.$location.userId" />
                 </div>
             </div>
         </div>
@@ -459,9 +401,7 @@
 </template>
 
 <script setup>
-    import { Copy, Info, Languages, Pencil, Trash2, User } from 'lucide-vue-next';
-    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-    import IconFrame from '@/components/IconFrame.vue';
+    import { Copy, Info, Languages, Pencil, Trash2 } from 'lucide-vue-next';
     import { ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
     import { Spinner } from '@/components/ui/spinner';
@@ -481,13 +421,11 @@
         userOnlineForTimestamp,
         timeAgo
     } from '../../../shared/utils';
-    import { useUserDisplay } from '../../../composables/useUserDisplay';
     import { refreshInstancePlayerCount } from '../../../coordinators/instanceCoordinator';
     import {
         useAdvancedSettingsStore,
         useAppearanceSettingsStore,
         useInstanceStore,
-        useLocationStore,
         useModalStore,
         useUserStore,
         useGalleryStore
@@ -496,7 +434,12 @@
     import { queryRequest, userRequest } from '../../../api';
 
     import InstanceActionBar from '../../InstanceActionBar.vue';
-    import { showUserDialog } from '../../../coordinators/userCoordinator';
+    import InstanceCreator from '../../InstanceCreator.vue';
+    import InstanceGroup from '../../InstanceGroup.vue';
+    import InstanceCategory from '../../InstanceCategory.vue';
+    import InstanceInfo from '../../InstanceInfo.vue';
+    import InstanceName from '../../InstanceName.vue';
+    import InstanceUserList from '../../InstanceUserList.vue';
 
     import EditNoteAndMemoDialog from './EditNoteAndMemoDialog.vue';
 
@@ -511,9 +454,6 @@
     const { userDialog, currentUser, currentUserCredits } = storeToRefs(useUserStore());
     const { showEditProfileDialog } = useUserStore();
     const { fullscreenImageDialog } = storeToRefs(useGalleryStore());
-
-    const { lastLocation } = storeToRefs(useLocationStore());
-    const { userImage, userStatusClass } = useUserDisplay();
 
     const bioCache = ref({
         userId: null,

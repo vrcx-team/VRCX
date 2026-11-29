@@ -1,361 +1,82 @@
 <template>
-    <div class="flex row-auto gap-2" v-bind="$attrs">
-        <div v-if="showButtons" class="flex row-auto gap-2">
-            <div v-if="showLaunchButton" class="inline-block">
-                <TooltipWrapper side="top" :content="t('dialog.user.info.launch_invite_tooltip')">
-                    <Button
-                        class="rounded-full w-6 h-6 text-xs text-muted-foreground hover:text-foreground"
-                        :style="buttonStyle"
-                        size="icon-sm"
-                        variant="outline"
-                        :ariaLabel="t('dialog.user.info.launch_invite_tooltip')"
-                        @click="confirmLaunch">
-                        <LogIn />
-                    </Button>
-                </TooltipWrapper>
-            </div>
-            <div v-if="showInviteYourself" class="inline-block">
-                <TooltipWrapper
-                    v-if="!canOpenInstanceInGame"
-                    side="top"
-                    :content="t('dialog.user.info.self_invite_tooltip')">
-                    <Button
-                        class="rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-foreground"
-                        :style="buttonStyle"
-                        size="icon-sm"
-                        variant="outline"
-                        :ariaLabel="t('dialog.user.info.self_invite_tooltip')"
-                        @click="confirmInvite">
-                        <Mail class="h-4 w-4" />
-                    </Button>
-                </TooltipWrapper>
-                <TooltipWrapper v-else side="top" :content="t('dialog.user.info.open_in_vrchat_tooltip')">
-                    <Button
-                        class="rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-foreground"
-                        :style="buttonStyle"
-                        size="icon-sm"
-                        variant="outline"
-                        :ariaLabel="t('dialog.user.info.open_in_vrchat_tooltip')"
-                        v-if="isOpeningInstance">
-                        <Loader2 class="h-4 w-4 animate-spin" />
-                    </Button>
-                    <Button
-                        class="rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-foreground"
-                        :style="buttonStyle"
-                        size="icon-sm"
-                        variant="outline"
-                        :ariaLabel="t('dialog.user.info.open_in_vrchat_tooltip')"
-                        v-else
-                        @click="openInstance">
-                        <Mail class="h-4 w-4" />
-                    </Button>
-                </TooltipWrapper>
-            </div>
-            <TooltipWrapper
-                v-if="instanceInfoState.canSendAnnouncement"
-                side="top"
-                :content="t('dialog.user.info.instance_announcement_tooltip')">
-                <Button
-                    class="rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-foreground"
-                    :style="buttonStyle"
-                    size="icon-sm"
-                    variant="outline"
-                    :ariaLabel="t('dialog.user.info.instance_announcement_tooltip')"
-                    @click="instanceAnnouncementDialogVisible = true">
-                    <Megaphone class="h-4 w-4" />
-                </Button>
-            </TooltipWrapper>
-            <TooltipWrapper
-                v-if="instanceInfoState.canLinkCalendarEvent"
-                side="top"
-                :content="t('dialog.user.info.instance_calendar_link_tooltip')">
-                <Button
-                    class="rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-foreground"
-                    :style="buttonStyle"
-                    size="icon-sm"
-                    variant="outline"
-                    :ariaLabel="t('dialog.user.info.instance_calendar_link_tooltip')"
-                    @click="instanceCalendarLinkDialogVisible = true">
-                    <CalendarPlus class="h-4 w-4" />
-                </Button>
-            </TooltipWrapper>
-            <TooltipWrapper
-                v-if="instanceInfoState.canRenameInstance"
-                side="top"
-                :content="t('dialog.user.info.rename_instance')">
-                <Button
-                    class="rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-foreground"
-                    :style="buttonStyle"
-                    size="icon-sm"
-                    variant="outline"
-                    :ariaLabel="t('dialog.user.info.rename_instance')"
-                    @click="renameInstance(resolvedInstanceLocation)">
-                    <Pencil class="h-4 w-4" />
-                </Button>
-            </TooltipWrapper>
-            <TooltipWrapper
-                v-if="!instance?.closedAt && instanceInfoState.canCloseInstance"
-                side="top"
-                :content="t('dialog.user.info.close_instance')">
-                <Button
-                    class="rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-red-500"
-                    :style="buttonStyle"
-                    size="icon-sm"
-                    variant="outline"
-                    :ariaLabel="t('dialog.user.info.close_instance')"
-                    @click="closeInstance(resolvedInstanceLocation)">
-                    <PowerIcon class="h-4 w-4" />
-                </Button>
-            </TooltipWrapper>
-            <TooltipWrapper v-if="showRefreshButton" side="top" :content="refreshTooltip">
-                <Button
-                    class="rounded-full w-6 h-6 text-xs text-muted-foreground hover:text-foreground"
-                    :style="buttonStyle"
-                    size="icon"
-                    variant="outline"
-                    :ariaLabel="t('common.actions.refresh')"
-                    @click="handleRefresh">
-                    <RefreshCw class="h-4 w-4" />
-                </Button>
-            </TooltipWrapper>
-            <TooltipWrapper v-if="showHistoryButton" side="top" :content="historyTooltip">
+    <div class="flex items-center gap-2" v-bind="$attrs">
+        <template v-if="canInviteSelf">
+            <TooltipWrapper side="top" :content="t('dialog.user.info.launch_invite_tooltip')">
                 <Button
                     class="rounded-full w-6 h-6 text-xs text-muted-foreground hover:text-foreground"
                     :style="buttonStyle"
                     size="icon-sm"
                     variant="outline"
-                    :ariaLabel="t('dialog.social_status.history')"
-                    @click="handleHistory">
-                    <History class="h-4 w-4" />
+                    :ariaLabel="t('dialog.user.info.launch_invite_tooltip')"
+                    @click="confirmLaunch">
+                    <LogIn />
                 </Button>
             </TooltipWrapper>
-        </div>
-
-        <div
-            v-if="showInstanceInfo"
-            :class="
-                cn(
-                    'flex items-center gap-1.5 text-muted-foreground rounded-full border border-muted-foreground/10 py-0.5 px-2',
-                    props.class
-                )
-            ">
-            <TooltipWrapper v-if="instanceInfoState.isValidInstance" side="top" :disabled="!hasInstanceDetails">
-                <template #content>
-                    <div class="flex flex-col flex-wrap gap-x-6 gap-y-2">
-                        <div v-if="instanceDescription" class="flex flex-col gap-1">
-                            <span>{{ t('dialog.user.info.instance_description') }}</span>
-                            <span class="max-w-80 whitespace-pre-wrap break-words">{{ instanceDescription }}</span>
-                        </div>
-
-                        <div
-                            v-if="
-                                instance?.platforms?.standalonewindows ||
-                                instance?.platforms?.android ||
-                                instance?.platforms?.ios
-                            "
-                            class="flex flex-col gap-1">
-                            <span v-if="instance.platforms.standalonewindows">
-                                <span class="text-platform-pc border-platform-pc!">PC: </span>
-                                {{ instance.platforms.standalonewindows }}
-                            </span>
-                            <span v-if="instance.platforms.android">
-                                <span class="text-platform-quest border-platform-quest!">Android: </span>
-                                {{ instance.platforms.android }}
-                            </span>
-                            <span v-if="instance.platforms.ios">
-                                <span class="text-platform-ios border-platform-quest!">iOS: </span>
-                                {{ instance.platforms.ios }}
-                            </span>
-                        </div>
-
-                        <div v-if="instanceLanguages.length" class="flex flex-col gap-1">
-                            <span>{{ t('dialog.user.info.instance_languages') }}</span>
-                            <span v-for="lang in instanceLanguages" :key="lang.key" class="flex items-center gap-1.5">
-                                <span :class="['flags', 'inline-block', languageClass(lang.flagKey)]"></span>
-                                {{ lang.name }}
-                                <span v-if="lang.percent !== null" class="text-muted-foreground">
-                                    {{ lang.percent }}%
-                                </span>
-                                <Star
-                                    v-if="lang.isCreationLanguage"
-                                    class="h-3 w-3 text-yellow-500"
-                                    :title="t('dialog.user.info.instance_creation_language')" />
-                            </span>
-                        </div>
-
-                        <span v-if="instance?.gameServerVersion">
-                            {{ t('dialog.user.info.instance_game_version') }} {{ instance?.gameServerVersion }}
-                        </span>
-
-                        <span v-if="instance?.queueEnabled" class="text-yellow-500 font-medium">
-                            {{ t('dialog.user.info.instance_queuing_enabled') }}
-                        </span>
-
-                        <span v-if="instanceInfoState.disabledContentSettings">
-                            {{ t('dialog.user.info.instance_disabled_content') }}
-                            {{ instanceInfoState.disabledContentSettings }}
-                        </span>
-                    </div>
-                </template>
-                <div :class="cn('flex items-center gap-0.5', instance?.hasCapacityForYou === false ? 'text-red-500' : null)">
-                    <UsersRound class="h-4 w-4" />
-                    <span v-if="resolvedInstanceLocation === locationStore.lastLocation.location">
-                        {{ locationStore.lastLocation.playerList.size }}/{{ instance?.capacity }}
-                    </span>
-
-                    <span v-else-if="instance?.userCount"> {{ instance.userCount }}/{{ instance?.capacity }} </span>
-                </div>
+            <TooltipWrapper
+                side="top"
+                :content="
+                    canOpenInstanceInGame
+                        ? t('dialog.user.info.open_in_vrchat_tooltip')
+                        : t('dialog.user.info.self_invite_tooltip')
+                ">
+                <Button
+                    class="rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-foreground"
+                    :style="buttonStyle"
+                    size="icon-sm"
+                    variant="outline"
+                    :ariaLabel="
+                        canOpenInstanceInGame
+                            ? t('dialog.user.info.open_in_vrchat_tooltip')
+                            : t('dialog.user.info.self_invite_tooltip')
+                    "
+                    :disabled="canOpenInstanceInGame && isOpeningInstance"
+                    @click="canOpenInstanceInGame ? openInstance() : confirmInvite()">
+                    <Loader2 v-if="canOpenInstanceInGame && isOpeningInstance" class="h-4 w-4 animate-spin" />
+                    <Mail v-else class="h-4 w-4" />
+                </Button>
             </TooltipWrapper>
-
-            <TooltipWrapper v-if="friendcount" side="top" :content="t('dialog.user.info.instance_friends_tooltip')">
-                <span class="flex items-center gap-0.5">
-                    <UserPlus2 class="h-4 w-4" />
-                    {{ friendcount }}
-                </span>
-            </TooltipWrapper>
-            <span v-if="showLastJoinIndicator" class="inline-block">
-                <TooltipWrapper side="top">
-                    <template #content>
-                        <span>{{ t('dialog.user.info.last_join') }} </span>
-                    </template>
-                    <span class="flex items-center gap-0.5">
-                        <MapPin class="h-4 w-4" />
-                        <Timer :epoch="lastJoin" />
-                    </span>
-                </TooltipWrapper>
-            </span>
-
-            <template v-if="hasInstanceMetadata">
-                <TooltipWrapper v-if="instance?.queueSize" side="top" :content="t('dialog.user.info.instance_queue')">
-                    <span class="flex items-center gap-0.5">
-                        <SquareStack class="h-4 w-4" />
-                        {{ instance.queueSize }}
-                    </span>
-                </TooltipWrapper>
-                <TooltipWrapper
-                    v-if="instanceInfoState.isAgeGated"
-                    side="top"
-                    :content="t('dialog.user.info.instance_age_gated')">
-                    <span class="flex items-center gap-0.5 text-red-500">
-                        <IdCard class="h-4 w-4" />
-                    </span>
-                </TooltipWrapper>
-                <TooltipWrapper
-                    v-if="instanceInfoState.isRoleRestricted"
-                    side="top"
-                    :content="t('dialog.user.info.instance_role_restricted')">
-                    <span class="flex items-center gap-0.5 text-red-500">
-                        <UserLock class="h-4 w-4" />
-                    </span>
-                </TooltipWrapper>
-                <TooltipWrapper
-                    v-if="instance?.calendarEntryId && !isInGroup"
-                    side="top"
-                    :content="t('dialog.user.info.instance_calendar_event')">
-                    <span class="flex items-center gap-0.5">
-                        <CalendarDays class="h-4 w-4" />
-                    </span>
-                </TooltipWrapper>
-                <Popover v-else-if="instance?.calendarEntryId" :open="calendarPopoverOpen">
-                    <PopoverTrigger as-child>
-                        <span
-                            class="flex items-center gap-0.5"
-                            @mouseenter="openCalendarPopover"
-                            @mouseleave="scheduleCloseCalendarPopover">
-                            <CalendarDays class="h-4 w-4" />
-                        </span>
-                    </PopoverTrigger>
-                    <PopoverContent
-                        side="top"
-                        class="w-125 p-3"
-                        @mouseenter="openCalendarPopover"
-                        @mouseleave="scheduleCloseCalendarPopover">
-                        <GroupCalendarEventDetails v-if="calendarEvent" :event="calendarEvent" relative-time />
-                        <span v-else-if="calendarEventFailed" class="text-xs">
-                            {{ t('dialog.user.info.instance_calendar_event') }}
-                        </span>
-                        <div v-else class="flex justify-center">
-                            <Loader2 class="h-4 w-4 animate-spin" />
-                        </div>
-                    </PopoverContent>
-                </Popover>
-                <TooltipWrapper v-if="currentHypeTrain" side="top">
-                    <template #content>
-                        <div class="flex flex-col gap-1">
-                            <span class="font-medium">{{ t('dialog.user.info.instance_hype_train') }}</span>
-                            <span>
-                                {{ t('dialog.user.info.instance_hype_train_gifts') }}
-                                {{ currentHypeTrain.currentGiftCount }}/{{ currentHypeTrain.totalGiftGoal }}
-                            </span>
-                            <span>
-                                {{ t('dialog.user.info.instance_hype_train_contributors') }}
-                                {{ currentHypeTrain.totalGiftContributors }}
-                            </span>
-                            <span v-if="hypeTrainTimeRemaining">
-                                {{ t('dialog.user.info.instance_hype_train_time_remaining') }}
-                                {{ hypeTrainTimeRemaining }}
-                            </span>
-                            <span v-if="hypeTrainStartEpoch">
-                                {{ t('dialog.user.info.instance_hype_train_started') }}
-                                <Timer :epoch="hypeTrainStartEpoch" />
-                            </span>
-                        </div>
-                    </template>
-                    <span class="flex items-center gap-0.5">
-                        <TrainFront class="h-4 w-4" />
-                    </span>
-                </TooltipWrapper>
-                <TooltipWrapper
-                    v-if="instance?.minimumAvatarPerformance && instance.minimumAvatarPerformance !== 'None'"
-                    side="top"
-                    :content="
-                        t('dialog.user.info.instance_minimum_avatar_performance') +
-                        ': ' +
-                        instance.minimumAvatarPerformance
-                    ">
-                    <img :src="performanceIcon" class="h-4 w-4" />
-                </TooltipWrapper>
-            </template>
-        </div>
+        </template>
+        <TooltipWrapper
+            v-for="action in actions"
+            :key="action.key"
+            side="top"
+            :content="action.tooltip || action.label">
+            <Button
+                :class="cn('rounded-full h-6 w-6 text-xs text-muted-foreground hover:text-foreground', action.class)"
+                :style="buttonStyle"
+                size="icon-sm"
+                variant="outline"
+                :ariaLabel="action.label"
+                @click="action.onClick">
+                <component :is="action.icon" :class="cn('h-4 w-4', action.iconClass)" />
+            </Button>
+        </TooltipWrapper>
         <InstanceAnnouncementDialog
             v-if="instanceAnnouncementDialogVisible"
             v-model:open="instanceAnnouncementDialogVisible"
-            :location="resolvedInstanceLocation" />
+            :location="location" />
         <InstanceCalendarLinkDialog
             v-if="instanceCalendarLinkDialogVisible"
             v-model:open="instanceCalendarLinkDialogVisible"
-            :location="resolvedInstanceLocation"
+            :location="location"
             :current-event-id="instance?.calendarEntryId ?? ''" />
     </div>
 </template>
 
 <script lang="ts" setup>
     import {
-        CalendarDays,
         CalendarPlus,
         History,
         Loader2,
         LogIn,
         Mail,
-        MapPin,
         Megaphone,
         Pencil,
         PowerIcon,
-        RefreshCw,
-        UsersRound,
-        SquareStack,
-        Star,
-        IdCard,
-        TrainFront,
-        UserLock,
-        UserPlus2
+        RefreshCw
     } from 'lucide-vue-next';
-    import type { HypeTrain } from 'vrchat';
-    import type { Json } from '../types/vrcx';
-    import { computed, ref, watch } from 'vue';
-    import { useIntervalFn } from '@vueuse/core';
     import { Button } from '@/components/ui/button';
-    import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+    import { type Component, computed, ref } from 'vue';
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
@@ -370,56 +91,18 @@
         useModalStore,
         useUserStore
     } from '../stores';
-    import {
-        formatSeconds,
-        hasGroupPermission,
-        languageClass,
-        parseLocation,
-        replaceBioSymbols
-    } from '../shared/utils';
+    import { hasGroupPermission, parseLocation } from '../shared/utils';
     import { useInviteChecks } from '../composables/useInviteChecks';
-    import { instanceRequest, miscRequest, queryRequest } from '../api';
+    import { instanceRequest, miscRequest } from '../api';
     import InstanceAnnouncementDialog from './dialogs/InstanceAnnouncementDialog.vue';
     import InstanceCalendarLinkDialog from './dialogs/InstanceCalendarLinkDialog.vue';
-    import GroupCalendarEventDetails from '../views/Tools/components/GroupCalendarEventDetails.vue';
 
     defineOptions({
         inheritAttrs: false
     });
 
-    const { t } = useI18n();
-
-    const locationStore = useLocationStore();
-    const userStore = useUserStore();
-    const groupStore = useGroupStore();
-    const instanceStore = useInstanceStore();
-    const modalStore = useModalStore();
-    const launchStore = useLaunchStore();
-    const inviteStore = useInviteStore();
-
-    const { instanceJoinHistory } = storeToRefs(instanceStore);
-    const { canOpenInstanceInGame } = storeToRefs(inviteStore);
-    const { isOpeningInstance } = storeToRefs(launchStore);
-    const { checkCanInviteSelf } = useInviteChecks();
-
     const props = defineProps({
         location: {
-            type: String,
-            default: ''
-        },
-        launchLocation: {
-            type: String,
-            default: ''
-        },
-        inviteLocation: {
-            type: String,
-            default: ''
-        },
-        lastJoinLocation: {
-            type: String,
-            default: ''
-        },
-        instanceLocation: {
             type: String,
             default: ''
         },
@@ -431,41 +114,9 @@
             type: Object,
             default: null
         },
-        friendcount: {
-            type: Number,
-            default: undefined
-        },
-        currentlocation: {
-            type: String,
-            default: ''
-        },
-        showLaunch: {
-            type: Boolean,
-            default: true
-        },
-        showInvite: {
-            type: Boolean,
-            default: true
-        },
-        showRefresh: {
-            type: Boolean,
-            default: true
-        },
         showHistory: {
             type: Boolean,
             default: false
-        },
-        showLastJoin: {
-            type: Boolean,
-            default: true
-        },
-        showInstanceInfo: {
-            type: Boolean,
-            default: true
-        },
-        showButtons: {
-            type: Boolean,
-            default: true
         },
         refreshTooltip: {
             type: String,
@@ -486,170 +137,123 @@
         buttonStyle: {
             type: Object,
             default: () => ({})
-        },
-        class: { type: null, required: false }
+        }
     });
 
-    const resolvedLaunchLocation = computed(() => props.launchLocation || props.location);
-    const resolvedInviteLocation = computed(() => props.inviteLocation || props.location);
-    const resolvedLastJoinLocation = computed(() => props.lastJoinLocation || props.location);
-    const resolvedInstanceLocation = computed(() => props.instanceLocation || props.location);
+    const { t } = useI18n();
 
-    const showLaunchButton = computed(() => props.showLaunch && checkCanInviteSelf(resolvedLaunchLocation.value));
-    const showInviteYourself = computed(() => props.showInvite && checkCanInviteSelf(resolvedInviteLocation.value));
+    const locationStore = useLocationStore();
+    const userStore = useUserStore();
+    const groupStore = useGroupStore();
+    const instanceStore = useInstanceStore();
+    const modalStore = useModalStore();
+    const launchStore = useLaunchStore();
 
-    const showRefreshButton = computed(() => props.showRefresh && typeof props.onRefresh === 'function');
-    const showHistoryButton = computed(() => props.showHistory && typeof props.onHistory === 'function');
+    const { canOpenInstanceInGame } = storeToRefs(useInviteStore());
+    const { isOpeningInstance } = storeToRefs(launchStore);
+    const { checkCanInviteSelf } = useInviteChecks();
 
-    const lastJoin = ref(null);
     const instanceAnnouncementDialogVisible = ref(false);
     const instanceCalendarLinkDialogVisible = ref(false);
-    const showLastJoinIndicator = computed(() => props.showLastJoin && lastJoin.value);
-    const hasInstanceMetadata = computed(() => {
-        return !!(
-            props.instance?.queueSize ||
-            instanceInfoState.value.isAgeGated ||
-            instanceInfoState.value.isRoleRestricted ||
-            props.instance?.calendarEntryId ||
-            props.instance?.hypeTrain?.current ||
-            (props.instance.minimumAvatarPerformance && props.instance.minimumAvatarPerformance !== 'None')
-        );
-    });
 
-    const performanceIcon = computed(() => {
-        const rank = props.instance.minimumAvatarPerformance?.toLowerCase();
-        if (!rank || rank === 'none') return null;
-        return `/images/performance_ranks/${rank}.png`;
-    });
+    const canInviteSelf = computed(() => checkCanInviteSelf(props.location));
 
-    const instanceInfoState = computed(() => {
-        const state = {
-            isValidInstance: false,
-            canCloseInstance: false,
-            canRenameInstance: false,
-            canSendAnnouncement: false,
-            canLinkCalendarEvent: false,
-            isAgeGated: false,
-            isRoleRestricted: false,
-            disabledContentSettings: ''
-        };
-        const instance = props.instance;
-        const location = resolvedInstanceLocation.value;
-        if (!location || !instance || Object.keys(instance).length === 0) return state;
-
-        state.isValidInstance = true;
-        if (instance.ownerId === userStore.currentUser.id) {
-            state.canCloseInstance = true;
-            state.canRenameInstance = true;
-        } else if (instance.ownerId?.startsWith('grp_')) {
-            const group = groupStore.cachedGroups.get(instance.ownerId);
-            state.canCloseInstance = hasGroupPermission(group, 'group-instance-moderate');
-            state.canRenameInstance = hasGroupPermission(group, 'group-instance-manage');
-            state.canSendAnnouncement =
+    const permissions = computed(() => {
+        const none = { close: false, rename: false, announce: false, linkCalendar: false };
+        const ownerId = props.instance?.ownerId;
+        if (!props.location || !ownerId) {
+            return none;
+        }
+        if (ownerId === userStore.currentUser.id) {
+            return { ...none, close: true, rename: true };
+        }
+        if (!ownerId.startsWith('grp_')) {
+            return none;
+        }
+        const group = groupStore.cachedGroups.get(ownerId);
+        const canManage = hasGroupPermission(group, 'group-instance-manage');
+        return {
+            close: hasGroupPermission(group, 'group-instance-moderate'),
+            rename: canManage,
+            announce:
                 hasGroupPermission(group, 'group-instance-announcement-create') &&
-                location === locationStore.lastLocation.location;
-            state.canLinkCalendarEvent =
-                hasGroupPermission(group, 'group-instance-manage') &&
-                hasGroupPermission(group, 'group-instance-calendar-link');
-        }
-        state.isAgeGated = instance.ageGate === true || location.includes('~ageGate');
-        state.isRoleRestricted = instance.roleRestricted === true;
-        state.disabledContentSettings = instance.$disabledContentSettings?.join(', ') ?? '';
-        return state;
+                props.location === locationStore.lastLocation.location,
+            linkCalendar: canManage && hasGroupPermission(group, 'group-instance-calendar-link')
+        };
     });
 
-    const instanceLanguages = computed(() => {
-        const languages = Array.isArray(props.instance?.languages) ? props.instance.languages : [];
-        const iso639 = props.instance?.languagesIso639 ?? [];
-        const ratio = props.instance?.languageRatio ?? {};
-        const creationLanguages = new Set<string>(props.instance?.creationLanguages ?? []);
-        const baseOf = (code) => code.split('-')[0];
-        const uniqueBases = [...new Set(languages.map(baseOf))];
-        const iso639ByBase = Object.fromEntries(uniqueBases.map((base, i) => [base, iso639[i]]));
-        const list = languages
-            .filter((code) => code !== 'mul')
-            .map((code) => {
-                const key = iso639ByBase[baseOf(code)] ?? code;
-                const region = code.split('-')[1];
-                const name = userStore.subsetOfLanguages?.[key] ?? code;
-                return {
-                    key: code,
-                    flagKey: key,
-                    name: region ? `${name} (${region.toUpperCase()})` : name,
-                    percent: Math.round((ratio[code] ?? 0) * 100),
-                    isCreationLanguage: creationLanguages.has(key) || creationLanguages.has(code)
-                };
-            });
-        const listedKeys = new Set(list.flatMap((lang) => [lang.key, lang.flagKey]));
-        for (const key of creationLanguages) {
-            if (key === 'mul' || listedKeys.has(key)) continue;
+    interface Action {
+        key: string;
+        label: string;
+        tooltip?: string;
+        icon: Component;
+        iconClass?: string;
+        class?: string;
+        onClick?: () => void;
+    }
+
+    const actions = computed(() => {
+        const list: Action[] = [];
+        if (permissions.value.announce) {
             list.push({
-                key,
-                flagKey: key,
-                name: userStore.subsetOfLanguages?.[key] ?? key,
-                percent: null,
-                isCreationLanguage: true
+                key: 'announce',
+                label: t('dialog.user.info.instance_announcement_tooltip'),
+                icon: Megaphone,
+                onClick: () => (instanceAnnouncementDialogVisible.value = true)
             });
         }
-        return list.sort((a, b) => (b.percent ?? -1) - (a.percent ?? -1));
-    });
-
-    const instanceDescription = computed(() => {
-        const description = props.instance?.description?.trim();
-        const worldDescription = props.instance?.world?.description?.trim();
-        if (!description || worldDescription?.startsWith(description)) return '';
-        return description;
-    });
-
-    const hasInstanceDetails = computed(() => {
-        const instance = props.instance;
-        return Boolean(
-            instanceDescription.value ||
-            instance?.platforms?.standalonewindows ||
-            instance?.platforms?.android ||
-            instance?.platforms?.ios ||
-            instanceLanguages.value.length ||
-            instance?.gameServerVersion ||
-            instance?.queueEnabled ||
-            instanceInfoState.value.disabledContentSettings
-        );
-    });
-
-    const currentHypeTrain = computed<Json<HypeTrain> | null>(() => props.instance?.hypeTrain?.current ?? null);
-    const hypeTrainStartEpoch = computed(() => {
-        const startDate = currentHypeTrain.value?.startDate;
-        return startDate ? Date.parse(startDate) || 0 : 0;
-    });
-    const now = ref(Date.now());
-    const { pause: pauseNow, resume: resumeNow } = useIntervalFn(() => (now.value = Date.now()), 1000, {
-        immediate: false,
-        immediateCallback: true
-    });
-    watch(currentHypeTrain, (train) => (train ? resumeNow() : pauseNow()), { immediate: true });
-    const hypeTrainTimeRemaining = computed(() => {
-        const endEpoch = Date.parse(currentHypeTrain.value?.endDate);
-        if (!endEpoch) return '';
-        return formatSeconds(Math.max(0, (endEpoch - now.value) / 1000));
-    });
-
-    const handleRefresh = () => {
-        if (typeof props.onRefresh === 'function') {
-            props.onRefresh();
+        if (permissions.value.linkCalendar) {
+            list.push({
+                key: 'calendar',
+                label: t('dialog.user.info.instance_calendar_link_tooltip'),
+                icon: CalendarPlus,
+                onClick: () => (instanceCalendarLinkDialogVisible.value = true)
+            });
         }
-    };
-
-    const handleHistory = () => {
-        if (typeof props.onHistory === 'function') {
-            props.onHistory();
+        if (permissions.value.rename) {
+            list.push({
+                key: 'rename',
+                label: t('dialog.user.info.rename_instance'),
+                icon: Pencil,
+                onClick: renameInstance
+            });
         }
-    };
+        if (permissions.value.close && !props.instance?.closedAt) {
+            list.push({
+                key: 'close',
+                label: t('dialog.user.info.close_instance'),
+                icon: PowerIcon,
+                class: 'hover:text-red-500',
+                onClick: closeInstance
+            });
+        }
+        if (props.onRefresh) {
+            list.push({
+                key: 'refresh',
+                label: t('common.actions.refresh'),
+                tooltip: props.refreshTooltip,
+                icon: RefreshCw,
+                onClick: () => props.onRefresh()
+            });
+        }
+        if (props.showHistory && props.onHistory) {
+            list.push({
+                key: 'history',
+                label: t('dialog.social_status.history'),
+                tooltip: props.historyTooltip,
+                icon: History,
+                onClick: () => props.onHistory()
+            });
+        }
+        return list;
+    });
 
-    const confirmLaunch = () => {
-        launchStore.showLaunchDialog(resolvedLaunchLocation.value);
-    };
+    function confirmLaunch() {
+        launchStore.showLaunchDialog(props.location);
+    }
 
-    const confirmInvite = () => {
-        const L = parseLocation(resolvedInviteLocation.value);
+    function confirmInvite() {
+        const L = parseLocation(props.location);
         if (!L.isRealInstance) {
             return;
         }
@@ -664,27 +268,24 @@
                 toast.success(t('message.invite.self_sent'));
                 return args;
             });
-    };
+    }
 
-    const openInstance = () => {
-        const L = parseLocation(resolvedInviteLocation.value);
+    function openInstance() {
+        const L = parseLocation(props.location);
         if (!L.isRealInstance) {
             return;
         }
 
         launchStore.tryOpenInstanceInVrc(L.tag, props.shortname);
-    };
+    }
 
-    const parseLastJoin = () => {
-        lastJoin.value = instanceJoinHistory.value.get(resolvedLastJoinLocation.value);
-    };
-
-    const refreshInstance = (location) => {
-        const L = parseLocation(location);
+    function refreshInstance() {
+        const L = parseLocation(props.location);
         return instanceRequest.getInstance({ worldId: L.worldId, instanceId: L.instanceId });
-    };
+    }
 
-    const closeInstance = (location) => {
+    function closeInstance() {
+        const location = props.location;
         modalStore
             .confirm({
                 description: t('confirm.close_instance'),
@@ -696,13 +297,14 @@
                 if (args.json) {
                     toast.success(t('message.instance.closed'));
                     instanceStore.applyInstance(args.json);
-                    await refreshInstance(location);
+                    await refreshInstance();
                 }
             })
             .catch(() => {});
-    };
+    }
 
-    const renameInstance = (location) => {
+    function renameInstance() {
+        const location = props.location;
         modalStore
             .prompt({
                 title: t('prompt.rename_instance.header'),
@@ -715,54 +317,8 @@
                 if (displayName === (props.instance?.displayName ?? null)) return;
                 await instanceRequest.updateInstance({ location, displayName });
                 toast.success(t('message.instance.renamed'));
-                await refreshInstance(location);
+                await refreshInstance();
             })
             .catch(() => {});
-    };
-
-    const calendarPopoverOpen = ref(false);
-    const calendarEvent = ref(null);
-    const calendarEventFailed = ref(false);
-    let calendarPopoverCloseTimer = null;
-
-    const isInGroup = computed(() => groupStore.currentUserGroups.has(props.instance?.ownerId));
-
-    const fetchCalendarEvent = async () => {
-        const groupId = props.instance?.ownerId;
-        const eventId = props.instance?.calendarEntryId;
-        if (!groupId || !eventId || !isInGroup.value || calendarEvent.value?.id === eventId) return;
-        try {
-            const args = await queryRequest.fetch<{ json: any }>('groupCalendarEvent', { groupId, eventId });
-            if (props.instance?.calendarEntryId === eventId) {
-                calendarEvent.value = groupStore.applyGroupEvent(args.json);
-            }
-        } catch (error) {
-            console.error('Failed to load calendar event:', error);
-            calendarEventFailed.value = true;
-        }
-    };
-
-    const openCalendarPopover = () => {
-        clearTimeout(calendarPopoverCloseTimer);
-        calendarPopoverOpen.value = true;
-        fetchCalendarEvent();
-    };
-
-    const scheduleCloseCalendarPopover = () => {
-        clearTimeout(calendarPopoverCloseTimer);
-        calendarPopoverCloseTimer = setTimeout(() => {
-            calendarPopoverOpen.value = false;
-        }, 100);
-    };
-
-    watch(
-        () => props.instance?.calendarEntryId,
-        () => {
-            calendarEvent.value = null;
-            calendarEventFailed.value = false;
-        }
-    );
-
-    watch(() => resolvedLastJoinLocation.value, parseLastJoin, { immediate: true });
-    watch(() => props.currentlocation, parseLastJoin);
+    }
 </script>

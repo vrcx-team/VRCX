@@ -6,51 +6,25 @@
                 {{ t('dialog.world.instances.header') }}
             </div>
         </div>
-        <div v-for="room in groupDialog.instances" :key="room.tag" class="flex flex-col gap-2 mb-4">
-            <div class="flex flex-wrap gap-2 whitespace-nowrap overflow-hidden text-ellipsis">
+        <div v-for="room in groupDialog.instances" :key="room.tag" class="py-1 first:pt-0 last:pb-0">
+            <div class="flex items-center gap-2">
                 <Location
                     :location="room.tag"
                     exclude-group-name
-                    class="text-sm text-muted-foreground rounded-full border py-0.5 px-2" />
-                <InstanceActionBar
-                    class="text-sm"
+                    exclude-closed-warning
+                    class="min-w-0 flex-1 text-sm text-muted-foreground" />
+                <InstanceInfo
+                    class="shrink-0 flex-row-reverse text-sm"
                     :location="room.tag"
-                    :currentlocation="lastLocation.location"
                     :instance="room.ref"
-                    :friendcount="room.friendCount"
+                    :friendcount="room.friendCount" />
+                <InstanceActionBar
+                    :location="room.tag"
+                    :instance="room.ref"
                     refresh-tooltip="Refresh player count"
                     :on-refresh="() => refreshInstancePlayerCount(room.tag)" />
             </div>
-            <div v-if="room.users.length" class="flex flex-wrap items-start" style="max-height: 150px; overflow: auto">
-                <div
-                    v-for="user in room.users"
-                    :key="user.id"
-                    class="box-border flex items-center p-1.5 text-[13px] cursor-pointer w-[167px] hover:rounded-[25px_5px_5px_25px]"
-                    @click="showUserDialog(user.id)">
-                    <div class="relative inline-block flex-none size-9 mr-2.5" :class="userStatusClass(user)">
-                        <Avatar class="size-9">
-                            <AvatarImage :src="userImage(user)" class="object-cover" />
-                            <AvatarFallback>
-                                <User class="size-4 text-muted-foreground" />
-                            </AvatarFallback>
-                        </Avatar>
-                        <IconFrame :icon-frame="user.iconFrame" />
-                    </div>
-                    <div class="flex-1 overflow-hidden">
-                        <span
-                            class="block truncate font-medium leading-[18px]"
-                            :style="{ color: user.$userColour }"
-                            v-text="user.displayName || user.id" />
-                        <span v-if="user.location === 'traveling'" class="block truncate text-xs">
-                            <Spinner class="inline-block mr-1" />
-                            <Timer :epoch="user.$travelingToTime" />
-                        </span>
-                        <span v-else class="block truncate text-xs">
-                            <Timer :epoch="user.$location_at" />
-                        </span>
-                    </div>
-                </div>
-            </div>
+            <InstanceUserList class="mt-0.5 max-h-37.5 overflow-auto" :users="room.users" />
         </div>
     </div>
 
@@ -169,7 +143,9 @@
                 class="text-[10px] font-bold uppercase tracking-wide text-muted-foreground mb-2 pb-2 border-b border-border">
                 {{ t('dialog.group.info.upcoming_events') }}
             </div>
-            <div v-if="upcomingCalenderEvents.length" class="flex flex-wrap gap-4 overflow-y-auto max-h-[360px] py-2.5">
+            <div
+                v-if="upcomingCalenderEvents.length"
+                class="flex flex-wrap gap-4 overflow-y-auto overflow-x-hidden max-h-[360px] py-2.5 pr-2.5">
                 <GroupCalendarEventCard
                     v-for="value in upcomingCalenderEvents"
                     :key="value.id"
@@ -190,7 +166,7 @@
             </div>
             <div
                 v-if="pastCalenderEvents.length"
-                class="flex flex-wrap gap-4 overflow-y-auto overflow-x-hidden max-h-[230px] py-2.5">
+                class="flex flex-wrap gap-4 overflow-y-auto overflow-x-hidden max-h-[230px] py-2.5 pr-2.5">
                 <GroupCalendarEventCard
                     v-for="value in pastCalenderEvents"
                     :key="value.id"
@@ -217,24 +193,21 @@
 </template>
 
 <script setup>
-    import { Eye, Image, Pencil, Trash2, User } from 'lucide-vue-next';
-    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-    import IconFrame from '@/components/IconFrame.vue';
+    import { Eye, Image, Pencil, Trash2 } from 'lucide-vue-next';
     import { Button } from '@/components/ui/button';
-    import { Spinner } from '@/components/ui/spinner';
     import { ref, watch } from 'vue';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
     import { formatDateFilter, hasGroupPermission } from '../../../shared/utils';
-    import { useUserDisplay } from '../../../composables/useUserDisplay';
     import { refreshInstancePlayerCount } from '../../../coordinators/instanceCoordinator';
-    import { useGalleryStore, useGroupStore, useLocationStore } from '../../../stores';
+    import { useGalleryStore, useGroupStore } from '../../../stores';
     import { useGroupCalendarEvents } from './useGroupCalendarEvents';
 
     import GroupCalendarEventCard from '../../../views/Tools/components/GroupCalendarEventCard.vue';
     import InstanceActionBar from '../../InstanceActionBar.vue';
-    import { showUserDialog } from '../../../coordinators/userCoordinator';
+    import InstanceInfo from '../../InstanceInfo.vue';
+    import InstanceUserList from '../../InstanceUserList.vue';
 
     defineProps({
         showGroupPostEditDialog: {
@@ -248,10 +221,8 @@
     });
 
     const { t } = useI18n();
-    const { userImage, userStatusClass } = useUserDisplay();
 
     const { groupDialog } = storeToRefs(useGroupStore());
-    const { lastLocation } = storeToRefs(useLocationStore());
     const { showFullscreenImageDialog } = useGalleryStore();
 
     const { pastCalenderEvents, upcomingCalenderEvents, updateFollowingCalendarData } =

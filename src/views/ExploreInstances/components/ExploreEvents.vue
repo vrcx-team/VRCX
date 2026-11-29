@@ -30,7 +30,7 @@
 
     const props = defineProps({
         events: {
-            type: Array,
+            type: /** @type {import('vue').PropType<any[]>} */ (Array),
             required: true
         }
     });
