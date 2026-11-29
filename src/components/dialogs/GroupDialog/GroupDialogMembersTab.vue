@@ -12,8 +12,9 @@
                     size="icon-sm"
                     :loading="isGroupMembersLoading"
                     circle
-                    @click="loadAllGroupMembers">
-                    <Spinner v-if="isGroupMembersLoading" /><RefreshCcw v-else
+                    @click="isLoadingAllGroupMembers ? stopLoadAllGroupMembers() : loadAllGroupMembers()">
+                    <Pause v-if="isLoadingAllGroupMembers" class="h-4 w-4" /><Spinner
+                        v-else-if="isGroupMembersLoading" /><RefreshCcw v-else
                 /></Button>
                 <Button
                     class="rounded-full h-6 w-6 ml-2"
@@ -207,7 +208,7 @@
 </template>
 
 <script setup>
-    import { Download, Eye, MessageSquare, Pencil, RefreshCcw, Tag, User } from 'lucide-vue-next';
+    import { Download, Eye, MessageSquare, Pause, Pencil, RefreshCcw, Tag, User } from 'lucide-vue-next';
     import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
     import IconFrame from '@/components/IconFrame.vue';
     import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -235,13 +236,15 @@
     const {
         isGroupMembersDone,
         isGroupMembersLoading,
+        isLoadingAllGroupMembers,
         groupDialogMemberSortValue,
         groupDialogMemberFilterKey,
         groupDialogMemberFilterGroups,
         groupMembersSearch,
         getGroupDialogGroupMembers,
         loadMoreGroupMembers,
-        loadAllGroupMembers
+        loadAllGroupMembers,
+        stopLoadAllGroupMembers
     } = useGroupMembers(groupDialog, { currentUser, applyGroupMember, handleGroupMember, t });
 
     function getUserRoleNamesText(roleIds = []) {

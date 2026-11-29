@@ -1,8 +1,14 @@
 <template>
     <div class="flex h-full min-h-0 flex-col gap-2">
         <div class="flex items-center gap-2">
-            <Button class="rounded-full" variant="outline" size="icon-sm" :disabled="loading" @click="$emit('refresh')">
-                <Spinner v-if="loading" />
+            <Button
+                class="rounded-full"
+                variant="outline"
+                size="icon-sm"
+                :disabled="loading && !loadAllActive"
+                @click="$emit(loadAllActive ? 'stop' : 'refresh')">
+                <Pause v-if="loadAllActive" />
+                <Spinner v-else-if="loading" />
                 <RefreshCw v-else />
             </Button>
             <span class="text-sm tabular-nums shrink-0">{{ tableData.data.length }}/{{ groupRef.memberCount }}</span>
@@ -77,7 +83,7 @@
 </template>
 
 <script setup>
-    import { ArrowDown, RefreshCw } from 'lucide-vue-next';
+    import { ArrowDown, Pause, RefreshCw } from 'lucide-vue-next';
     import { computed } from 'vue';
     import { useI18n } from 'vue-i18n';
     import { Button } from '@/components/ui/button';
@@ -98,6 +104,7 @@
 
     const props = defineProps({
         loading: { type: Boolean, default: false },
+        loadAllActive: { type: Boolean, default: false },
         tableData: { type: Object, required: true },
         groupRef: { type: Object, default: () => ({}) },
         memberSortOrder: { type: Object, required: true },
@@ -115,6 +122,7 @@
 
     defineEmits([
         'refresh',
+        'stop',
         'update:memberSearch',
         'search',
         'sort-change',

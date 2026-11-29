@@ -24,6 +24,7 @@
                     <template #members>
                         <GroupModerationMembersTab
                             :loading="isGroupMembersLoading"
+                            :load-all-active="isLoadingAllGroupMembers"
                             :table-data="tables.members"
                             :group-ref="groupMemberModeration.groupRef"
                             :member-sort-order="memberSortOrder"
@@ -34,7 +35,8 @@
                             :page-sizes="pageSizes"
                             :column-context="membersColumnContext"
                             :handle-page-change="(val) => (tables.members.pageIndex = Math.max(0, val - 1))"
-                            @refresh="loadAllGroupMembers"
+                            @refresh="loadAllGroupMembers()"
+                            @stop="stopLoadAllGroupMembers"
                             @update:member-search="memberSearch = $event"
                             @search="groupMembersSearch"
                             @sort-change="setGroupMemberSortOrder"
@@ -243,10 +245,12 @@
     // ── Data fetching ────────────────────────────────────────────
     const {
         isGroupMembersLoading,
+        isLoadingAllGroupMembers,
         memberFilter,
         memberSortOrder,
         memberSearch,
         loadAllGroupMembers,
+        stopLoadAllGroupMembers,
         setGroupMemberSortOrder,
         setGroupMemberFilter,
         groupMembersSearch,
@@ -319,7 +323,7 @@
         groupMembersUnban({ onComplete: () => getAllGroupBans(groupMemberModeration.value.id) });
     }
     function handleKick() {
-        groupMembersKick({ onComplete: () => loadAllGroupMembers() });
+        groupMembersKick({ onComplete: () => loadAllGroupMembers({ restart: true }) });
     }
     function handleSaveNote() {
         groupMembersSaveNote(note.value);
