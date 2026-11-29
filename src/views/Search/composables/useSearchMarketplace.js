@@ -33,7 +33,7 @@ export function useSearchMarketplace() {
     async function searchMarketplace() {
         searchMarketplaceParams.value = {
             ...createDefaultSearchMarketplaceParams(),
-            search: replaceBioSymbols(searchText.value)
+            search: replaceBioSymbols(searchText.value) || undefined
         };
         await moreSearchMarketplace();
     }

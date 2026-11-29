@@ -35,6 +35,14 @@
                         style="text-wrap: auto"
                         v-text="replaceBioSymbols(listing.description)" />
                 </div>
+                <Button
+                    size="sm"
+                    variant="outline"
+                    class="flex-none ml-2"
+                    :disabled="isListingOwned(listing) || !canPurchaseListing(listing)"
+                    @click="purchaseListing(listing)">
+                    {{ isListingOwned(listing) ? t('view.tools.marketplace.owned') : t('view.tools.marketplace.buy') }}
+                </Button>
             </div>
         </div>
         <DataTableEmpty v-else-if="!isLoading" type="nodata" />
@@ -48,16 +56,59 @@
     import { Spinner } from '@/components/ui/spinner';
     import { ref } from 'vue';
     import { storeToRefs } from 'pinia';
+    import { toast } from 'vue-sonner';
+    import { useI18n } from 'vue-i18n';
 
-    import { useGalleryStore, useWorldStore } from '../../../stores';
+    import { useGalleryStore, useModalStore, useUserStore, useWorldStore } from '../../../stores';
     import { AppDebug } from '@/services/appConfig';
     import { commaNumber, replaceBioSymbols } from '../../../shared/utils';
-    import { miscRequest } from '../../../api';
+    import { marketplaceRequest, miscRequest } from '../../../api';
 
+    const { t } = useI18n();
     const { worldDialog } = storeToRefs(useWorldStore());
     const { showFullscreenImageDialog } = useGalleryStore();
+    const userStore = useUserStore();
+    const { currentUserCredits, ownedListingIds, ownedProductIds } = storeToRefs(userStore);
+    const modalStore = useModalStore();
 
     const isLoading = ref(false);
+
+    function isListingOwned(listing) {
+        if (ownedListingIds.value.has(listing.id)) {
+            return true;
+        }
+        const productIds = listing.productIds ?? [];
+        return productIds.length > 0 && productIds.every((id) => ownedProductIds.value.has(id));
+    }
+
+    function canPurchaseListing(listing) {
+        return currentUserCredits.value !== null && currentUserCredits.value >= listing.priceTokens;
+    }
+
+    async function purchaseListing(listing) {
+        const { ok } = await modalStore.confirm({
+            title: t('confirm.title'),
+            description: t('dialog.avatar.info.purchase_confirm', {
+                name: listing.displayName,
+                price: commaNumber(listing.priceTokens)
+            })
+        });
+        if (!ok) {
+            return;
+        }
+        try {
+            await marketplaceRequest.purchaseListing({
+                listingId: listing.id,
+                totalPrice: listing.priceTokens,
+                quantity: 1
+            });
+            toast.success(t('dialog.avatar.info.purchase_success'));
+        } catch (error) {
+            console.error('Failed to purchase listing', error);
+        } finally {
+            userStore.getAllProductPurchases();
+        }
+    }
 
     function getListingImageUrl(listing) {
         if (listing.imageUrl) {

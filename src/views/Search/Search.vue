@@ -368,7 +368,7 @@
         ItemTitle
     } from '@/components/ui/item';
 
-    import { computed, onUnmounted, ref } from 'vue';
+    import { computed, onUnmounted, ref, watch } from 'vue';
     import { useMagicKeys, whenever } from '@vueuse/core';
     import { toast } from 'vue-sonner';
     import { Button } from '@/components/ui/button';
@@ -479,6 +479,17 @@
         moreSearchMarketplace,
         clearMarketplaceSearch
     } = useSearchMarketplace();
+
+    watch(activeSearchTab, (tab) => {
+        if (
+            tab === 'marketplace' &&
+            !searchText.value &&
+            !searchMarketplaceResults.value.length &&
+            !isSearchMarketplaceLoading.value
+        ) {
+            searchMarketplace();
+        }
+    });
 
     const pageSize = 60;
     const paginationConfig = computed(() => {
