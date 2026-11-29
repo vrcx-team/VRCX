@@ -269,31 +269,40 @@ export function useVrcxVueTable(options) {
 
     const storageKey = persistKey ? `vrcx:table:${persistKey}` : null;
 
+    let persistQueue = Promise.resolve();
+
     /**
-     * @param patch
+     * @param {(cur: object) => object} update
      */
-    async function writePersisted(patch) {
+    function updatePersisted(update) {
         if (!storageKey) {
             return;
         }
-        const cur = await configRepository.getObject(storageKey, {});
-        const next = { ...cur, ...patch, updatedAt: Date.now() };
-        await configRepository.setObject(storageKey, next);
+        persistQueue = persistQueue
+            .then(async () => {
+                const cur = await configRepository.getObject(storageKey, {});
+                await configRepository.setObject(storageKey, { ...update(cur), updatedAt: Date.now() });
+            })
+            .catch((err) => console.error(err));
+    }
+
+    /**
+     * @param patch
+     */
+    function writePersisted(patch) {
+        updatePersisted((cur) => ({ ...cur, ...patch }));
     }
 
     /**
      * @param keys
      */
-    async function removePersisted(keys) {
-        if (!storageKey) {
-            return;
-        }
-        const cur = await configRepository.getObject(storageKey, {});
-        for (const key of keys) {
-            delete cur[key];
-        }
-        cur.updatedAt = Date.now();
-        await configRepository.setObject(storageKey, cur);
+    function removePersisted(keys) {
+        updatePersisted((cur) => {
+            for (const key of keys) {
+                delete cur[key];
+            }
+            return cur;
+        });
     }
 
     const sorting = ref(initialSorting ?? []);
@@ -518,7 +527,22 @@ export function useVrcxVueTable(options) {
         }
         columnVisibility.value = defaultHiddenVisibility;
 
-        removePersisted(['columnSizing', 'columnOrder', 'columnVisibility']);
+        sorting.value = initialSorting ?? [];
+        pagination.value = {
+            ...pagination.value,
+            pageIndex: 0,
+            pageSize: initialPagination?.pageSize ?? 50
+        };
+        columnOrderLocked.value = false;
+
+        removePersisted([
+            'columnSizing',
+            'columnOrder',
+            'columnVisibility',
+            'sorting',
+            'pageSize',
+            'columnOrderLocked'
+        ]);
     }
 
     return {
