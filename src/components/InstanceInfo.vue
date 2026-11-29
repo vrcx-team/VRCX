@@ -56,7 +56,7 @@
                     </span>
                 </div>
             </template>
-            <div :class="cn('flex items-center gap-0.5', !instanceData.hasCapacityForYou ? 'text-red-500' : null)">
+            <div :class="cn('flex items-center gap-0.5', instanceData.hasCapacityForYou === false ? 'text-red-500' : null)">
                 <UsersRound class="h-4 w-4" />
                 <span v-if="location === lastLocation.location">
                     {{ lastLocation.playerList.size }}/{{ instanceData.capacity }}
