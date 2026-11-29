@@ -564,21 +564,23 @@
         const baseOf = (code) => code.split('-')[0];
         const uniqueBases = [...new Set(languages.map(baseOf))];
         const iso639ByBase = Object.fromEntries(uniqueBases.map((base, i) => [base, iso639[i]]));
-        const list = languages.map((code) => {
-            const key = iso639ByBase[baseOf(code)] ?? code;
-            const region = code.split('-')[1];
-            const name = userStore.subsetOfLanguages?.[key] ?? code;
-            return {
-                key: code,
-                flagKey: key,
-                name: region ? `${name} (${region.toUpperCase()})` : name,
-                percent: Math.round((ratio[code] ?? 0) * 100),
-                isCreationLanguage: creationLanguages.has(key) || creationLanguages.has(code)
-            };
-        });
+        const list = languages
+            .filter((code) => code !== 'mul')
+            .map((code) => {
+                const key = iso639ByBase[baseOf(code)] ?? code;
+                const region = code.split('-')[1];
+                const name = userStore.subsetOfLanguages?.[key] ?? code;
+                return {
+                    key: code,
+                    flagKey: key,
+                    name: region ? `${name} (${region.toUpperCase()})` : name,
+                    percent: Math.round((ratio[code] ?? 0) * 100),
+                    isCreationLanguage: creationLanguages.has(key) || creationLanguages.has(code)
+                };
+            });
         const listedKeys = new Set(list.flatMap((lang) => [lang.key, lang.flagKey]));
         for (const key of creationLanguages) {
-            if (listedKeys.has(key)) continue;
+            if (key === 'mul' || listedKeys.has(key)) continue;
             list.push({
                 key,
                 flagKey: key,
