@@ -1074,6 +1074,17 @@
                     "header": "Notifications",
                     "busy_warning": "Notifications are disabled while your status is set to Do Not Disturb.",
                     "notification_filter": "Notification Filters",
+                    "notification_filter_description": "Choose which events show desktop, overlay and text-to-speech notifications",
+                    "notification_alarm": "Notification Alarm",
+                    "notification_alarm_sound": "Alarm Sound",
+                    "notification_alarm_sound_default": "Default chime",
+                    "notification_alarm_sound_browse": "Browse",
+                    "notification_alarm_sound_reset": "Reset",
+                    "notification_alarm_sound_preview": "Preview",
+                    "notification_alarm_sound_stop": "Stop",
+                    "notification_alarm_volume": "Alarm Volume",
+                    "notification_alarm_sound_invalid": "Unsupported or invalid audio file (max 50 MB)",
+                    "notification_alarm_description": "Play a chime and flash the taskbar icon for selected notifications, even while \"Do Not Disturb\" is enabled.",
                     "test_notification": "Send Test Notification",
                     "test_message": "Test notification.",
                     "inventory_notifications": {
@@ -1110,9 +1121,7 @@
                         "header": "Desktop Notifications",
                         "when_to_display": "Show Desktop Notifications",
                         "when_to_display_vr": "Show VR Notifications",
-                        "desktop_notification_while_afk": "Show Notifications While AFK",
-                        "queue_ready_alarm": "Queue Ready Alarm",
-                        "queue_ready_alarm_description": "Play a chime and flash the taskbar icon when a queued instance is ready, even while Busy"
+                        "desktop_notification_while_afk": "Show Notifications While AFK"
                     },
                     "text_to_speech": {
                         "header": "Text-To-Speech",
@@ -2616,6 +2625,7 @@
         "shared_feed_filters": {
             "notification": "Notification Filters",
             "wrist": "Wrist Feed Filters",
+            "alarm": "Notification Alarm",
             "on": "On",
             "off": "Off",
             "favorite": "Favorites",

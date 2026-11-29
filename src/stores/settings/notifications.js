@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
+import { toast } from 'vue-sonner';
 import { useI18n } from 'vue-i18n';
 
 import { sharedFeedFiltersDefaults } from '../../shared/constants';
@@ -7,6 +8,67 @@ import { useModalStore } from '../modal';
 import { useVrStore } from '../vr';
 
 import configRepository from '../../services/config';
+
+const audioMimeTypes = {
+    '.mp3': 'audio/mpeg',
+    '.wav': 'audio/wav',
+    '.ogg': 'audio/ogg',
+    '.oga': 'audio/ogg',
+    '.opus': 'audio/ogg',
+    '.flac': 'audio/flac',
+    '.m4a': 'audio/mp4',
+    '.mp4': 'audio/mp4',
+    '.aac': 'audio/aac',
+    '.webm': 'audio/webm',
+    '.weba': 'audio/webm'
+};
+
+/**
+ * @param {number} volume - 0 to 1
+ * @param {() => void} onEnded
+ * @returns {{ ctx: AudioContext; master: GainNode }}
+ */
+function playAlarmChime(volume, onEnded) {
+    const ctx = new AudioContext();
+    const master = ctx.createGain();
+    master.gain.value = volume;
+    master.connect(ctx.destination);
+    const envelope = ctx.createGain();
+    envelope.connect(master);
+    [880, 1320].forEach((frequency, i) => {
+        const start = ctx.currentTime + i * 0.15;
+        const osc = ctx.createOscillator();
+        osc.frequency.value = frequency;
+        osc.connect(envelope);
+        envelope.gain.setValueAtTime(0.3, start);
+        envelope.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
+        osc.start(start);
+        osc.stop(start + 0.15);
+        if (i === 1) {
+            osc.onended = () => {
+                ctx.close().catch(() => {});
+                onEnded();
+            };
+        }
+    });
+    return { ctx, master };
+}
+
+/**
+ * @param {string} path
+ * @returns {Promise<HTMLAudioElement | null>}
+ */
+async function loadAlarmAudio(path) {
+    const mimeType = audioMimeTypes[path.slice(path.lastIndexOf('.')).toLowerCase()];
+    if (!mimeType) {
+        return null;
+    }
+    const base64 = await AppApi.GetAudioBase64(path).catch(() => null);
+    if (!base64) {
+        return null;
+    }
+    return new Audio(`data:${mimeType};base64,${base64}`);
+}
 
 export const useNotificationsSettingsStore = defineStore('NotificationsSettings', () => {
     const vrStore = useVrStore();
@@ -23,7 +85,11 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
     const imageNotifications = ref(true);
     const desktopToast = ref('Never');
     const afkDesktopToast = ref(false);
-    const queueReadyAlarm = ref(false);
+    const notificationAlarmSound = ref('');
+    const notificationAlarmVolume = ref(100);
+    let notificationAlarmAudio = null;
+    let activeAlarmChime = null;
+    const isNotificationAlarmPlaying = ref(false);
     const notificationTTS = ref('Never');
     const notificationTTSNickName = ref(false);
     const inventoryBundleNotifications = ref(true);
@@ -116,7 +182,8 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             Unblocked: 'On',
             Muted: 'On',
             Unmuted: 'On'
-        }
+        },
+        alarm: { ...sharedFeedFiltersDefaults.alarm }
     });
     const isTestTTSVisible = ref(false);
     const notificationTTSVoice = ref(0);
@@ -137,6 +204,8 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             desktopToastConfig,
             afkDesktopToastConfig,
             queueReadyAlarmConfig,
+            notificationAlarmSoundConfig,
+            notificationAlarmVolumeConfig,
             notificationTTSConfig,
             notificationTTSNickNameConfig,
             inventoryBundleNotificationsConfig,
@@ -156,6 +225,8 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             configRepository.getString('VRCX_desktopToast', 'Never'),
             configRepository.getBool('VRCX_afkDesktopToast', false),
             configRepository.getBool('VRCX_queueReadyAlarm', false),
+            configRepository.getString('VRCX_notificationAlarmSound', ''),
+            configRepository.getInt('VRCX_notificationAlarmVolume', 100),
             configRepository.getString('VRCX_notificationTTS', 'Never'),
             configRepository.getBool('VRCX_notificationTTSNickName', false),
             configRepository.getBool('VRCX_inventoryBundleNotifications', true),
@@ -175,7 +246,8 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         imageNotifications.value = imageNotificationsConfig;
         desktopToast.value = desktopToastConfig;
         afkDesktopToast.value = afkDesktopToastConfig;
-        queueReadyAlarm.value = queueReadyAlarmConfig;
+        notificationAlarmSound.value = notificationAlarmSoundConfig;
+        notificationAlarmVolume.value = notificationAlarmVolumeConfig;
         notificationTTS.value = notificationTTSConfig;
         notificationTTSNickName.value = notificationTTSNickNameConfig;
         inventoryBundleNotifications.value = inventoryBundleNotificationsConfig;
@@ -186,7 +258,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         notificationPosition.value = notificationPositionConfig;
         notificationTimeout.value = Number(notificationTimeoutConfig);
 
-        initSharedFeedFilters();
+        initSharedFeedFilters(queueReadyAlarmConfig);
 
         setTimeout(() => {
             // some workaround for failing to get voice list first run
@@ -241,9 +313,90 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         afkDesktopToast.value = !afkDesktopToast.value;
         configRepository.setBool('VRCX_afkDesktopToast', afkDesktopToast.value);
     }
-    function setQueueReadyAlarm() {
-        queueReadyAlarm.value = !queueReadyAlarm.value;
-        configRepository.setBool('VRCX_queueReadyAlarm', queueReadyAlarm.value);
+    async function browseNotificationAlarmSound() {
+        const patterns = Object.keys(audioMimeTypes)
+            .map((ext) => `*${ext}`)
+            .join(';');
+        const path = LINUX
+            ? await window.electron.openFileDialog()
+            : await AppApi.OpenFileSelectorDialog('', '.mp3', `Audio Files (${patterns})|${patterns}`);
+        if (!path) {
+            return;
+        }
+        const audio = await loadAlarmAudio(path);
+        if (!audio) {
+            toast.error(t('view.settings.notifications.notifications.notification_alarm_sound_invalid'));
+            return;
+        }
+        stopNotificationAlarm();
+        notificationAlarmSound.value = path;
+        notificationAlarmAudio = audio;
+        configRepository.setString('VRCX_notificationAlarmSound', path);
+    }
+    function clearNotificationAlarmSound() {
+        stopNotificationAlarm();
+        notificationAlarmSound.value = '';
+        notificationAlarmAudio = null;
+        configRepository.remove('VRCX_notificationAlarmSound');
+    }
+    /**
+     * @param {number} volume - 0 to 1
+     */
+    function startAlarmChime(volume) {
+        const chime = playAlarmChime(volume, () => {
+            if (activeAlarmChime === chime) {
+                activeAlarmChime = null;
+                isNotificationAlarmPlaying.value = false;
+            }
+        });
+        activeAlarmChime = chime;
+        isNotificationAlarmPlaying.value = true;
+    }
+    async function playNotificationAlarm() {
+        stopNotificationAlarm();
+        const path = notificationAlarmSound.value;
+        if (path && !notificationAlarmAudio) {
+            const audio = await loadAlarmAudio(path);
+            if (path === notificationAlarmSound.value) {
+                notificationAlarmAudio = audio;
+            }
+        }
+        const volume = notificationAlarmVolume.value / 100;
+        if (!path || !notificationAlarmAudio) {
+            startAlarmChime(volume);
+            return;
+        }
+        notificationAlarmAudio.volume = volume;
+        notificationAlarmAudio.onended = () => {
+            isNotificationAlarmPlaying.value = false;
+        };
+        isNotificationAlarmPlaying.value = true;
+        notificationAlarmAudio.play().catch(() => startAlarmChime(volume));
+    }
+    function stopNotificationAlarm() {
+        if (activeAlarmChime) {
+            activeAlarmChime.ctx.close().catch(() => {});
+            activeAlarmChime = null;
+        }
+        if (notificationAlarmAudio) {
+            notificationAlarmAudio.pause();
+            notificationAlarmAudio.currentTime = 0;
+        }
+        isNotificationAlarmPlaying.value = false;
+    }
+    /**
+     * @param {number} value - 0 to 100
+     */
+    function setNotificationAlarmVolume(value) {
+        notificationAlarmVolume.value = value;
+        configRepository.setInt('VRCX_notificationAlarmVolume', value);
+        const volume = value / 100;
+        if (notificationAlarmAudio) {
+            notificationAlarmAudio.volume = volume;
+        }
+        if (activeAlarmChime) {
+            activeAlarmChime.master.gain.value = volume;
+        }
     }
     /**
      * @param {string} value
@@ -264,7 +417,10 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         freeStoreItemNotifications.value = !freeStoreItemNotifications.value;
         configRepository.setBool('VRCX_freeStoreItemNotifications', freeStoreItemNotifications.value);
     }
-    function initSharedFeedFilters() {
+    /**
+     * @param {boolean} queueReadyAlarm
+     */
+    function initSharedFeedFilters(queueReadyAlarm) {
         if (!sharedFeedFilters.value.noty.Blocked) {
             sharedFeedFilters.value.noty.Blocked = 'Off';
             sharedFeedFilters.value.noty.Unblocked = 'Off';
@@ -316,6 +472,14 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         }
         if (!sharedFeedFilters.value.wrist.boop || sharedFeedFilters.value.wrist.boop === 'On') {
             sharedFeedFilters.value.wrist.boop = 'Friends';
+        }
+        if (!sharedFeedFilters.value.alarm) {
+            sharedFeedFilters.value.alarm = { ...sharedFeedFiltersDefaults.alarm };
+            if (queueReadyAlarm) {
+                sharedFeedFilters.value.alarm['group.queueReady'] = 'On';
+            }
+            configRepository.setString('sharedFeedFilters', JSON.stringify(sharedFeedFilters.value));
+            configRepository.remove('VRCX_queueReadyAlarm');
         }
     }
     function setNotificationTTSVoice(index) {
@@ -440,7 +604,9 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         imageNotifications,
         desktopToast,
         afkDesktopToast,
-        queueReadyAlarm,
+        notificationAlarmSound,
+        notificationAlarmVolume,
+        isNotificationAlarmPlaying,
         notificationTTS,
         notificationTTSNickName,
         inventoryBundleNotifications,
@@ -462,7 +628,11 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         setImageNotifications,
         setDesktopToast,
         setAfkDesktopToast,
-        setQueueReadyAlarm,
+        browseNotificationAlarmSound,
+        clearNotificationAlarmSound,
+        playNotificationAlarm,
+        stopNotificationAlarm,
+        setNotificationAlarmVolume,
         setNotificationTTS,
         setNotificationTTSNickName,
         setInventoryBundleNotifications,
