@@ -110,12 +110,12 @@ describe('GroupModerationDialog.vue', () => {
         await flushPromises();
 
         expect(wrapper.find('[data-testid="join-request-count"]').exists()).toBe(false);
-        expect(wrapper.vm.isLoading).toBe(true);
+        expect(wrapper.find('button').attributes('disabled')).toBeDefined();
 
         resolveNew({ json: new Array(2).fill({}) });
         await flushPromises();
 
         expect(wrapper.find('[data-testid="join-request-count"]').text()).toBe('2');
-        expect(wrapper.vm.isLoading).toBe(false);
+        expect(wrapper.find('button').attributes('disabled')).toBeUndefined();
     });
 });

@@ -6,7 +6,7 @@
                 <RefreshCw v-else />
             </Button>
             <span class="text-sm tabular-nums shrink-0">{{ tableData.data.length }}</span>
-            <Select v-model="selectedAuditLogTypes" multiple>
+            <Select v-model="tableData.eventTypes" multiple>
                 <SelectTrigger size="sm" class="w-64 shrink-0">
                     <SelectValue :placeholder="t('dialog.group_member_moderation.filter_type')" />
                 </SelectTrigger>
@@ -22,7 +22,7 @@
                         <CalendarRange class="size-4" />
                         {{ t('dialog.group_member_moderation.date_range') }}
                         <Badge
-                            v-if="startDate || endDate"
+                            v-if="tableData.startDate || tableData.endDate"
                             variant="secondary"
                             class="ml-0.5 h-4.5 min-w-4.5 rounded-full px-1 text-xs">
                             1
@@ -46,8 +46,8 @@
                     </div>
                 </PopoverContent>
             </Popover>
-            <Badge v-if="targetIds.length" variant="secondary" class="h-8 shrink-0 gap-1">
-                {{ targetDisplayName }}
+            <Badge v-if="tableData.targetIds.length" variant="secondary" class="h-8 shrink-0 gap-1">
+                {{ tableData.targetDisplayName }}
                 <button
                     type="button"
                     :disabled="loading"
@@ -78,11 +78,10 @@
 
 <script setup>
     import { CalendarRange, RefreshCw, X } from 'lucide-vue-next';
-    import { computed, ref } from 'vue';
-    import { getLocalTimeZone, today } from '@internationalized/date';
+    import { computed, ref, watch } from 'vue';
+    import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
-    import dayjs from 'dayjs';
     import { useAppearanceSettingsStore } from '@/stores';
     import { Badge } from '@/components/ui/badge';
     import { Button } from '@/components/ui/button';
@@ -95,6 +94,8 @@
     import { getAuditLogTypeName } from './groupModerationUtils';
     import { createColumns } from './groupMemberModerationLogsColumns.jsx';
     import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+
+    import dayjs from 'dayjs';
 
     const props = defineProps({
         loading: { type: Boolean, default: false },
@@ -113,49 +114,42 @@
     const { t, locale } = useI18n();
     const { weekStartsOn } = storeToRefs(useAppearanceSettingsStore());
 
-    const selectedAuditLogTypes = ref([]);
-
     const datePopoverOpen = ref(false);
     const todayDate = today(getLocalTimeZone());
     const dateRange = ref(undefined);
-    const startDate = ref('');
-    const endDate = ref('');
-    const targetIds = ref([]);
-    const targetDisplayName = ref('');
+
+    // tableData outlives this tab (back-nav remount, group switch), so load the calendar from it on open.
+    watch(datePopoverOpen, (open) => {
+        if (open) {
+            const { startDate, endDate } = props.tableData;
+            dateRange.value = {
+                start: startDate ? parseDate(dayjs(startDate).format('YYYY-MM-DD')) : undefined,
+                end: endDate ? parseDate(dayjs(endDate).format('YYYY-MM-DD')) : undefined
+            };
+        }
+    });
 
     function applyDateFilter() {
         const s = dateRange.value?.start;
         const e = dateRange.value?.end;
-        startDate.value = s ? dayjs(`${s.year}-${s.month}-${s.day}`).startOf('day').toISOString() : '';
-        endDate.value = e ? dayjs(`${e.year}-${e.month}-${e.day}`).endOf('day').toISOString() : '';
+        props.tableData.startDate = s ? dayjs(`${s.year}-${s.month}-${s.day}`).startOf('day').toISOString() : '';
+        props.tableData.endDate = e ? dayjs(`${e.year}-${e.month}-${e.day}`).endOf('day').toISOString() : '';
         datePopoverOpen.value = false;
         emit('refresh');
     }
 
     function clearDateFilter() {
-        dateRange.value = undefined;
-        startDate.value = '';
-        endDate.value = '';
+        props.tableData.startDate = '';
+        props.tableData.endDate = '';
         datePopoverOpen.value = false;
         emit('refresh');
     }
 
-    /**
-     * @param {string} userId
-     * @param {string} displayName
-     */
-    function setTargetUser(userId, displayName) {
-        targetIds.value = [userId];
-        targetDisplayName.value = displayName;
-    }
-
     function clearTargetUser() {
-        targetIds.value = [];
-        targetDisplayName.value = '';
+        props.tableData.targetIds = [];
+        props.tableData.targetDisplayName = '';
         emit('refresh');
     }
-
-    defineExpose({ selectedAuditLogTypes, startDate, endDate, targetIds, setTargetUser });
 
     const logsSearch = computed(() =>
         String(props.tableData.filters?.[0]?.value ?? '')

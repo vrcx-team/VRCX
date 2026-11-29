@@ -22,7 +22,9 @@ const groupRef = (id, permissions) => ({ ref: { id, name: id, myMember: { permis
 
 describe('showGroupMemberModerationDialog', () => {
     beforeEach(() => {
-        const tables = Object.fromEntries(['members', 'bans', 'invites', 'logs'].map((k) => [k, {}]));
+        const tables = Object.fromEntries(
+            ['members', 'bans', 'invites', 'joinRequests', 'blocked', 'logs'].map((k) => [k, {}])
+        );
         mocks.groupStore.groupMemberModeration = { id: 'grp_a', activeTab: 'invites', activeInviteTab: 'sent', tables };
     });
 
@@ -31,7 +33,11 @@ describe('showGroupMemberModerationDialog', () => {
         showGroupMemberModerationDialog('grp_a', '', 'join');
         await flushPromises();
 
-        expect(mocks.groupStore.groupMemberModeration).toMatchObject({ activeTab: 'invites', activeInviteTab: 'join' });
+        expect(mocks.groupStore.groupMemberModeration).toMatchObject({
+            activeTab: 'invites',
+            activeInviteTab: 'join',
+            loadInvitesOnOpen: true
+        });
     });
 
     test('stays on members without invite permission', async () => {
@@ -40,6 +46,46 @@ describe('showGroupMemberModerationDialog', () => {
         await flushPromises();
 
         expect(mocks.groupStore.groupMemberModeration).toMatchObject({ activeTab: 'members', activeInviteTab: 'sent' });
+    });
+
+    test('reopening the same group without a tab (breadcrumb Back) returns to its invite sub-tab', async () => {
+        mocks.fetchGroup.mockResolvedValue(groupRef('grp_a', ['group-invites-manage']));
+        showGroupMemberModerationDialog('grp_a');
+        await flushPromises();
+
+        expect(mocks.groupStore.groupMemberModeration).toMatchObject({
+            activeTab: 'invites',
+            activeInviteTab: 'sent',
+            loadInvitesOnOpen: false
+        });
+    });
+
+    test('opening another group resets the log filters and invalidates a running logs load', () => {
+        mocks.fetchGroup.mockReturnValue(new Promise(() => {}));
+        const { tables } = mocks.groupStore.groupMemberModeration;
+        Object.assign(tables.joinRequests, { data: [{ id: 'req_a' }], pageIndex: 2 });
+        Object.assign(tables.blocked, { data: [{ id: 'blk_a' }], pageIndex: 1 });
+        Object.assign(mocks.groupStore.groupMemberModeration.tables.logs, {
+            eventTypes: ['group.member.ban'],
+            startDate: '2026-01-01T00:00:00.000Z',
+            endDate: '2026-01-31T23:59:59.999Z',
+            targetIds: ['usr_1'],
+            targetDisplayName: 'Bob',
+            requestId: 3
+        });
+
+        showGroupMemberModerationDialog('grp_b');
+
+        expect(mocks.groupStore.groupMemberModeration.tables.logs).toMatchObject({
+            eventTypes: [],
+            startDate: '',
+            endDate: '',
+            targetIds: [],
+            targetDisplayName: '',
+            requestId: 4
+        });
+        expect(tables.joinRequests).toMatchObject({ data: [], pageIndex: 0 });
+        expect(tables.blocked).toMatchObject({ data: [], pageIndex: 0 });
     });
 
     test('ignores a group fetch that finishes after another group was opened', async () => {

@@ -125,7 +125,6 @@
 <script setup>
     import { Button } from '@/components/ui/button';
     import { DataTableLayout } from '@/components/ui/data-table';
-    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
     import { RefreshCw } from 'lucide-vue-next';
     import { Spinner } from '@/components/ui/spinner';
     import { TabsUnderline } from '@/components/ui/tabs';
@@ -139,6 +138,8 @@
     import { createColumns as createBlockedColumns } from './groupMemberModerationBlockedColumns.jsx';
     import { storeToRefs } from 'pinia';
     import { useGroupStore } from '@/stores/group.js';
+
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
 
     const { groupMemberModeration } = storeToRefs(useGroupStore());
 

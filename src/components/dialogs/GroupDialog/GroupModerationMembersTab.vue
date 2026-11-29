@@ -90,10 +90,11 @@
         DropdownMenuTrigger
     } from '@/components/ui/dropdown-menu';
     import { DataTableLayout } from '@/components/ui/data-table';
-    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
     import { hasGroupPermission } from '@/shared/utils';
     import { createColumns } from './groupMemberModerationMembersColumns.jsx';
     import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
 
     const props = defineProps({
         loading: { type: Boolean, default: false },

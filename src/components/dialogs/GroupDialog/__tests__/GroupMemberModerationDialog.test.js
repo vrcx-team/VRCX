@@ -36,28 +36,18 @@ vi.mock('../useGroupModerationData', () => ({
 
 import GroupMemberModerationDialog from '../GroupMemberModerationDialog.vue';
 
-const LogsTabStub = {
-    name: 'GroupModerationLogsTab',
-    setup(_, { expose }) {
-        const targetIds = ref([]);
-        expose({
-            selectedAuditLogTypes: [],
-            startDate: undefined,
-            endDate: undefined,
-            targetIds,
-            setTargetUser: (userId) => (targetIds.value = [userId])
-        });
-    },
-    template: '<div />'
-};
-
 function mountDialog() {
     mocks.groupStore.groupDialog = ref({});
     mocks.groupStore.groupMemberModeration = ref({
         id: 'grp_a',
         activeTab: 'members',
         groupRef: {},
-        tables: { members: {}, bans: {}, invites: {}, logs: {} },
+        tables: {
+            members: {},
+            bans: {},
+            invites: {},
+            logs: { eventTypes: [], startDate: '', endDate: '', targetIds: [], targetDisplayName: '' }
+        },
         selectedUsers: new Map()
     });
     return shallowMount(GroupMemberModerationDialog, {
@@ -65,24 +55,32 @@ function mountDialog() {
             stubs: {
                 TabsUnderline: {
                     template: '<div><slot name="members" /><slot name="logs" /></div>'
-                },
-                GroupModerationLogsTab: LogsTabStub
+                }
             }
         }
     });
 }
 
 describe('GroupMemberModerationDialog.vue', () => {
-    test('loads invites and join requests when the group arrives on the invites tab', async () => {
+    test('loads invites once when an explicit invite open arrives on the invites tab', async () => {
         mountDialog();
         const D = mocks.groupStore.groupMemberModeration.value;
-        mocks.getAllGroupInvitesAndJoinRequests.mockClear();
 
+        D.groupRef = { id: 'grp_a' };
+        await flushPromises();
+        expect(mocks.getAllGroupInvitesAndJoinRequests).not.toHaveBeenCalled();
+
+        D.loadInvitesOnOpen = true;
         D.activeTab = 'invites';
         D.groupRef = { id: 'grp_a' };
         await flushPromises();
-
         expect(mocks.getAllGroupInvitesAndJoinRequests).toHaveBeenCalledWith('grp_a');
+        expect(D.loadInvitesOnOpen).toBe(false);
+
+        // Breadcrumb Back: same group, invites tab restored, no explicit invite open.
+        D.groupRef = { id: 'grp_a' };
+        await flushPromises();
+        expect(mocks.getAllGroupInvitesAndJoinRequests).toHaveBeenCalledTimes(1);
     });
 
     test('show-history switches to logs filtered by the user', async () => {
@@ -91,11 +89,10 @@ describe('GroupMemberModerationDialog.vue', () => {
         wrapper.findComponent({ name: 'GroupModerationMembersTab' }).vm.$emit('show-history', 'usr_1', 'Bob');
         await flushPromises();
 
-        expect(mocks.groupStore.groupMemberModeration.value.activeTab).toBe('logs');
-        expect(mocks.getAllGroupLogs).toHaveBeenCalledWith('grp_a', [], {
-            startDate: undefined,
-            endDate: undefined,
-            targetIds: ['usr_1']
-        });
+        const D = mocks.groupStore.groupMemberModeration.value;
+        expect(D.activeTab).toBe('logs');
+        expect(D.tables.logs.targetDisplayName).toBe('Bob');
+        expect(D.tables.logs.targetIds).toEqual(['usr_1']);
+        expect(mocks.getAllGroupLogs).toHaveBeenCalledWith('grp_a');
     });
 });

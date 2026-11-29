@@ -81,15 +81,13 @@
 
                     <template #logs>
                         <GroupModerationLogsTab
-                            :key="groupMemberModeration.id"
-                            ref="logsTabRef"
                             :loading="isGroupMembersLoading"
                             :table-data="tables.logs"
                             :audit-log-types="groupMemberModeration.auditLogTypes"
                             :page-sizes="pageSizes"
                             :column-context="logsColumnContext"
                             :handle-page-change="(val) => (tables.logs.pageIndex = Math.max(0, val - 1))"
-                            @refresh="handleLogsRefresh"
+                            @refresh="getAllGroupLogs(groupMemberModeration.id)"
                             @export="isGroupLogsExportDialogVisible = true" />
                     </template>
                 </TabsUnderline>
@@ -312,7 +310,6 @@
     const isGroupLogsExportDialogVisible = ref(false);
     const isGroupBansExportDialogVisible = ref(false);
     const isGroupBansImportDialogVisible = ref(false);
-    const logsTabRef = ref(null);
 
     // ── Event handlers ───────────────────────────────────────────
     function handleBan() {
@@ -362,14 +359,6 @@
         await selectGroupMemberUserId(selectUserId.value);
         selectUserId.value = '';
     }
-    function handleLogsRefresh() {
-        const tab = logsTabRef.value;
-        getAllGroupLogs(groupMemberModeration.value.id, tab?.selectedAuditLogTypes ?? [], {
-            startDate: tab?.startDate,
-            endDate: tab?.endDate,
-            targetIds: tab?.targetIds
-        });
-    }
 
     /**
      * @param {string} userId
@@ -377,8 +366,9 @@
      */
     function handleShowHistory(userId, displayName) {
         groupMemberModeration.value.activeTab = 'logs';
-        logsTabRef.value?.setTargetUser(userId, displayName);
-        handleLogsRefresh();
+        tables.logs.targetIds = [userId];
+        tables.logs.targetDisplayName = displayName;
+        getAllGroupLogs(groupMemberModeration.value.id);
     }
 
     function tabClick(newTab) {
@@ -402,8 +392,10 @@
     watch(
         () => groupMemberModeration.value.groupRef,
         () => {
-            if (groupMemberModeration.value.activeTab === 'invites') {
-                getAllGroupInvitesAndJoinRequests(groupMemberModeration.value.id);
+            const D = groupMemberModeration.value;
+            if (D.loadInvitesOnOpen && D.activeTab === 'invites') {
+                D.loadInvitesOnOpen = false;
+                getAllGroupInvitesAndJoinRequests(D.id);
             }
         },
         { immediate: true }

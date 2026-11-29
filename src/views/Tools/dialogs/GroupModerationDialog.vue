@@ -93,7 +93,7 @@
     /** @type {import('vue').Ref<Record<string, number | string>>} */
     const counts = ref({});
     const isLoading = ref(false);
-    let loadRun = 0;
+    let countsRequestId = 0;
 
     watch(
         () => props.visible,
@@ -105,7 +105,7 @@
     );
 
     async function loadCounts() {
-        const run = ++loadRun;
+        const requestId = ++countsRequestId;
         counts.value = {};
         isLoading.value = true;
         try {
@@ -120,7 +120,7 @@
                 const args = await groupRequest
                     .getGroupJoinRequests({ groupId: group.id, n: JOIN_REQUEST_CAP, offset: 0, blocked: false })
                     .catch(() => null);
-                if (run !== loadRun) {
+                if (requestId !== countsRequestId) {
                     return;
                 }
                 if (args) {
@@ -129,7 +129,7 @@
                 }
             }
         } finally {
-            if (run === loadRun) {
+            if (requestId === countsRequestId) {
                 isLoading.value = false;
             }
         }

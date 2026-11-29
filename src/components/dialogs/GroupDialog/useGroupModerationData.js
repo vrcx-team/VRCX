@@ -32,6 +32,8 @@ export function useGroupModerationData(deps) {
         deps;
 
     const isGroupMembersLoading = ref(false);
+    // Per instance: the store's logs requestId is also bumped by clear, which must not leave this flag stuck.
+    let logsLoadId = 0;
     const isGroupMembersDone = ref(false);
     const memberFilter = ref({
         id: null,
@@ -449,14 +451,16 @@ export function useGroupModerationData(deps) {
 
     // ── Logs ─────────────────────────────────────────────────────
 
-    let logsLoadId = 0;
     /**
+     * Loads the logs matching the filters stored in tables.logs.
+     *
      * @param {string} groupId
-     * @param {string[]} [eventTypes]
-     * @param {{ startDate?: string; endDate?: string; targetIds?: string[] }} [filters]
      */
-    async function getAllGroupLogs(groupId, eventTypes = [], { startDate = '', endDate = '', targetIds = [] } = {}) {
+    async function getAllGroupLogs(groupId) {
+        // Kept in the store: a remounted dialog or the coordinator's clear must invalidate an old load.
+        const requestId = ++tables.logs.requestId;
         const loadId = ++logsLoadId;
+        const { eventTypes, startDate, endDate, targetIds } = tables.logs;
         tables.logs.data = [];
         const params = { groupId, n: 100, offset: 0 };
         if (eventTypes.length) {
@@ -478,7 +482,7 @@ export function useGroupModerationData(deps) {
             for (let i = 0; i < count; i++) {
                 const args = await groupRequest.getGroupLogs(params);
                 // a newer load (e.g. a different filter) replaced this one
-                if (loadId !== logsLoadId) {
+                if (requestId !== tables.logs.requestId) {
                     return;
                 }
                 if (args) {
@@ -502,7 +506,9 @@ export function useGroupModerationData(deps) {
             }
             tables.logs.data = newData;
         } catch {
-            toast.error('Failed to get group logs');
+            if (requestId === tables.logs.requestId) {
+                toast.error('Failed to get group logs');
+            }
         } finally {
             if (loadId === logsLoadId) {
                 isGroupMembersLoading.value = false;

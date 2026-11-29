@@ -110,6 +110,11 @@ function createTables() {
         logs: reactive({
             data: [],
             filters: [{ prop: ['description'], value: '' }],
+            eventTypes: [],
+            startDate: '',
+            endDate: '',
+            targetIds: [],
+            requestId: 0,
             pageSize: 15
         })
     };
@@ -292,8 +297,9 @@ describe('useGroupModerationData', () => {
                 params: { groupId: 'grp_test' }
             });
 
+            deps.tables.logs.eventTypes = ['group.member.ban', 'group.member.kick'];
             const { getAllGroupLogs } = useGroupModerationData(deps);
-            await getAllGroupLogs('grp_test', ['group.member.ban', 'group.member.kick']);
+            await getAllGroupLogs('grp_test');
 
             expect(deps.groupRequest.getGroupLogs).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -310,18 +316,19 @@ describe('useGroupModerationData', () => {
             });
 
             const { getAllGroupLogs } = useGroupModerationData(deps);
-            await getAllGroupLogs('grp_test', [], { startDate: '', endDate: undefined, targetIds: [] });
+            await getAllGroupLogs('grp_test');
             expect(Object.keys(deps.groupRequest.getGroupLogs.mock.calls[0][0]).sort()).toEqual([
                 'groupId',
                 'n',
                 'offset'
             ]);
 
-            await getAllGroupLogs('grp_test', [], {
+            Object.assign(deps.tables.logs, {
                 startDate: '2026-01-01T00:00:00.000Z',
                 endDate: '2026-01-31T23:59:59.999Z',
                 targetIds: ['usr_1']
             });
+            await getAllGroupLogs('grp_test');
             expect(deps.groupRequest.getGroupLogs.mock.calls[1][0]).toEqual(
                 expect.objectContaining({
                     startDate: '2026-01-01T00:00:00.000Z',
@@ -331,7 +338,7 @@ describe('useGroupModerationData', () => {
             );
         });
 
-        test('a newer load wins over an older one that finishes later', async () => {
+        test('a newer load wins over an older one that finishes later, even from a remounted dialog', async () => {
             const deps = createDeps();
             let resolveOld;
             deps.groupRequest.getGroupLogs
@@ -341,9 +348,10 @@ describe('useGroupModerationData', () => {
                     params: { groupId: 'grp_test' }
                 });
 
+            const oldLoad = useGroupModerationData(deps).getAllGroupLogs('grp_test');
             const { getAllGroupLogs, isGroupMembersLoading } = useGroupModerationData(deps);
-            const oldLoad = getAllGroupLogs('grp_test');
-            await getAllGroupLogs('grp_test', [], { targetIds: ['usr_1'] });
+            deps.tables.logs.targetIds = ['usr_1'];
+            await getAllGroupLogs('grp_test');
             resolveOld({ json: { results: [{ id: 'log_old' }], hasNext: false }, params: { groupId: 'grp_test' } });
             await oldLoad;
 
@@ -351,9 +359,41 @@ describe('useGroupModerationData', () => {
             expect(isGroupMembersLoading.value).toBe(false);
         });
 
+        test('a load invalidated by the dialog being cleared leaves the table alone', async () => {
+            const deps = createDeps();
+            let resolveOld;
+            deps.groupRequest.getGroupLogs.mockReturnValueOnce(new Promise((resolve) => (resolveOld = resolve)));
+
+            const { getAllGroupLogs, isGroupMembersLoading } = useGroupModerationData(deps);
+            const oldLoad = getAllGroupLogs('grp_test');
+            deps.tables.logs.requestId++;
+            resolveOld({ json: { results: [{ id: 'log_old' }], hasNext: true }, params: { groupId: 'grp_test' } });
+            await oldLoad;
+
+            expect(deps.groupRequest.getGroupLogs).toHaveBeenCalledTimes(1);
+            expect(deps.tables.logs.data).toEqual([]);
+            expect(isGroupMembersLoading.value).toBe(false);
+        });
+
+        test('a replaced load that fails shows no error toast', async () => {
+            const { toast } = await import('vue-sonner');
+            const deps = createDeps();
+            let rejectOld;
+            deps.groupRequest.getGroupLogs
+                .mockReturnValueOnce(new Promise((_, reject) => (rejectOld = reject)))
+                .mockResolvedValueOnce({ json: { results: [], hasNext: false }, params: { groupId: 'grp_test' } });
+
+            const { getAllGroupLogs } = useGroupModerationData(deps);
+            const oldLoad = getAllGroupLogs('grp_test');
+            await getAllGroupLogs('grp_test');
+            rejectOld(new Error('Network error'));
+            await oldLoad;
+
+            expect(toast.error).not.toHaveBeenCalled();
+        });
+
         test('stops without touching the table when the group changes mid-load', async () => {
             const deps = createDeps();
-            deps.tables.logs.data = [{ id: 'log_other_group' }];
             deps.groupRequest.getGroupLogs.mockImplementation(async (params) => {
                 deps.groupMemberModeration.value.id = 'grp_other';
                 deps.tables.logs.data = [{ id: 'log_other_group' }];

@@ -62,10 +62,11 @@
     import { Spinner } from '@/components/ui/spinner';
     import { InputGroupField } from '@/components/ui/input-group';
     import { DataTableLayout } from '@/components/ui/data-table';
-    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
     import { hasGroupPermission } from '@/shared/utils';
     import { createColumns } from './groupMemberModerationBansColumns.jsx';
     import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
+
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
 
     const props = defineProps({
         loading: { type: Boolean, default: false },

@@ -24,13 +24,13 @@
 
     const props = defineProps({
         member: { type: Object, required: true },
-        groupRef: { type: Object, default: () => ({}) }
+        groupRef: { type: Object, required: true }
     });
 
     const emit = defineEmits(['show-history']);
 
     const { t } = useI18n();
+    const { showModerationReportDialog } = useModerationStore();
     const userId = computed(() => props.member.userId);
     const displayName = computed(() => props.member.user?.displayName ?? props.member.$displayName);
-    const { showModerationReportDialog } = useModerationStore();
 </script>
