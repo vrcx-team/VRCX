@@ -17,6 +17,10 @@ vi.mock('../../stores', () => ({
     })
 }));
 
+vi.mock('../../coordinators/groupCoordinator', () => ({
+    applyGroup: (...args) => mockApplyGroup(...args)
+}));
+
 vi.mock('../../queries', () => ({
     queryClient: {
         invalidateQueries: (...args) => mockInvalidateQueries(...args)
@@ -55,5 +59,14 @@ describe('group query sync', () => {
             queryKey: ['group', 'grp_1'],
             refetchType: 'active'
         });
+    });
+
+    test('cancelGroupTransfer clears the cached transfer target', async () => {
+        mockRequest.mockResolvedValue({ success: true });
+
+        await groupRequest.cancelGroupTransfer({ groupId: 'grp_1' });
+
+        expect(mockRequest).toHaveBeenCalledWith('groups/grp_1/transfer', { method: 'DELETE' });
+        expect(mockApplyGroup).toHaveBeenCalledWith({ id: 'grp_1', transferTargetId: null });
     });
 });

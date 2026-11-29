@@ -477,7 +477,8 @@
                 "invite": "Invite",
                 "decline": "Decline",
                 "delete_log": "Delete log",
-                "decline_with_message": "Decline with message"
+                "decline_with_message": "Decline with message",
+                "open_moderation": "Open moderation"
             },
             "filters": {
                 "requestInvite": "Request Invite",
@@ -686,7 +687,9 @@
                 "blocked_groups": "Blocked Groups",
                 "blocked_groups_description": "View and unblock groups you have blocked",
                 "group_invites": "Group Invites",
-                "group_invites_description": "Accept, decline or block pending group invites"
+                "group_invites_description": "Accept, decline or block pending group invites",
+                "group_moderation": "Group Moderation",
+                "group_moderation_description": "Open moderation for groups you manage and see pending join requests"
             },
             "user": {
                 "discord_names_description": "Find the Discord usernames of your VRChat friends",
@@ -1990,6 +1993,7 @@
                 "manage_roles": "Manage Roles",
                 "view_roles": "View Roles",
                 "transfer": "Transfer Group",
+                "cancel_transfer": "Cancel Group Transfer",
                 "delete": "Delete Group",
                 "leave": "Leave Group",
                 "block": "Block Group",
@@ -2679,7 +2683,10 @@
             "import_bans_warning": "Do not import too many at once. This is a sensitive operation actively monitored and enforced by the official, use at your own risk!",
             "import_bans_placeholder": "Paste CSV or user IDs here (one per line)\nusr_xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
             "import_bans_start": "Import & Ban",
-            "import_bans_clear_errors": "Clear Errors"
+            "import_bans_clear_errors": "Clear Errors",
+            "date_range": "Date Range",
+            "clear_user_filter": "Clear User Filter",
+            "group_history": "Group History"
         },
         "group_roles": {
             "header": "Manage Group Roles",
@@ -2818,6 +2825,10 @@
             "block": "Block",
             "accepted": "Joined group"
         },
+        "group_moderation": {
+            "header": "Group Moderation",
+            "search_placeholder": "Search groups"
+        },
         "inventory_bundle_dialog": {
             "header": "New Inventory Bundles",
             "description": "You have unopened bundles in your inventory.",
@@ -2953,6 +2964,7 @@
         "delete_gallery": "Are you sure you want to delete the gallery {name} and all of its images?",
         "block_group": "Are you sure you want to block this group?",
         "unblock_group": "Are you sure you want to unblock this group?",
+        "cancel_group_transfer": "Are you sure you want to cancel the pending transfer of this group?",
         "leave_group": "Are you sure you want to leave this group?",
         "disable_gamelog": "Continue? Disable GameLog",
         "youtube_bot_error_title": "YouTube video failed to load",
@@ -3246,7 +3258,8 @@
             "visibility_updated": "Group visibility updated",
             "subscription_updated": "Group subscription updated",
             "event_announcement_updated": "Group event announcements updated",
-            "transfer_requested": "Group transfer request sent"
+            "transfer_requested": "Group transfer request sent",
+            "transfer_cancelled": "Group transfer cancelled"
         },
         "invite": {
             "self_sent": "Self invite sent",

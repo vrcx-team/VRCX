@@ -43,7 +43,14 @@
             :loading="loading"
             :page-sizes="pageSizes"
             :total-items="totalItems"
-            :on-page-change="handlePageChange" />
+            :on-page-change="handlePageChange">
+            <template #row-context-menu="{ row }">
+                <GroupModerationRowMenu
+                    :member="row.original"
+                    :group-ref="groupRef"
+                    @show-history="(...args) => $emit('show-history', ...args)" />
+            </template>
+        </DataTableLayout>
     </div>
 </template>
 
@@ -59,6 +66,8 @@
     import { createColumns } from './groupMemberModerationBansColumns.jsx';
     import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
 
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
+
     const props = defineProps({
         loading: { type: Boolean, default: false },
         tableData: { type: Object, required: true },
@@ -71,7 +80,7 @@
         handlePageChange: { type: Function, required: true }
     });
 
-    defineEmits(['refresh', 'select-all', 'export', 'import']);
+    defineEmits(['refresh', 'select-all', 'export', 'import', 'show-history']);
 
     const { t } = useI18n();
 

@@ -363,15 +363,29 @@ export function clearGroupMemberModerationDialog() {
     D.tables.bans.pageIndex = 0;
     D.tables.invites.data = [];
     D.tables.invites.pageIndex = 0;
+    D.tables.joinRequests.data = [];
+    D.tables.joinRequests.pageIndex = 0;
+    D.tables.blocked.data = [];
+    D.tables.blocked.pageIndex = 0;
     D.tables.logs.data = [];
     D.tables.logs.pageIndex = 0;
+    D.tables.logs.eventTypes = [];
+    D.tables.logs.startDate = '';
+    D.tables.logs.endDate = '';
+    D.tables.logs.targetIds = [];
+    D.tables.logs.targetDisplayName = '';
+    D.tables.logs.requestId++;
 }
+
+// Only the latest open may apply its group fetch, even when the same group is opened twice.
+let moderationOpenRequestId = 0;
 
 /**
  * @param groupId
  * @param userId
+ * @param {string} [inviteTab] Open on the Invites tab at this sub-tab ('sent' | 'join' | 'blocked')
  */
-export function showGroupMemberModerationDialog(groupId, userId = '') {
+export function showGroupMemberModerationDialog(groupId, userId = '', inviteTab = '') {
     const uiStore = useUiStore();
     const groupStore = useGroupStore();
     const isMainDialogOpen = uiStore.openDialog({
@@ -382,12 +396,28 @@ export function showGroupMemberModerationDialog(groupId, userId = '') {
     if (!isMainDialogOpen || groupId !== D.id) {
         clearGroupMemberModerationDialog();
     }
+    // Same group (e.g. breadcrumb Back): return to the invite sub-tab the user was on.
+    const reopenInviteTab = inviteTab || (groupId === D.id && D.activeTab === 'invites' ? D.activeInviteTab : '');
     D.id = groupId;
     D.openWithUserId = userId;
+    // Only an explicit invite open (Tools count, notification) loads the lists; Back keeps the stored rows.
+    D.loadInvitesOnOpen = Boolean(inviteTab);
+    if (D.activeTab === 'invites') {
+        D.activeTab = 'members';
+    }
 
     D.groupRef = {};
     D.auditLogTypes = [];
+    const requestId = ++moderationOpenRequestId;
     queryRequest.fetch('group.dialog', { groupId }).then((args) => {
+        if (requestId !== moderationOpenRequestId) {
+            return;
+        }
+        // Switch only once permissions are known: a disabled tab loses focus to Members, which then selects it.
+        if (reopenInviteTab && hasGroupPermission(args.ref, 'group-invites-manage')) {
+            D.activeTab = 'invites';
+            D.activeInviteTab = reopenInviteTab;
+        }
         D.groupRef = args.ref;
         uiStore.setDialogCrumbLabel('group-member-moderation', D.id, D.groupRef?.name || D.id);
         if (hasGroupPermission(D.groupRef, 'group-audit-view')) {

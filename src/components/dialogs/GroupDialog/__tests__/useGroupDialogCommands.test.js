@@ -21,6 +21,7 @@ function createGroupDialog(overrides = {}) {
 function createDeps(overrides = {}) {
     return {
         t: vi.fn((key) => key),
+        toast: { success: vi.fn() },
         modalStore: {
             confirm: vi.fn().mockResolvedValue({ ok: true })
         },
@@ -37,6 +38,9 @@ function createDeps(overrides = {}) {
                 params: { groupId: 'grp_123' }
             }),
             unblockGroup: vi.fn().mockResolvedValue({
+                params: { groupId: 'grp_123' }
+            }),
+            cancelGroupTransfer: vi.fn().mockResolvedValue({
                 params: { groupId: 'grp_123' }
             })
         },
@@ -106,6 +110,21 @@ describe('useGroupDialogCommands', () => {
                 userId: 'usr_current'
             });
             expect(deps.showGroupDialog).toHaveBeenCalledWith('grp_123');
+        });
+    });
+
+    it('Cancel Group Transfer confirms and cancels the transfer', async () => {
+        const groupDialog = createGroupDialog();
+        const deps = createDeps();
+        const { groupDialogCommand } = useGroupDialogCommands(groupDialog, deps);
+
+        groupDialogCommand('Cancel Group Transfer');
+        await vi.waitFor(() => {
+            expect(deps.modalStore.confirm).toHaveBeenCalled();
+            expect(deps.groupRequest.cancelGroupTransfer).toHaveBeenCalledWith({
+                groupId: 'grp_123'
+            });
+            expect(deps.toast.success).toHaveBeenCalledWith('message.group.transfer_cancelled');
         });
     });
 

@@ -137,6 +137,19 @@
                         </template>
 
                         <TooltipWrapper
+                            v-if="notification.type === 'group.joinRequest' && groupId"
+                            side="top"
+                            :content="t('view.notification.actions.open_moderation')">
+                            <button
+                                type="button"
+                                class="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                                @click.stop="showGroupMemberModerationDialog(groupId, '', 'join')"
+                                :ariaLabel="t('view.notification.actions.open_moderation')">
+                                <ShieldUser class="size-3" />
+                            </button>
+                        </TooltipWrapper>
+
+                        <TooltipWrapper
                             v-if="showDeleteLog"
                             side="top"
                             :content="t('view.notification.actions.delete_log')">
@@ -243,6 +256,7 @@
         MessageCircle,
         Reply,
         Send,
+        ShieldUser,
         Tag,
         Trash2,
         UserPlus,
@@ -262,7 +276,7 @@
     import dayjs from 'dayjs';
 
     import { useGameStore, useGroupStore, useLocationStore, useNotificationStore, useUserStore } from '../../../stores';
-    import { showGroupDialog } from '../../../coordinators/groupCoordinator';
+    import { showGroupDialog, showGroupMemberModerationDialog } from '../../../coordinators/groupCoordinator';
     import { showUserDialog } from '../../../coordinators/userCoordinator';
     import { useInviteChecks } from '../../../composables/useInviteChecks';
     import { useUserDisplay } from '../../../composables/useUserDisplay';
@@ -376,6 +390,12 @@
 
     const hasResponses = computed(() => Array.isArray(props.notification.responses));
 
+    const groupId = computed(() => {
+        const n = props.notification;
+        const userId = typeof n.senderUserId === 'string' ? n.senderUserId : '';
+        return userId.startsWith('grp_') ? userId : n.data?.groupId || n.details?.groupId || '';
+    });
+
     const showDeleteLog = computed(() => {
         const n = props.notification;
         const type = n.type;
@@ -471,9 +491,8 @@
 
         // Group notifications: try to find a group ID
         if (userId.startsWith('grp_') || n.type?.startsWith('group.') || n.type === 'groupChange') {
-            const groupId = userId.startsWith('grp_') ? userId : n.data?.groupId || n.details?.groupId || '';
-            if (groupId) {
-                showGroupDialog(groupId);
+            if (groupId.value) {
+                showGroupDialog(groupId.value);
                 return;
             }
         }

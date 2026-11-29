@@ -84,7 +84,14 @@
                         :table="joinRequestsTanstackTable"
                         :loading="loading"
                         :page-sizes="pageSizes"
-                        :total-items="joinRequestsTotalItems" />
+                        :total-items="joinRequestsTotalItems">
+                        <template #row-context-menu="{ row }">
+                            <GroupModerationRowMenu
+                                :member="row.original"
+                                :group-ref="groupRef"
+                                @show-history="(...args) => $emit('show-history', ...args)" />
+                        </template>
+                    </DataTableLayout>
                 </div>
             </template>
 
@@ -132,6 +139,8 @@
     import { storeToRefs } from 'pinia';
     import { useGroupStore } from '@/stores/group.js';
 
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
+
     const { groupMemberModeration } = storeToRefs(useGroupStore());
 
     const props = defineProps({
@@ -156,7 +165,8 @@
         'accept-invite-request',
         'reject-invite-request',
         'block-join-request',
-        'delete-blocked-request'
+        'delete-blocked-request',
+        'show-history'
     ]);
 
     const { t } = useI18n();

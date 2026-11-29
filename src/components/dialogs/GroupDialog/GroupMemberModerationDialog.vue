@@ -39,7 +39,8 @@
                             @search="groupMembersSearch"
                             @sort-change="setGroupMemberSortOrder"
                             @filter-change="setGroupMemberFilter"
-                            @select-all="selectAll" />
+                            @select-all="selectAll"
+                            @show-history="handleShowHistory" />
                     </template>
 
                     <template #bans>
@@ -53,7 +54,8 @@
                             @refresh="getAllGroupBans(groupMemberModeration.id)"
                             @select-all="selectAll"
                             @export="isGroupBansExportDialogVisible = true"
-                            @import="isGroupBansImportDialogVisible = true" />
+                            @import="isGroupBansImportDialogVisible = true"
+                            @show-history="handleShowHistory" />
                     </template>
 
                     <template #invites>
@@ -73,19 +75,19 @@
                             @accept-invite-request="handleAcceptInviteRequest"
                             @reject-invite-request="handleRejectInviteRequest"
                             @block-join-request="handleBlockJoinRequest"
-                            @delete-blocked-request="handleDeleteBlockedRequest" />
+                            @delete-blocked-request="handleDeleteBlockedRequest"
+                            @show-history="handleShowHistory" />
                     </template>
 
                     <template #logs>
                         <GroupModerationLogsTab
-                            ref="logsTabRef"
                             :loading="isGroupMembersLoading"
                             :table-data="tables.logs"
                             :audit-log-types="groupMemberModeration.auditLogTypes"
                             :page-sizes="pageSizes"
                             :column-context="logsColumnContext"
                             :handle-page-change="(val) => (tables.logs.pageIndex = Math.max(0, val - 1))"
-                            @refresh="handleLogsRefresh"
+                            @refresh="getAllGroupLogs(groupMemberModeration.id)"
                             @export="isGroupLogsExportDialogVisible = true" />
                     </template>
                 </TabsUnderline>
@@ -308,7 +310,6 @@
     const isGroupLogsExportDialogVisible = ref(false);
     const isGroupBansExportDialogVisible = ref(false);
     const isGroupBansImportDialogVisible = ref(false);
-    const logsTabRef = ref(null);
 
     // ── Event handlers ───────────────────────────────────────────
     function handleBan() {
@@ -358,9 +359,16 @@
         await selectGroupMemberUserId(selectUserId.value);
         selectUserId.value = '';
     }
-    function handleLogsRefresh() {
-        const eventTypes = logsTabRef.value?.selectedAuditLogTypes ?? [];
-        getAllGroupLogs(groupMemberModeration.value.id, eventTypes);
+
+    /**
+     * @param {string} userId
+     * @param {string} displayName
+     */
+    function handleShowHistory(userId, displayName) {
+        groupMemberModeration.value.activeTab = 'logs';
+        tables.logs.targetIds = [userId];
+        tables.logs.targetDisplayName = displayName;
+        getAllGroupLogs(groupMemberModeration.value.id);
     }
 
     function tabClick(newTab) {
@@ -375,6 +383,19 @@
                 if (groupMemberModeration.value.openWithUserId) {
                     addGroupMemberToSelection(groupMemberModeration.value.openWithUserId);
                 }
+            }
+        },
+        { immediate: true }
+    );
+
+    // The coordinator switches to invites when groupRef arrives, so load then rather than on open.
+    watch(
+        () => groupMemberModeration.value.groupRef,
+        () => {
+            const D = groupMemberModeration.value;
+            if (D.loadInvitesOnOpen && D.activeTab === 'invites') {
+                D.loadInvitesOnOpen = false;
+                getAllGroupInvitesAndJoinRequests(D.id);
             }
         },
         { immediate: true }

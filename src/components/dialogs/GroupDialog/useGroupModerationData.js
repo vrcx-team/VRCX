@@ -32,6 +32,8 @@ export function useGroupModerationData(deps) {
         deps;
 
     const isGroupMembersLoading = ref(false);
+    // Per instance: the store's logs requestId is also bumped by clear, which must not leave this flag stuck.
+    let logsLoadId = 0;
     const isGroupMembersDone = ref(false);
     const memberFilter = ref({
         id: null,
@@ -298,7 +300,7 @@ export function useGroupModerationData(deps) {
                 const args = await groupRequest.getGroupBans(params);
                 if (args && args.json) {
                     if (groupMemberModeration.value.id !== args.params.groupId) {
-                        continue;
+                        return;
                     }
                     args.json.forEach((json) => {
                         const ref = applyGroupMember(json);
@@ -450,14 +452,28 @@ export function useGroupModerationData(deps) {
     // ── Logs ─────────────────────────────────────────────────────
 
     /**
-     * @param groupId
-     * @param eventTypes
+     * Loads the logs matching the filters stored in tables.logs.
+     *
+     * @param {string} groupId
      */
-    async function getAllGroupLogs(groupId, eventTypes = []) {
+    async function getAllGroupLogs(groupId) {
+        // Kept in the store: a remounted dialog or the coordinator's clear must invalidate an old load.
+        const requestId = ++tables.logs.requestId;
+        const loadId = ++logsLoadId;
+        const { eventTypes, startDate, endDate, targetIds } = tables.logs;
         tables.logs.data = [];
         const params = { groupId, n: 100, offset: 0 };
         if (eventTypes.length) {
             params.eventTypes = eventTypes;
+        }
+        if (startDate) {
+            params.startDate = startDate;
+        }
+        if (endDate) {
+            params.endDate = endDate;
+        }
+        if (targetIds.length) {
+            params.targetIds = targetIds;
         }
         const count = 50; // 5000 max
         isGroupMembersLoading.value = true;
@@ -465,9 +481,13 @@ export function useGroupModerationData(deps) {
         try {
             for (let i = 0; i < count; i++) {
                 const args = await groupRequest.getGroupLogs(params);
+                // a newer load (e.g. a different filter) replaced this one
+                if (requestId !== tables.logs.requestId) {
+                    return;
+                }
                 if (args) {
                     if (groupMemberModeration.value.id !== args.params.groupId) {
-                        continue;
+                        return;
                     }
                     for (const json of args.json.results) {
                         const existsInData = newData.some((dataItem) => dataItem.id === json.id);
@@ -486,9 +506,13 @@ export function useGroupModerationData(deps) {
             }
             tables.logs.data = newData;
         } catch {
-            toast.error('Failed to get group logs');
+            if (requestId === tables.logs.requestId) {
+                toast.error('Failed to get group logs');
+            }
         } finally {
-            isGroupMembersLoading.value = false;
+            if (loadId === logsLoadId) {
+                isGroupMembersLoading.value = false;
+            }
         }
     }
 

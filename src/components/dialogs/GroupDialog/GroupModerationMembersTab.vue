@@ -65,7 +65,14 @@
             :table="tanstackTable"
             :loading="loading"
             :page-sizes="pageSizes"
-            :total-items="totalItems" />
+            :total-items="totalItems">
+            <template #row-context-menu="{ row }">
+                <GroupModerationRowMenu
+                    :member="row.original"
+                    :group-ref="groupRef"
+                    @show-history="(...args) => $emit('show-history', ...args)" />
+            </template>
+        </DataTableLayout>
     </div>
 </template>
 
@@ -87,6 +94,8 @@
     import { createColumns } from './groupMemberModerationMembersColumns.jsx';
     import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
 
+    import GroupModerationRowMenu from './GroupModerationRowMenu.vue';
+
     const props = defineProps({
         loading: { type: Boolean, default: false },
         tableData: { type: Object, required: true },
@@ -104,7 +113,15 @@
         handlePageChange: { type: Function, required: true }
     });
 
-    defineEmits(['refresh', 'update:memberSearch', 'search', 'sort-change', 'filter-change', 'select-all']);
+    defineEmits([
+        'refresh',
+        'update:memberSearch',
+        'search',
+        'sort-change',
+        'filter-change',
+        'select-all',
+        'show-history'
+    ]);
 
     const { t } = useI18n();
 

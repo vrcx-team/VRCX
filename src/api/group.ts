@@ -79,6 +79,17 @@ function refetchActiveGroupScope(groupId) {
             console.error('Failed to refresh scoped group queries:', err);
         });
 }
+
+type GroupLogsParams = {
+    groupId: string;
+    n: number;
+    offset: number;
+    eventTypes?: string[];
+    startDate?: string;
+    endDate?: string;
+    targetIds?: string[];
+};
+
 const groupReq = {
     setGroupRepresentation(groupId: string, params: UpdateGroupRepresentation['body']) {
         return request(`groups/${groupId}/representation`, {
@@ -189,6 +200,21 @@ const groupReq = {
                 json,
                 params
             };
+            refetchActiveGroupScope(params.groupId);
+            return args;
+        });
+    },
+
+    cancelGroupTransfer(params: { groupId: string }): Promise<{ json: Json<Success>; params: { groupId: string } }> {
+        return request(`groups/${params.groupId}/transfer`, {
+            method: 'DELETE'
+        }).then((json) => {
+            const args = {
+                json,
+                params
+            };
+            // the API may omit transferTargetId after a cancel, and applyGroup merges, so clear it here
+            applyGroup({ id: params.groupId, transferTargetId: null });
             refetchActiveGroupScope(params.groupId);
             return args;
         });
@@ -613,10 +639,9 @@ const groupReq = {
             return args;
         });
     },
-    getGroupLogs(params: { groupId: string; n: number; offset: number; eventTypes?: string[] }): Promise<{
-        json: Json<PaginatedGroupAuditLogList>;
-        params: { groupId: string; n: number; offset: number; eventTypes?: string[] };
-    }> {
+    getGroupLogs(
+        params: GroupLogsParams
+    ): Promise<{ json: Json<PaginatedGroupAuditLogList>; params: GroupLogsParams }> {
         return request(`groups/${params.groupId}/auditLogs`, {
             method: 'GET',
             params
