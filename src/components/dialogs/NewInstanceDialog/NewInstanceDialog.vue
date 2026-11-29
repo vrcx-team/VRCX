@@ -161,120 +161,131 @@
                                     @change="buildInstance" />
                             </FieldContent>
                         </Field>
-                        <Field>
-                            <FieldLabel>{{ t('dialog.new_instance.category') }}</FieldLabel>
-                            <FieldContent>
-                                <Select
-                                    :model-value="newInstanceDialog.categoryId || 'none'"
-                                    @update:modelValue="handleCategoryIdChange">
-                                    <SelectTrigger size="sm" class="w-full">
-                                        <SelectValue>
-                                            <span class="truncate">
-                                                {{ selectedCategoryName || t('dialog.new_instance.none') }}
-                                            </span>
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="none">{{ t('dialog.new_instance.none') }}</SelectItem>
-                                            <SelectItem
-                                                v-for="category in instanceCategories"
-                                                :key="category.id"
-                                                :value="category.id">
-                                                <i
-                                                    v-if="instanceCategoryIcons[category.iconUrl]"
-                                                    :class="instanceCategoryIcons[category.iconUrl]" />
-                                                {{ category.name }}
-                                            </SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </FieldContent>
-                        </Field>
-                        <Field>
-                            <FieldLabel>{{ t('dialog.new_instance.vibes') }}</FieldLabel>
-                            <FieldContent>
-                                <Select
-                                    multiple
-                                    :model-value="newInstanceDialog.vibeIds"
-                                    @update:modelValue="handleVibeIdsChange">
-                                    <SelectTrigger size="sm" class="w-full">
-                                        <SelectValue>
-                                            <span class="truncate">
-                                                {{ selectedVibeSummary || t('dialog.new_instance.none') }}
-                                            </span>
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem v-for="vibe in instanceVibes" :key="vibe.id" :value="vibe.id">
-                                                {{ vibe.title }}
-                                            </SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </FieldContent>
-                        </Field>
-                        <Field>
-                            <FieldLabel>{{ t('dialog.new_instance.languages') }}</FieldLabel>
-                            <FieldContent>
-                                <Select
-                                    multiple
-                                    :model-value="newInstanceDialog.languages"
-                                    @update:modelValue="handleLanguagesChange">
-                                    <SelectTrigger size="sm" class="w-full">
-                                        <SelectValue>
-                                            <span class="truncate">
-                                                {{ selectedLanguageSummary || t('dialog.group_edit.no_language') }}
-                                            </span>
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem
-                                                v-for="language in languageOptions"
-                                                :key="language.value"
-                                                :value="language.value">
-                                                {{ language.label }}
-                                            </SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </FieldContent>
-                        </Field>
-                        <Field>
-                            <FieldLabel>{{ t('dialog.new_instance.minimum_avatar_performance') }}</FieldLabel>
-                            <FieldContent>
-                                <Select v-model="newInstanceDialog.minimumAvatarPerformance" @change="buildInstance">
-                                    <SelectTrigger size="sm" class="w-full">
-                                        <SelectValue>
-                                            <span>
-                                                {{
-                                                    newInstanceDialog.minimumAvatarPerformance ||
+                        <div class="grid grid-cols-2 gap-4">
+                            <Field>
+                                <FieldLabel>{{ t('dialog.new_instance.category') }}</FieldLabel>
+                                <FieldContent>
+                                    <Select
+                                        :model-value="newInstanceDialog.categoryId || 'none'"
+                                        @update:modelValue="handleCategoryIdChange">
+                                        <SelectTrigger size="sm" class="w-full">
+                                            <SelectValue>
+                                                <span class="truncate">
+                                                    {{ selectedCategoryName || t('dialog.new_instance.none') }}
+                                                </span>
+                                            </SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                <SelectItem value="none">{{
+                                                    t('dialog.new_instance.none')
+                                                }}</SelectItem>
+                                                <SelectItem
+                                                    v-for="category in instanceCategories"
+                                                    :key="category.id"
+                                                    :value="category.id">
+                                                    <i
+                                                        v-if="instanceCategoryIcons[category.iconUrl]"
+                                                        :class="instanceCategoryIcons[category.iconUrl]" />
+                                                    {{ category.name }}
+                                                </SelectItem>
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </FieldContent>
+                            </Field>
+                            <Field>
+                                <FieldLabel>{{ t('dialog.new_instance.vibes') }}</FieldLabel>
+                                <FieldContent>
+                                    <Select
+                                        multiple
+                                        :model-value="newInstanceDialog.vibeIds"
+                                        @update:modelValue="handleVibeIdsChange">
+                                        <SelectTrigger size="sm" class="w-full">
+                                            <SelectValue>
+                                                <span class="truncate">
+                                                    {{ selectedVibeSummary || t('dialog.new_instance.none') }}
+                                                </span>
+                                            </SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                <SelectItem
+                                                    v-for="vibe in instanceVibes"
+                                                    :key="vibe.id"
+                                                    :value="vibe.id">
+                                                    {{ vibe.title }}
+                                                </SelectItem>
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </FieldContent>
+                            </Field>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <Field>
+                                <FieldLabel>{{ t('dialog.new_instance.languages') }}</FieldLabel>
+                                <FieldContent>
+                                    <Select
+                                        multiple
+                                        :model-value="newInstanceDialog.languages"
+                                        @update:modelValue="handleLanguagesChange">
+                                        <SelectTrigger size="sm" class="w-full">
+                                            <SelectValue>
+                                                <span class="truncate">
+                                                    {{ selectedLanguageSummary || t('dialog.group_edit.no_language') }}
+                                                </span>
+                                            </SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                <SelectItem
+                                                    v-for="language in languageOptions"
+                                                    :key="language.value"
+                                                    :value="language.value">
+                                                    {{ language.label }}
+                                                </SelectItem>
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </FieldContent>
+                            </Field>
+                            <Field>
+                                <FieldLabel>{{ t('dialog.new_instance.minimum_avatar_performance') }}</FieldLabel>
+                                <FieldContent>
+                                    <Select
+                                        v-model="newInstanceDialog.minimumAvatarPerformance"
+                                        @change="buildInstance">
+                                        <SelectTrigger size="sm" class="w-full">
+                                            <SelectValue>
+                                                <span>
+                                                    {{
+                                                        newInstanceDialog.minimumAvatarPerformance ||
+                                                        t('dialog.avatar.tags.performanceRating.None')
+                                                    }}
+                                                </span>
+                                            </SelectValue>
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectGroup>
+                                                <SelectItem value="None">{{
                                                     t('dialog.avatar.tags.performanceRating.None')
-                                                }}
-                                            </span>
-                                        </SelectValue>
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="None">{{
-                                                t('dialog.avatar.tags.performanceRating.None')
-                                            }}</SelectItem>
-                                            <SelectItem value="Poor">{{
-                                                t('dialog.avatar.tags.performanceRating.Poor')
-                                            }}</SelectItem>
-                                            <SelectItem value="Medium">{{
-                                                t('dialog.avatar.tags.performanceRating.Medium')
-                                            }}</SelectItem>
-                                            <SelectItem value="Good">{{
-                                                t('dialog.avatar.tags.performanceRating.Good')
-                                            }}</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </FieldContent>
-                        </Field>
+                                                }}</SelectItem>
+                                                <SelectItem value="Poor">{{
+                                                    t('dialog.avatar.tags.performanceRating.Poor')
+                                                }}</SelectItem>
+                                                <SelectItem value="Medium">{{
+                                                    t('dialog.avatar.tags.performanceRating.Medium')
+                                                }}</SelectItem>
+                                                <SelectItem value="Good">{{
+                                                    t('dialog.avatar.tags.performanceRating.Good')
+                                                }}</SelectItem>
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </FieldContent>
+                            </Field>
+                        </div>
                         <Field v-if="newInstanceDialog.accessType === 'group'">
                             <FieldLabel>{{ t('dialog.new_instance.group_id') }}</FieldLabel>
                             <FieldContent>
