@@ -72,6 +72,16 @@
                 </Field>
             </FieldGroup>
             <DialogFooter>
+                <TooltipWrapper side="top" :content="t('dialog.launch.launch_options')">
+                    <Button
+                        class="mr-auto"
+                        size="icon"
+                        variant="outline"
+                        :ariaLabel="t('dialog.launch.launch_options')"
+                        @click="showLaunchOptions">
+                        <Settings class="size-4" />
+                    </Button>
+                </TooltipWrapper>
                 <Button
                     class="mr-1.5"
                     variant="outline"
@@ -151,7 +161,7 @@
     } from '@/components/ui/dropdown-menu';
     import { Field, FieldContent, FieldGroup, FieldLabel } from '@/components/ui/field';
     import { computed, onBeforeUnmount, ref, watch } from 'vue';
-    import { Copy, Info, MoreHorizontal } from 'lucide-vue-next';
+    import { Copy, Info, MoreHorizontal, Settings } from 'lucide-vue-next';
     import { Button } from '@/components/ui/button';
     import { ButtonGroup } from '@/components/ui/button-group';
     import { InputGroupField } from '@/components/ui/input-group';
@@ -180,7 +190,7 @@
 
     const { friends } = storeToRefs(useFriendStore());
     const { lastLocation } = storeToRefs(useLocationStore());
-    const { launchGame, tryOpenInstanceInVrc } = useLaunchStore();
+    const { launchGame, tryOpenInstanceInVrc, showLaunchOptions } = useLaunchStore();
     const { launchDialogData } = storeToRefs(useLaunchStore());
 
     const { canOpenInstanceInGame } = storeToRefs(useInviteStore());
