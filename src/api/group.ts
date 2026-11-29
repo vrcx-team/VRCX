@@ -18,6 +18,7 @@ import type {
     GetGroupBans,
     GetGroupGalleryImages,
     GetGroupGalleryImagesResponse,
+    GetGroupInstancesResponse,
     GetGroupInvites,
     GetGroupMemberResponse,
     GetGroupMembers,
@@ -676,6 +677,19 @@ const groupReq = {
         return request(`groups/${params.groupId}/requests`, {
             method: 'GET',
             params
+        }).then((json) => {
+            const args = {
+                json,
+                params
+            };
+            return args;
+        });
+    },
+    getGroupModerationInstances(params: {
+        groupId: string;
+    }): Promise<{ json: Json<GetGroupInstancesResponse>; params }> {
+        return request(`groups/${params.groupId}/instances`, {
+            method: 'GET'
         }).then((json) => {
             const args = {
                 json,

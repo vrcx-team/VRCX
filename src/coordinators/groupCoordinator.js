@@ -631,25 +631,26 @@ export function getGroupDialogGroup(groupId, existingRef) {
                     groupId
                 });
                 D.isGetGroupDialogGroupLoading = true;
-                groupRequest
-                    .getGroupInstances({
-                        groupId
-                    })
-                    .then((args) => {
-                        if (groupStore.groupDialog.id === args.params.groupId) {
-                            instanceStore.applyGroupDialogInstances(args.json.instances);
-                        }
-                        for (const json of args.json.instances) {
-                            instanceStore.applyInstance(json);
-                            queryRequest
-                                .fetch('world.dialog', {
-                                    worldId: json.world.id
-                                })
-                                .then((args1) => {
-                                    json.world = args1.ref;
-                                });
-                        }
-                    });
+                const canManageInstances = hasGroupPermission(ref, 'group-instance-manage');
+                (canManageInstances
+                    ? groupRequest.getGroupModerationInstances({ groupId })
+                    : groupRequest.getGroupInstances({ groupId })
+                ).then((args) => {
+                    const instances = canManageInstances ? args.json : args.json.instances;
+                    if (groupStore.groupDialog.id === args.params.groupId) {
+                        instanceStore.applyGroupDialogInstances(instances);
+                    }
+                    for (const json of instances) {
+                        instanceStore.applyInstance(json);
+                        queryRequest
+                            .fetch('world.dialog', {
+                                worldId: json.world.id
+                            })
+                            .then((args1) => {
+                                json.world = args1.ref;
+                            });
+                    }
+                });
                 getGroupDialogCalendar(groupId);
             }
             nextTick(() => (D.isGetGroupDialogGroupLoading = false));
