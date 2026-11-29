@@ -277,7 +277,6 @@
 <script setup>
     defineOptions({ name: 'ChartsMutual' });
 
-    import { useLocalStorage } from '@vueuse/core';
     import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
     import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
     import { Field, FieldContent, FieldGroup, FieldLabel } from '@/components/ui/field';
@@ -607,9 +606,13 @@
     const isRefreshingNode = ref(false);
 
     const EXCLUDED_FRIENDS_KEY = 'VRCX_MutualGraphExcludedFriends';
-    const excludedFriendIds = useLocalStorage(EXCLUDED_FRIENDS_KEY, []);
+    const excludedFriendIds = ref([]);
+    configRepository.getArray(EXCLUDED_FRIENDS_KEY, []).then((ids) => {
+        excludedFriendIds.value = ids;
+    });
 
     watch(excludedFriendIds, async () => {
+        configRepository.setArray(EXCLUDED_FRIENDS_KEY, excludedFriendIds.value);
         if (lastMutualMap) {
             try {
                 await applyGraph(lastMutualMap);

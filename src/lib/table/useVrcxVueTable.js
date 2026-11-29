@@ -24,6 +24,8 @@ import {
 } from '@tanstack/vue-table';
 import { computed, ref, unref, watch } from 'vue';
 
+import configRepository from '../../services/config';
+
 const baseFeatures = {
     rowSortingFeature,
     rowPaginationFeature,
@@ -267,69 +269,67 @@ export function useVrcxVueTable(options) {
 
     const storageKey = persistKey ? `vrcx:table:${persistKey}` : null;
 
-    function readPersisted() {
-        if (!storageKey) {
-            return null;
-        }
-        return safeJsonParse(localStorage.getItem(storageKey));
-    }
-
     /**
      * @param patch
      */
-    function writePersisted(patch) {
+    async function writePersisted(patch) {
         if (!storageKey) {
             return;
         }
-        const cur = safeJsonParse(localStorage.getItem(storageKey)) ?? {};
+        const cur = await configRepository.getObject(storageKey, {});
         const next = { ...cur, ...patch, updatedAt: Date.now() };
-        localStorage.setItem(storageKey, JSON.stringify(next));
+        await configRepository.setObject(storageKey, next);
     }
 
     /**
      * @param keys
      */
-    function removePersisted(keys) {
+    async function removePersisted(keys) {
         if (!storageKey) {
             return;
         }
-        const cur = safeJsonParse(localStorage.getItem(storageKey)) ?? {};
+        const cur = await configRepository.getObject(storageKey, {});
         for (const key of keys) {
             delete cur[key];
         }
         cur.updatedAt = Date.now();
-        localStorage.setItem(storageKey, JSON.stringify(cur));
+        await configRepository.setObject(storageKey, cur);
     }
 
-    const persisted = readPersisted();
+    const sorting = ref(initialSorting ?? []);
+    const columnOrderLocked = ref(false);
 
-    let resolvedSorting = initialSorting ?? [];
-    if (persisted && persistSorting && Array.isArray(persisted.sorting)) {
-        resolvedSorting = persisted.sorting;
+    async function loadPersisted() {
+        const persisted = await configRepository.getObject(storageKey);
+        if (!persisted) {
+            return;
+        }
+
+        if (persistSorting && Array.isArray(persisted.sorting)) {
+            sorting.value = persisted.sorting;
+        }
+
+        if (persistColumnSizing && persisted.columnSizing) {
+            columnSizing.value = persisted.columnSizing;
+        }
+
+        if (persistColumnOrder && Array.isArray(persisted.columnOrder)) {
+            columnOrder.value = persisted.columnOrder;
+        }
+
+        if (persistColumnVisibility && persisted.columnVisibility) {
+            columnVisibility.value = persisted.columnVisibility;
+        }
+
+        if (persistPageSize && typeof persisted.pageSize === 'number' && persisted.pageSize > 0) {
+            pagination.value = {
+                ...pagination.value,
+                pageSize: persisted.pageSize
+            };
+        }
+
+        columnOrderLocked.value = persisted.columnOrderLocked === true;
     }
-    const sorting = ref(resolvedSorting);
-
-    if (persisted && persistColumnSizing && persisted.columnSizing) {
-        columnSizing.value = persisted.columnSizing;
-    }
-
-    if (persisted && persistColumnOrder && Array.isArray(persisted.columnOrder)) {
-        columnOrder.value = persisted.columnOrder;
-    }
-
-    if (persisted && persistColumnVisibility && persisted.columnVisibility) {
-        columnVisibility.value = persisted.columnVisibility;
-    }
-
-    if (persisted && persistPageSize && typeof persisted.pageSize === 'number' && persisted.pageSize > 0) {
-        pagination.value = {
-            ...pagination.value,
-            pageSize: persisted.pageSize
-        };
-    }
-
-    // Column order lock — persisted per-table
-    const columnOrderLocked = ref(persisted?.columnOrderLocked === true);
 
     const state = {};
     const handlers = {};
@@ -501,6 +501,7 @@ export function useVrcxVueTable(options) {
         watch(columnOrderLocked, (val) => {
             writePersisted({ columnOrderLocked: val });
         });
+        loadPersisted();
     }
 
     function resetAll() {
