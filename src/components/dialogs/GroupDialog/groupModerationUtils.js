@@ -1,3 +1,5 @@
+export const AUDIT_LOG_MAX_DAYS = 182;
+
 /**
  * Convert an audit log type string to a human-readable name.
  * e.g. 'group.member.ban' → 'Member Ban'

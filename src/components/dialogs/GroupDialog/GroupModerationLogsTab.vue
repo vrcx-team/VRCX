@@ -32,12 +32,18 @@
                 <PopoverContent class="w-auto" side="bottom" align="end">
                     <RangeCalendar
                         v-model="dateRange"
+                        v-model:placeholder="calendarPlaceholder"
                         :locale="locale"
+                        :min-value="minDate"
                         :max-value="todayDate"
                         :number-of-months="2"
                         :week-starts-on="weekStartsOn" />
-                    <div class="flex justify-end gap-2 mt-3">
-                        <Button variant="outline" size="sm" @click="clearDateFilter">
+                    <div class="flex items-center gap-2 mt-3">
+                        <TooltipWrapper side="top" :content="t('dialog.group_member_moderation.date_range_limit')">
+                            <Info class="size-4 text-muted-foreground" />
+                        </TooltipWrapper>
+                        <span class="text-sm tabular-nums">{{ selectedRangeText }}</span>
+                        <Button variant="outline" class="ml-auto" size="sm" @click="clearDateFilter">
                             {{ t('common.actions.clear') }}
                         </Button>
                         <Button size="sm" @click="applyDateFilter">
@@ -77,7 +83,7 @@
 </template>
 
 <script setup>
-    import { CalendarRange, RefreshCw, X } from 'lucide-vue-next';
+    import { CalendarRange, Info, RefreshCw, X } from 'lucide-vue-next';
     import { computed, ref, watch } from 'vue';
     import { getLocalTimeZone, parseDate, today } from '@internationalized/date';
     import { storeToRefs } from 'pinia';
@@ -88,10 +94,12 @@
     import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
     import { RangeCalendar } from '@/components/ui/range-calendar';
     import { Spinner } from '@/components/ui/spinner';
+    import { TooltipWrapper } from '@/components/ui/tooltip';
+    import { formatDateFilter } from '@/coordinators/dateCoordinator';
     import { InputGroupField } from '@/components/ui/input-group';
     import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { DataTableLayout } from '@/components/ui/data-table';
-    import { getAuditLogTypeName } from './groupModerationUtils';
+    import { AUDIT_LOG_MAX_DAYS, getAuditLogTypeName } from './groupModerationUtils';
     import { createColumns } from './groupMemberModerationLogsColumns.jsx';
     import { useVrcxVueTable } from '@/lib/table/useVrcxVueTable';
 
@@ -116,17 +124,30 @@
 
     const datePopoverOpen = ref(false);
     const todayDate = today(getLocalTimeZone());
+    const minDate = todayDate.subtract({ days: AUDIT_LOG_MAX_DAYS });
     const dateRange = ref(undefined);
+    const calendarPlaceholder = ref(todayDate);
 
     // tableData outlives this tab (back-nav remount, group switch), so load the calendar from it on open.
     watch(datePopoverOpen, (open) => {
         if (open) {
             const { startDate, endDate } = props.tableData;
+            const end = endDate ? parseDate(dayjs(endDate).format('YYYY-MM-DD')) : undefined;
             dateRange.value = {
                 start: startDate ? parseDate(dayjs(startDate).format('YYYY-MM-DD')) : undefined,
-                end: endDate ? parseDate(dayjs(endDate).format('YYYY-MM-DD')) : undefined
+                end
             };
+            calendarPlaceholder.value = (end ?? todayDate).subtract({ months: 1 });
         }
+    });
+
+    const selectedRangeText = computed(() => {
+        const { start, end } = dateRange.value ?? {};
+        if (!start && !end) {
+            return t('dialog.group_member_moderation.date_range_none');
+        }
+        const format = (date) => (date ? formatDateFilter(date.toDate(getLocalTimeZone()).getTime(), 'date') : '…');
+        return `${format(start)} – ${format(end)}`;
     });
 
     function applyDateFilter() {

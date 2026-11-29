@@ -2685,6 +2685,8 @@
             "import_bans_start": "Import & Ban",
             "import_bans_clear_errors": "Clear Errors",
             "date_range": "Date Range",
+            "date_range_limit": "Group audit logs only go back 6 month",
+            "date_range_none": "No date range selected",
             "clear_user_filter": "Clear User Filter",
             "group_history": "Group History"
         },

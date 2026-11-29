@@ -152,11 +152,12 @@
     import { useUserDisplay } from '../../../composables/useUserDisplay';
     import { groupDialogFilterOptions, groupDialogSortingOptions } from '../../../shared/constants';
     import { groupRequest } from '../../../api';
-    import { resolveRoleNames } from './groupModerationUtils';
+    import { AUDIT_LOG_MAX_DAYS, resolveRoleNames } from './groupModerationUtils';
     import { useGroupBatchOperations } from './useGroupBatchOperations';
     import { useGroupModerationData } from './useGroupModerationData';
     import { useGroupModerationSelection } from './useGroupModerationSelection';
 
+    import dayjs from 'dayjs';
     import GroupMemberModerationBanExportDialog from './GroupMemberModerationBanExportDialog.vue';
     import GroupMemberModerationBanImportDialog from './GroupMemberModerationBanImportDialog.vue';
     import GroupMemberModerationExportDialog from './GroupMemberModerationExportDialog.vue';
@@ -372,6 +373,8 @@
         groupMemberModeration.value.activeTab = 'logs';
         tables.logs.targetIds = [userId];
         tables.logs.targetDisplayName = displayName;
+        tables.logs.startDate = dayjs().subtract(AUDIT_LOG_MAX_DAYS, 'day').startOf('day').toISOString();
+        tables.logs.endDate = dayjs().endOf('day').toISOString();
         getAllGroupLogs(groupMemberModeration.value.id);
     }
 
