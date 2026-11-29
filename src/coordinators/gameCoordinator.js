@@ -216,7 +216,11 @@ async function runRestartCrashedGameFlow(location) {
     if (persistedEntry) {
         gameLogStore.addGameLog(persistedEntry);
     }
-    launchStore.launchGame(location, '', gameStore.isGameNoVR);
+    const previousArguments = await AppApi.GetVRChatLaunchArguments().catch((e) => {
+        console.error('Failed to read VRChat launch arguments', e);
+        return '';
+    });
+    launchStore.launchGame(location, '', gameStore.isGameNoVR, previousArguments);
 }
 
 /**

@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -16,7 +17,35 @@ namespace VRCX
             if (!monitoredProcess.HasName("VRChat") && !monitoredProcess.HasName("vrserver"))
                 return;
 
+            if (monitoredProcess.HasName("VRChat") && monitoredProcess.IsRunning && monitoredProcess.Process != null)
+            {
+                VrcLaunchArguments = GetRelaunchArguments(monitoredProcess.Process.Id);
+
+                // covers VRCX starting after the "VR Disabled" log line
+                if (VrcLaunchArguments.Split(' ').Contains("--no-vr"))
+                    LogWatcher.Instance.AppendDesktopMode();
+            }
+
             CheckGameRunning();
+        }
+
+        private static string GetRelaunchArguments(int processId)
+        {
+            var commandLine = WinApi.GetProcessCommandLine(processId);
+            if (string.IsNullOrEmpty(commandLine))
+            {
+                logger.Warn("Failed to read VRChat launch arguments");
+                return string.Empty;
+            }
+
+            // skip the executable, launch URL and startup timestamp
+            var arguments = Regex.Matches(commandLine, "(?:\"[^\"]*\"|[^\\s\"])+")
+                .Select(match => match.Value)
+                .Skip(1)
+                .Where(argument => !argument.Contains("vrchat://", StringComparison.OrdinalIgnoreCase) &&
+                                   !argument.StartsWith("--startup-begin-ts=", StringComparison.Ordinal));
+
+            return string.Join(" ", arguments);
         }
 
         public override void CheckGameRunning()

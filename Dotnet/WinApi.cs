@@ -80,6 +80,48 @@ namespace VRCX
             return exited;
         }
 
+        [DllImport("ntdll.dll")]
+        private static extern int NtQueryInformationProcess(IntPtr processHandle, int processInformationClass, IntPtr processInformation, int processInformationLength, out int returnLength);
+
+        private const int ProcessCommandLineInformation = 60;
+
+        /// <summary>
+        /// Reads a process's command line with PROCESS_QUERY_LIMITED_INFORMATION,
+        /// which works on anti-cheat protected processes where WMI returns nothing.
+        /// </summary>
+        internal static string GetProcessCommandLine(int processId)
+        {
+            var hProcess = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
+            if (hProcess == IntPtr.Zero)
+                return null;
+
+            var buffer = IntPtr.Zero;
+            try
+            {
+                NtQueryInformationProcess(hProcess, ProcessCommandLineInformation, IntPtr.Zero, 0, out var length);
+                if (length <= 0)
+                    return null;
+
+                buffer = Marshal.AllocHGlobal(length);
+                if (NtQueryInformationProcess(hProcess, ProcessCommandLineInformation, buffer, length, out _) != 0)
+                    return null;
+
+                // UNICODE_STRING { ushort Length; ushort MaximumLength; PWSTR Buffer; }
+                var byteLength = (ushort)Marshal.ReadInt16(buffer);
+                var text = Marshal.ReadIntPtr(buffer, IntPtr.Size);
+                if (byteLength == 0 || text == IntPtr.Zero)
+                    return null;
+
+                return Marshal.PtrToStringUni(text, byteLength / 2);
+            }
+            finally
+            {
+                if (buffer != IntPtr.Zero)
+                    Marshal.FreeHGlobal(buffer);
+                CloseHandle(hProcess);
+            }
+        }
+
         internal static string GetCpuName()
         {
             return Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0\")?.GetValue("ProcessorNameString").ToString() ?? null;

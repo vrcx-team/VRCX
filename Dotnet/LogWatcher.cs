@@ -307,6 +307,19 @@ namespace VRCX
             }
         }
 
+        public void AppendDesktopMode()
+        {
+            if (m_LogListLock == null)
+                return;
+
+            AppendLog(new[]
+            {
+                string.Empty,
+                DateTime.UtcNow.ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss'.'fff'Z'", CultureInfo.InvariantCulture),
+                "desktop-mode"
+            });
+        }
+
         public List<string> GetLogLines()
         {
             // for electron

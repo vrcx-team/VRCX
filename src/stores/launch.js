@@ -123,18 +123,23 @@ export const useLaunchStore = defineStore('Launch', () => {
      * @param {string} location
      * @param {string} shortName
      * @param {boolean} desktopMode
+     * @param {string} [previousArguments] Used in place of the configured launch arguments and desktop mode
      * @returns {Promise<void>}
      */
-    async function launchGame(location, shortName, desktopMode) {
+    async function launchGame(location, shortName, desktopMode, previousArguments = '') {
         const launchUrl = await getLaunchUrl(location, shortName);
         const args = [launchUrl];
-        const launchArguments = await configRepository.getString('launchArguments');
         const vrcLaunchPathOverride = await configRepository.getString('vrcLaunchPathOverride');
-        if (launchArguments) {
-            args.push(launchArguments);
-        }
-        if (desktopMode) {
-            args.push('--no-vr');
+        if (previousArguments) {
+            args.push(previousArguments);
+        } else {
+            const launchArguments = await configRepository.getString('launchArguments');
+            if (launchArguments) {
+                args.push(launchArguments);
+            }
+            if (desktopMode) {
+                args.push('--no-vr');
+            }
         }
         try {
             if (vrcLaunchPathOverride && !LINUX) {

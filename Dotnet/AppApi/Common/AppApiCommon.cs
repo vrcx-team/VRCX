@@ -15,6 +15,8 @@ namespace VRCX
     {
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
+        protected string VrcLaunchArguments = string.Empty;
+
         public void Init()
         {
         }
@@ -147,6 +149,11 @@ namespace VRCX
         public bool VrcClosedGracefully()
         {
             return LogWatcher.Instance.VrcClosedGracefully;
+        }
+
+        public string GetVRChatLaunchArguments()
+        {
+            return VrcLaunchArguments;
         }
 
         public Dictionary<string, int> GetColourBulk(List<object> userIds)
