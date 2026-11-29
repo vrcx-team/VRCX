@@ -636,7 +636,6 @@
                 </TabsUnderline>
             </div>
             <template v-if="avatarDialog.visible">
-                <SetAvatarTagsDialog v-model:setAvatarTagsDialog="setAvatarTagsDialog" />
                 <SetAvatarStylesDialog v-model:setAvatarStylesDialog="setAvatarStylesDialog" />
                 <input
                     id="AvatarImageUploadButton"
@@ -696,6 +695,7 @@
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
+    import { useRouter } from 'vue-router';
 
     import {
         useAuthStore,
@@ -704,6 +704,7 @@
         useGalleryStore,
         useGameStore,
         useModalStore,
+        useToolsStore,
         useUiStore,
         useUserStore
     } from '../../../stores';
@@ -745,7 +746,6 @@
     import { showUserDialog } from '../../../coordinators/userCoordinator';
 
     import SetAvatarStylesDialog from './SetAvatarStylesDialog.vue';
-    import SetAvatarTagsDialog from './SetAvatarTagsDialog.vue';
     import { AppDebug } from '@/services/appConfig';
 
     const { sortUserDialogAvatars, getAllProductPurchases } = useUserStore();
@@ -761,6 +761,8 @@
     const authStore = useAuthStore();
     const modalStore = useModalStore();
     const uiStore = useUiStore();
+    const toolsStore = useToolsStore();
+    const router = useRouter();
 
     const { t } = useI18n();
 
@@ -835,10 +837,6 @@
             imageError.value = false;
         }
     );
-    const setAvatarTagsDialog = ref({
-        visible: false,
-        avatarId: ''
-    });
     const setAvatarStylesDialog = ref({
         visible: false,
         loading: false,
@@ -939,7 +937,6 @@
     }
 
     function handleDialogOpen() {
-        setAvatarTagsDialog.value.visible = false;
         avatarDialog.value.timeSpent = 0;
         memo.value = '';
         treeData.value = {};
@@ -1015,10 +1012,9 @@
      * @param avatarId
      */
     function showSetAvatarTagsDialog(avatarId) {
-        setAvatarTagsDialog.value = {
-            visible: true,
-            avatarId
-        };
+        uiStore.closeMainDialog();
+        router.push({ name: 'tools' });
+        toolsStore.openSetAvatarTagsDialog(avatarId);
     }
 
     function showSetAvatarStylesDialog() {

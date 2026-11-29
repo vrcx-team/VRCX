@@ -20,8 +20,8 @@
     <PurchaseHistoryDialog :isPurchaseHistoryDialogVisible="purchaseHistory" @close="closeDialog('purchaseHistory')" />
     <InfoPushDialog :isInfoPushDialogVisible="infoPush" @close="closeDialog('infoPush')" />
     <SetAvatarTagsDialog
-        :setAvatarTagsDialog="{ visible: setAvatarTags, avatarId: '' }"
-        @update:setAvatarTagsDialog="closeDialog('setAvatarTags')" />
+        :setAvatarTagsDialog="{ visible: setAvatarTags, avatarId: setAvatarTagsAvatarId }"
+        @update:setAvatarTagsDialog="closeSetAvatarTagsDialog" />
 </template>
 
 <script setup>
@@ -62,8 +62,9 @@
         moderationReports,
         purchaseHistory,
         noteExport,
-        setAvatarTags
+        setAvatarTags,
+        setAvatarTagsAvatarId
     } = storeToRefs(toolsStore);
 
-    const { closeDialog } = toolsStore;
+    const { closeDialog, closeSetAvatarTagsDialog } = toolsStore;
 </script>
