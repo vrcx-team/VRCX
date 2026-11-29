@@ -837,16 +837,7 @@
     );
     const setAvatarTagsDialog = ref({
         visible: false,
-        loading: false,
-        ownAvatars: [],
-        selectedAvatarIds: [],
-        selectedTags: [],
-        selectedTagsCsv: '',
-        contentHorror: false,
-        contentGore: false,
-        contentViolence: false,
-        contentAdult: false,
-        contentSex: false
+        avatarId: ''
     });
     const setAvatarStylesDialog = ref({
         visible: false,
@@ -1024,51 +1015,10 @@
      * @param avatarId
      */
     function showSetAvatarTagsDialog(avatarId) {
-        const D = setAvatarTagsDialog.value;
-        D.selectedAvatarIds = [avatarId];
-        D.visible = true;
-        D.loading = true;
-        D.ownAvatars = [];
-        D.selectedTags = [];
-        D.selectedTagsCsv = '';
-        D.contentHorror = false;
-        D.contentGore = false;
-        D.contentViolence = false;
-        D.contentAdult = false;
-        D.contentSex = false;
-        const oldTags = avatarDialog.value.ref.tags;
-        oldTags.forEach((tag) => {
-            switch (tag) {
-                case 'content_horror':
-                    D.contentHorror = true;
-                    break;
-                case 'content_gore':
-                    D.contentGore = true;
-                    break;
-                case 'content_violence':
-                    D.contentViolence = true;
-                    break;
-                case 'content_adult':
-                    D.contentAdult = true;
-                    break;
-                case 'content_sex':
-                    D.contentSex = true;
-                    break;
-                default:
-                    if (tag.startsWith('content_')) {
-                        D.selectedTags.push(tag.substring(8));
-                    }
-                    break;
-            }
-        });
-        for (const ref of cachedAvatars.values()) {
-            if (ref.authorId === currentUser.value.id) {
-                D.ownAvatars.push(ref);
-            }
-        }
-        nextTick(() => {
-            D.loading = false;
-        });
+        setAvatarTagsDialog.value = {
+            visible: true,
+            avatarId
+        };
     }
 
     function showSetAvatarStylesDialog() {

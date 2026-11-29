@@ -267,6 +267,16 @@ const toolDefinitions = [
         action: { type: 'dialog', dialogKey: 'moderation-reports' }
     },
     {
+        key: 'set-avatar-tags',
+        category: 'other',
+        iconKey: 'tags',
+        navIcon: 'ri-price-tag-3-line',
+        titleKey: 'view.tools.other.set_avatar_tags',
+        descriptionKey: 'view.tools.other.set_avatar_tags_description',
+        navEligible: true,
+        action: { type: 'dialog', dialogKey: 'set-avatar-tags' }
+    },
+    {
         key: 'info-push',
         category: 'other',
         iconKey: 'megaphone',

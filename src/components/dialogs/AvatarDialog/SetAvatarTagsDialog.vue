@@ -6,149 +6,400 @@
                 if (!open) closeSetAvatarTagsDialog();
             }
         ">
-        <DialogContent class="x-dialog sm:max-w-195 gap-1">
-            <DialogHeader>
+        <DialogContent class="x-dialog sm:max-w-195 h-[85vh] overflow-hidden flex flex-col gap-4">
+            <DialogHeader class="shrink-0">
                 <DialogTitle>{{ t('dialog.set_avatar_tags.header') }}</DialogTitle>
             </DialogHeader>
 
-            <template v-if="setAvatarTagsDialog.visible">
-                <label class="inline-flex items-center gap-2 mt-2">
-                    <Checkbox
-                        v-model="setAvatarTagsDialog.contentHorror"
-                        @update:modelValue="updateSelectedAvatarTags" />
-                    <span>{{ t('dialog.set_avatar_tags.content_horror') }}</span>
-                </label>
-                <label class="inline-flex items-center gap-2">
-                    <Checkbox v-model="setAvatarTagsDialog.contentGore" @update:modelValue="updateSelectedAvatarTags" />
-                    <span>{{ t('dialog.set_avatar_tags.content_gore') }}</span>
-                </label>
-                <label class="inline-flex items-center gap-2">
-                    <Checkbox
-                        v-model="setAvatarTagsDialog.contentViolence"
-                        @update:modelValue="updateSelectedAvatarTags" />
-                    <span>{{ t('dialog.set_avatar_tags.content_violence') }}</span>
-                </label>
-                <label class="inline-flex items-center gap-2">
-                    <Checkbox
-                        v-model="setAvatarTagsDialog.contentAdult"
-                        @update:modelValue="updateSelectedAvatarTags" />
-                    <span>{{ t('dialog.set_avatar_tags.content_adult') }}</span>
-                </label>
-                <label class="inline-flex items-center gap-2">
-                    <Checkbox v-model="setAvatarTagsDialog.contentSex" @update:modelValue="updateSelectedAvatarTags" />
-                    <span>{{ t('dialog.set_avatar_tags.content_sex') }}</span>
-                </label>
-                <InputGroupTextareaField
-                    v-model="setAvatarTagsDialog.selectedTagsCsv"
-                    :rows="2"
-                    :placeholder="t('dialog.set_avatar_tags.custom_tags_placeholder')"
-                    class="mt-2"
-                    input-class="resize-none"
-                    @input="updateInputAvatarTags" />
-                <template
-                    v-if="setAvatarTagsDialog.ownAvatars.length === props.setAvatarTagsDialog.selectedAvatarIds.length">
-                    <Button size="sm" variant="outline" @click="setAvatarTagsSelectToggle">{{
-                        t('dialog.set_avatar_tags.select_none')
-                    }}</Button>
-                </template>
-                <template v-else>
-                    <Button size="sm" variant="outline" @click="setAvatarTagsSelectToggle">{{
-                        t('dialog.set_avatar_tags.select_all')
-                    }}</Button>
-                </template>
-                <span style="margin-left: 6px"
-                    >{{ props.setAvatarTagsDialog.selectedAvatarIds.length }} /
-                    {{ setAvatarTagsDialog.ownAvatars.length }}</span
-                >
-                <Spinner v-if="setAvatarTagsDialog.loading" class="inline-block ml-2" />
-                <div
-                    class="flex flex-wrap items-start max-h-[300px] overflow-auto"
-                    style="margin-top: 8px; min-height: 60px">
+            <div v-if="setAvatarTagsDialog.visible" class="flex flex-1 min-h-0 flex-col">
+                <div class="flex shrink-0 flex-col gap-2">
+                    <span class="text-sm font-medium">{{ t('dialog.set_avatar_tags.content_tags') }}</span>
+                    <div class="flex flex-wrap gap-x-4 gap-y-2">
+                        <label
+                            v-for="tag in CONTENT_TAGS"
+                            :key="tag"
+                            class="inline-flex items-center gap-2 text-sm cursor-pointer">
+                            <Checkbox
+                                :model-value="selectedContentTags.includes(tag)"
+                                @update:modelValue="(checked) => toggleContentTag(tag, checked)" />
+                            <span>{{ getTagLabel(tag) }}</span>
+                        </label>
+                    </div>
+                    <Input
+                        v-model="customTagsInput"
+                        :placeholder="t('dialog.set_avatar_tags.custom_tags_placeholder')" />
+                </div>
+
+                <Separator class="my-3 shrink-0" />
+
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
+                    <Input
+                        v-model="searchQuery"
+                        class="h-8 flex-1 min-w-40"
+                        :placeholder="t('dialog.set_avatar_tags.search_placeholder')" />
+                    <Select v-model="releaseStatusFilter">
+                        <SelectTrigger size="sm">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">{{ t('dialog.set_avatar_tags.filter_all_status') }}</SelectItem>
+                            <SelectItem value="public">{{ t('dialog.set_avatar_tags.filter_public') }}</SelectItem>
+                            <SelectItem value="private">{{ t('dialog.set_avatar_tags.filter_private') }}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Select v-model="tagFilter">
+                        <SelectTrigger size="sm">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">{{ t('dialog.set_avatar_tags.filter_all_tags') }}</SelectItem>
+                            <SelectItem value="untagged">{{ t('dialog.set_avatar_tags.filter_untagged') }}</SelectItem>
+                            <SelectItem value="tagged">{{ t('dialog.set_avatar_tags.filter_tagged') }}</SelectItem>
+                            <SelectItem v-for="tag in availableTags" :key="tag" :value="tag">
+                                {{ getTagLabel(tag) }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Select v-model="sortBy">
+                        <SelectTrigger size="sm">
+                            <ArrowUpDown class="text-muted-foreground" />
+                            <span class="text-muted-foreground">{{ t('dialog.set_avatar_tags.sort_by') }}</span>
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="name">{{ t('dialog.set_avatar_tags.sort_by_name') }}</SelectItem>
+                            <SelectItem value="update">{{ t('dialog.set_avatar_tags.sort_by_update') }}</SelectItem>
+                            <SelectItem value="createdAt">{{
+                                t('dialog.set_avatar_tags.sort_by_uploaded')
+                            }}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-2 mt-2 text-sm">
+                    <Button size="sm" variant="outline" :disabled="!visibleAvatars.length" @click="toggleSelectVisible">
+                        {{
+                            allVisibleSelected
+                                ? t('dialog.set_avatar_tags.select_none')
+                                : t('dialog.set_avatar_tags.select_all')
+                        }}
+                    </Button>
+                    <span class="text-muted-foreground">
+                        {{
+                            t('dialog.set_avatar_tags.selected_count', {
+                                selected: selectedAvatarIds.size,
+                                total: ownAvatars.length
+                            })
+                        }}
+                    </span>
+                    <template v-if="saving">
+                        <Spinner class="ml-auto" />
+                        <span>{{ saveProgress }} / {{ saveTotal }}</span>
+                    </template>
+                    <Spinner v-else-if="loading" class="ml-auto" />
+                </div>
+
+                <div class="grid flex-1 min-h-0 grid-cols-2 content-start gap-1 mt-2 overflow-y-auto">
                     <div
-                        v-for="avatar in setAvatarTagsDialog.ownAvatars"
+                        v-for="avatar in visibleAvatars"
                         :key="avatar.id"
                         :class="[
-                            'w-[335px]',
-                            'box-border flex items-center p-1.5 text-[13px] cursor-pointer hover:rounded-[25px_5px_5px_25px]'
+                            'flex items-center gap-2.5 p-1.5 rounded-md text-[13px] cursor-pointer hover:bg-accent/50',
+                            selectedAvatarIds.has(avatar.id) && 'bg-accent'
                         ]"
-                        @click="showAvatarDialog(avatar.id)">
-                        <div class="relative inline-block flex-none size-9 mr-2.5">
-                            <img
+                        @click="toggleAvatarSelection(avatar.id)">
+                        <Checkbox :model-value="selectedAvatarIds.has(avatar.id)" class="pointer-events-none" />
+                        <Avatar class="size-9 flex-none">
+                            <AvatarImage
                                 v-if="avatar.thumbnailImageUrl"
-                                class="size-full rounded-full object-cover"
                                 :src="avatar.thumbnailImageUrl"
-                                loading="lazy" />
-                        </div>
+                                class="object-cover" />
+                            <AvatarFallback>
+                                <Image class="size-4 text-muted-foreground" />
+                            </AvatarFallback>
+                        </Avatar>
                         <div class="flex-1 overflow-hidden">
-                            <span class="block truncate font-medium leading-[18px]" v-text="avatar.name"></span>
+                            <span class="block truncate font-medium leading-4.5" v-text="avatar.name"></span>
                             <span
-                                v-if="avatar.releaseStatus === 'public'"
-                                class="block truncate text-xs"
+                                class="block truncate text-xs text-muted-foreground"
                                 v-text="avatar.releaseStatus"></span>
-                            <span
-                                v-else-if="avatar.releaseStatus === 'private'"
-                                class="block truncate text-xs"
-                                v-text="avatar.releaseStatus"></span>
-                            <span v-else class="block truncate text-xs" v-text="avatar.releaseStatus"></span>
-                            <span class="block truncate text-xs" v-text="avatarTagStrings.get(avatar.id)"></span>
+                            <div v-if="getContentTags(avatar).length" class="flex flex-wrap gap-1 mt-0.5">
+                                <Badge
+                                    v-for="tag in getContentTags(avatar)"
+                                    :key="tag"
+                                    variant="secondary"
+                                    class="px-1.5 py-0 text-[11px]">
+                                    {{ getTagLabel(tag) }}
+                                </Badge>
+                            </div>
                         </div>
-                        <Button size="sm" variant="ghost" style="margin-left: 6px" @click.stop>
-                            <Checkbox
-                                :model-value="props.setAvatarTagsDialog.selectedAvatarIds.includes(avatar.id)"
-                                @update:modelValue="(val) => toggleAvatarSelection(avatar.id, val)" />
+                        <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            class="rounded-full"
+                            @click.stop="showAvatarDialog(avatar.id)">
+                            <ExternalLink />
                         </Button>
                     </div>
+                    <div v-if="!visibleAvatars.length" class="col-span-2 flex items-center justify-center">
+                        <DataTableEmpty :type="ownAvatars.length ? 'nomatch' : 'nodata'" />
+                    </div>
                 </div>
-            </template>
+            </div>
 
-            <DialogFooter>
+            <DialogFooter class="shrink-0">
                 <Button variant="secondary" class="mr-2" @click="closeSetAvatarTagsDialog">{{
                     t('dialog.set_avatar_tags.cancel')
                 }}</Button>
-                <Button @click="saveSetAvatarTagsDialog">{{ t('dialog.set_avatar_tags.save') }}</Button>
+                <Button :disabled="saving || !pendingAvatars.length" @click="saveSetAvatarTagsDialog">
+                    {{ t('dialog.set_avatar_tags.save_count', { count: pendingAvatars.length }) }}
+                </Button>
             </DialogFooter>
         </DialogContent>
     </Dialog>
 </template>
 
 <script setup>
-    import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-    import { Button } from '@/components/ui/button';
-    import { Checkbox } from '@/components/ui/checkbox';
-    import { InputGroupTextareaField } from '@/components/ui/input-group';
-    import { Spinner } from '@/components/ui/spinner';
+    import { computed, ref, watch } from 'vue';
+    import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
-    import { watch } from 'vue';
+
+    import { ArrowUpDown, ExternalLink, Image } from 'lucide-vue-next';
+    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+    import { Badge } from '@/components/ui/badge';
+    import { Button } from '@/components/ui/button';
+    import { Checkbox } from '@/components/ui/checkbox';
+    import { DataTableEmpty } from '@/components/ui/data-table';
+    import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+    import { Input } from '@/components/ui/input';
+    import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    import { Separator } from '@/components/ui/separator';
+    import { Spinner } from '@/components/ui/spinner';
 
     import { avatarRequest } from '../../../api';
-    import { removeFromArray } from '../../../shared/utils';
-    import { useAvatarStore } from '../../../stores';
+    import { processBulk } from '../../../services/request';
+    import { compareByCreatedAt, compareByName, compareByUpdatedAt } from '../../../shared/utils';
+    import { useAvatarStore, useUserStore } from '../../../stores';
     import { showAvatarDialog, applyAvatar } from '../../../coordinators/avatarCoordinator';
 
-    const { cachedAvatars } = useAvatarStore();
+    const CONTENT_TAGS = ['content_horror', 'content_gore', 'content_violence', 'content_adult', 'content_sex'];
+    const SORT_COMPARATORS = {
+        name: compareByName,
+        update: compareByUpdatedAt,
+        createdAt: compareByCreatedAt
+    };
 
-    const { t } = useI18n();
     const props = defineProps({
         setAvatarTagsDialog: {
             type: Object,
             required: true
         }
     });
-    const avatarTagStrings = new Map();
 
     const emit = defineEmits(['update:setAvatarTagsDialog']);
 
+    const { t } = useI18n();
+    const { cachedAvatars } = useAvatarStore();
+    const { currentUser } = storeToRefs(useUserStore());
+
+    const ownAvatars = ref([]);
+    const selectedAvatarIds = ref(new Set());
+    const selectedContentTags = ref([]);
+    const customTagsInput = ref('');
+    const searchQuery = ref('');
+    const releaseStatusFilter = ref('all');
+    const tagFilter = ref('all');
+    const sortBy = ref('name');
+    const loading = ref(false);
+    const saving = ref(false);
+    const saveProgress = ref(0);
+    const saveTotal = ref(0);
+
     watch(
         () => props.setAvatarTagsDialog.visible,
-        (newVal) => {
-            if (newVal) {
-                updateAvatarTagsString();
-                updateSelectedAvatarTags();
-                updateInputAvatarTags();
+        (visible) => {
+            if (visible) {
+                initDialog();
             }
         }
     );
+
+    function initDialog() {
+        const { avatarId } = props.setAvatarTagsDialog;
+        ownAvatars.value = getCachedOwnAvatars();
+        selectedAvatarIds.value = new Set(avatarId ? [avatarId] : []);
+        searchQuery.value = '';
+        releaseStatusFilter.value = 'all';
+        tagFilter.value = 'all';
+        saveProgress.value = 0;
+
+        const tags = getContentTags(cachedAvatars.get(avatarId));
+        selectedContentTags.value = tags.filter((tag) => CONTENT_TAGS.includes(tag));
+        customTagsInput.value = tags
+            .filter((tag) => !CONTENT_TAGS.includes(tag))
+            .map(stripContentPrefix)
+            .join(', ');
+
+        fetchOwnAvatars();
+    }
+
+    function getCachedOwnAvatars() {
+        return [...cachedAvatars.values()].filter((ref) => ref.authorId === currentUser.value.id);
+    }
+
+    let fetchToken = 0;
+
+    function fetchOwnAvatars() {
+        const token = ++fetchToken;
+        loading.value = true;
+        processBulk({
+            fn: avatarRequest.getAvatars,
+            N: -1,
+            params: {
+                n: 50,
+                offset: 0,
+                sort: 'updated',
+                order: 'descending',
+                releaseStatus: 'all',
+                user: 'me'
+            },
+            handle: (args) => {
+                for (const json of args.json) {
+                    applyAvatar(json);
+                }
+            },
+            done: () => {
+                if (token !== fetchToken) {
+                    return;
+                }
+                ownAvatars.value = getCachedOwnAvatars();
+                loading.value = false;
+            }
+        });
+    }
+
+    /**
+     * @param {object} avatar
+     * @returns {string[]}
+     */
+    function getContentTags(avatar) {
+        return (avatar?.tags ?? []).filter((tag) => tag.startsWith('content_'));
+    }
+
+    /**
+     * @param {string} tag
+     * @returns {string}
+     */
+    function stripContentPrefix(tag) {
+        return tag.replace(/^content_/, '');
+    }
+
+    /**
+     * @param {string} tag
+     * @returns {string}
+     */
+    function getTagLabel(tag) {
+        return CONTENT_TAGS.includes(tag) ? t(`dialog.set_avatar_tags.${tag}`) : stripContentPrefix(tag);
+    }
+
+    const targetContentTags = computed(() => {
+        const customTags = customTagsInput.value
+            .split(',')
+            .map((tag) => stripContentPrefix(tag.trim()))
+            .filter(Boolean)
+            .map((tag) => `content_${tag}`);
+        return [...new Set([...selectedContentTags.value, ...customTags])];
+    });
+
+    const availableTags = computed(() => {
+        const tags = new Set(CONTENT_TAGS);
+        for (const avatar of ownAvatars.value) {
+            for (const tag of getContentTags(avatar)) {
+                tags.add(tag);
+            }
+        }
+        return [...tags];
+    });
+
+    const visibleAvatars = computed(() => {
+        const query = searchQuery.value.trim().toLowerCase();
+        const avatars = ownAvatars.value.filter((avatar) => {
+            if (query && !(avatar.name || '').toLowerCase().includes(query)) {
+                return false;
+            }
+            if (releaseStatusFilter.value !== 'all' && avatar.releaseStatus !== releaseStatusFilter.value) {
+                return false;
+            }
+            const tags = getContentTags(avatar);
+            switch (tagFilter.value) {
+                case 'all':
+                    return true;
+                case 'untagged':
+                    return tags.length === 0;
+                case 'tagged':
+                    return tags.length > 0;
+                default:
+                    return tags.includes(tagFilter.value);
+            }
+        });
+        return avatars.sort(SORT_COMPARATORS[sortBy.value]);
+    });
+
+    const allVisibleSelected = computed(
+        () =>
+            visibleAvatars.value.length > 0 &&
+            visibleAvatars.value.every((avatar) => selectedAvatarIds.value.has(avatar.id))
+    );
+
+    const pendingAvatars = computed(() => {
+        const target = targetContentTags.value;
+        return ownAvatars.value.filter((avatar) => {
+            if (!selectedAvatarIds.value.has(avatar.id)) {
+                return false;
+            }
+            const current = getContentTags(avatar);
+            return current.length !== target.length || !target.every((tag) => current.includes(tag));
+        });
+    });
+
+    /**
+     * @param {string} tag
+     * @param {boolean} checked
+     */
+    function toggleContentTag(tag, checked) {
+        const tags = selectedContentTags.value.filter((selected) => selected !== tag);
+        if (checked) {
+            tags.push(tag);
+        }
+        selectedContentTags.value = tags;
+    }
+
+    /**
+     * @param {string} avatarId
+     */
+    function toggleAvatarSelection(avatarId) {
+        const ids = new Set(selectedAvatarIds.value);
+        if (ids.has(avatarId)) {
+            ids.delete(avatarId);
+        } else {
+            ids.add(avatarId);
+        }
+        selectedAvatarIds.value = ids;
+    }
+
+    function toggleSelectVisible() {
+        const ids = new Set(selectedAvatarIds.value);
+        const deselect = allVisibleSelected.value;
+        for (const avatar of visibleAvatars.value) {
+            if (deselect) {
+                ids.delete(avatar.id);
+            } else {
+                ids.add(avatar.id);
+            }
+        }
+        selectedAvatarIds.value = ids;
+    }
 
     function closeSetAvatarTagsDialog() {
         emit('update:setAvatarTagsDialog', {
@@ -157,166 +408,31 @@
         });
     }
 
-    function updateSelectedAvatarTags() {
-        const D = props.setAvatarTagsDialog;
-        if (D.contentHorror) {
-            if (!D.selectedTags.includes('content_horror')) {
-                D.selectedTags.push('content_horror');
-            }
-        } else if (D.selectedTags.includes('content_horror')) {
-            D.selectedTags.splice(D.selectedTags.indexOf('content_horror'), 1);
-        }
-        if (D.contentGore) {
-            if (!D.selectedTags.includes('content_gore')) {
-                D.selectedTags.push('content_gore');
-            }
-        } else if (D.selectedTags.includes('content_gore')) {
-            D.selectedTags.splice(D.selectedTags.indexOf('content_gore'), 1);
-        }
-        if (D.contentViolence) {
-            if (!D.selectedTags.includes('content_violence')) {
-                D.selectedTags.push('content_violence');
-            }
-        } else if (D.selectedTags.includes('content_violence')) {
-            D.selectedTags.splice(D.selectedTags.indexOf('content_violence'), 1);
-        }
-        if (D.contentAdult) {
-            if (!D.selectedTags.includes('content_adult')) {
-                D.selectedTags.push('content_adult');
-            }
-        } else if (D.selectedTags.includes('content_adult')) {
-            D.selectedTags.splice(D.selectedTags.indexOf('content_adult'), 1);
-        }
-        if (D.contentSex) {
-            if (!D.selectedTags.includes('content_sex')) {
-                D.selectedTags.push('content_sex');
-            }
-        } else if (D.selectedTags.includes('content_sex')) {
-            D.selectedTags.splice(D.selectedTags.indexOf('content_sex'), 1);
-        }
-
-        D.selectedTagsCsv = D.selectedTags.join(',').replace(/content_/g, '');
-    }
-
-    /**
-     * @param avatarId
-     * @param checked
-     */
-    function toggleAvatarSelection(avatarId, checked) {
-        const D = props.setAvatarTagsDialog;
-        const isSelected = D.selectedAvatarIds.includes(avatarId);
-        const shouldSelect = typeof checked === 'boolean' ? checked : !isSelected;
-        if (shouldSelect && !isSelected) {
-            D.selectedAvatarIds.push(avatarId);
-        } else if (!shouldSelect && isSelected) {
-            removeFromArray(D.selectedAvatarIds, avatarId);
-        }
-    }
-
-    function updateAvatarTagsString() {
-        const D = props.setAvatarTagsDialog;
-        for (const ref of D.ownAvatars) {
-            if (!ref) {
-                continue;
-            }
-            let tagString = '';
-            const contentTags = [];
-            ref.tags.forEach((tag) => {
-                if (tag.startsWith('content_')) {
-                    contentTags.push(tag.substring(8));
-                }
-            });
-            for (let i = 0; i < contentTags.length; ++i) {
-                const tag = contentTags[i];
-                if (i < contentTags.length - 1) {
-                    tagString += `${tag}, `;
-                } else {
-                    tagString += tag;
-                }
-            }
-            avatarTagStrings.set(ref.id, tagString);
-        }
-    }
-
-    function setAvatarTagsSelectToggle() {
-        const D = props.setAvatarTagsDialog;
-        const allSelected = D.ownAvatars.length === D.selectedAvatarIds.length;
-        for (const ref of D.ownAvatars) {
-            if (!allSelected) {
-                if (!D.selectedAvatarIds.includes(ref.id)) {
-                    D.selectedAvatarIds.push(ref.id);
-                }
-            } else {
-                removeFromArray(D.selectedAvatarIds, ref.id);
-            }
-        }
-    }
-
     async function saveSetAvatarTagsDialog() {
-        const D = props.setAvatarTagsDialog;
-        if (D.loading) {
+        if (saving.value) {
             return;
         }
-        D.loading = true;
+        const avatars = pendingAvatars.value.slice();
+        const target = targetContentTags.value;
+        saving.value = true;
+        saveProgress.value = 0;
+        saveTotal.value = avatars.length;
         try {
-            for (const avatarId of D.selectedAvatarIds) {
-                console.log('Saving tags for avatar', avatarId);
-                const ref = cachedAvatars.get(avatarId);
-                if (!D.visible || !ref) {
-                    console.error('Aborting avatar tag save, dialog closed or avatar not found', avatarId);
+            for (const avatar of avatars) {
+                if (!props.setAvatarTagsDialog.visible) {
                     break;
                 }
-                const tags = [...D.selectedTags];
-                for (const tag of ref.tags) {
-                    if (!tag.startsWith('content_')) {
-                        tags.push(tag);
-                    }
-                }
-                const args = await avatarRequest.saveAvatar({
-                    id: ref.id,
-                    tags
-                });
+                const tags = [...target, ...(avatar.tags ?? []).filter((tag) => !tag.startsWith('content_'))];
+                const args = await avatarRequest.saveAvatar({ id: avatar.id, tags });
                 applyAvatar(args.json);
+                saveProgress.value++;
             }
+            closeSetAvatarTagsDialog();
         } catch (err) {
             console.error(err);
-            toast.error('Error saving avatar tags');
+            toast.error(t('dialog.set_avatar_tags.save_error'));
         } finally {
-            D.loading = false;
-            D.visible = false;
-        }
-    }
-
-    function updateInputAvatarTags() {
-        const D = props.setAvatarTagsDialog;
-        D.contentHorror = false;
-        D.contentGore = false;
-        D.contentViolence = false;
-        D.contentAdult = false;
-        D.contentSex = false;
-        const tags = D.selectedTagsCsv.split(',');
-        D.selectedTags = [];
-        for (const tag of tags) {
-            switch (tag) {
-                case 'horror':
-                    D.contentHorror = true;
-                    break;
-                case 'gore':
-                    D.contentGore = true;
-                    break;
-                case 'violence':
-                    D.contentViolence = true;
-                    break;
-                case 'adult':
-                    D.contentAdult = true;
-                    break;
-                case 'sex':
-                    D.contentSex = true;
-                    break;
-            }
-            if (tag && !D.selectedTags.includes(`content_${tag}`)) {
-                D.selectedTags.push(`content_${tag}`);
-            }
+            saving.value = false;
         }
     }
 </script>

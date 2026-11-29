@@ -753,6 +753,8 @@
                 "moderation_reports_description": "View and delete moderation reports you have submitted",
                 "purchase_history": "Purchase History",
                 "purchase_history_description": "View items you have purchased from the VRChat store and marketplace",
+                "set_avatar_tags": "Set Avatar Tags",
+                "set_avatar_tags_description": "Bulk edit content tags on your own avatars",
                 "info_push": "Info Push",
                 "info_push_description": "Browse VRChat info push announcements and content"
             }
@@ -2508,11 +2510,26 @@
             "content_violence": "Violence",
             "content_adult": "Adult",
             "content_sex": "Sexual",
-            "custom_tags_placeholder": "Custom tags",
+            "content_tags": "Content Tags",
+            "custom_tags_placeholder": "Custom tags, comma separated",
+            "search_placeholder": "Search avatars",
+            "filter_all_status": "All Statuses",
+            "filter_public": "Public",
+            "filter_private": "Private",
+            "filter_all_tags": "All Tags",
+            "filter_untagged": "Untagged",
+            "filter_tagged": "Tagged",
+            "sort_by": "Sort by",
+            "sort_by_name": "Name",
+            "sort_by_update": "Updated",
+            "sort_by_uploaded": "Uploaded",
+            "selected_count": "{selected} / {total} selected",
             "select_all": "Select All",
             "select_none": "Select None",
             "cancel": "Cancel",
-            "save": "Save"
+            "save": "Save",
+            "save_count": "Save ({count})",
+            "save_error": "Error saving avatar tags"
         },
         "set_avatar_styles": {
             "header": "Set Avatar Styles",

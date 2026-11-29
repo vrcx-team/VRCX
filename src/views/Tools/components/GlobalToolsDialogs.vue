@@ -18,6 +18,9 @@
         @close="closeDialog('moderationReports')" />
     <PurchaseHistoryDialog :isPurchaseHistoryDialogVisible="purchaseHistory" @close="closeDialog('purchaseHistory')" />
     <InfoPushDialog :isInfoPushDialogVisible="infoPush" @close="closeDialog('infoPush')" />
+    <SetAvatarTagsDialog
+        :setAvatarTagsDialog="{ visible: setAvatarTags, avatarId: '' }"
+        @update:setAvatarTagsDialog="closeDialog('setAvatarTags')" />
 </template>
 
 <script setup>
@@ -39,6 +42,7 @@
     import ModerationReportsDialog from '../dialogs/ModerationReportsDialog.vue';
     import PurchaseHistoryDialog from '../dialogs/PurchaseHistoryDialog.vue';
     import NoteExportDialog from '../dialogs/NoteExportDialog.vue';
+    import SetAvatarTagsDialog from '../../../components/dialogs/AvatarDialog/SetAvatarTagsDialog.vue';
 
     const { friends } = storeToRefs(useFriendStore());
     const toolsStore = useToolsStore();
@@ -54,7 +58,8 @@
         infoPush,
         moderationReports,
         purchaseHistory,
-        noteExport
+        noteExport,
+        setAvatarTags
     } = storeToRefs(toolsStore);
 
     const { closeDialog } = toolsStore;
