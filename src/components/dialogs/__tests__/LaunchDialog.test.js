@@ -97,7 +97,8 @@ vi.mock('../InviteDialog/InviteDialog.vue', () => ({
 vi.mock('lucide-vue-next', () => ({
     Copy: { template: '<i />' },
     Info: { template: '<i />' },
-    MoreHorizontal: { template: '<i />' }
+    MoreHorizontal: { template: '<i />' },
+    Settings: { template: '<i />' }
 }));
 
 import LaunchDialog from '../LaunchDialog.vue';

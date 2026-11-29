@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { shallowMount } from '@vue/test-utils';
 import { ref } from 'vue';
+import { CalendarDate } from '@internationalized/date';
 
 vi.mock('pinia', async (i) => ({ ...(await i()), storeToRefs: (s) => s }));
 vi.mock('vue-i18n', () => ({ useI18n: () => ({ t: (k) => k, locale: ref('en') }) }));
@@ -45,8 +46,8 @@ describe('GroupModerationLogsTab.vue', () => {
         const wrapper = mountTab(tableData);
 
         wrapper.findComponent({ name: 'RangeCalendar' }).vm.$emit('update:modelValue', {
-            start: { year: 2026, month: 3, day: 5 },
-            end: { year: 2026, month: 3, day: 7 }
+            start: new CalendarDate(2026, 3, 5),
+            end: new CalendarDate(2026, 3, 7)
         });
         await wrapper
             .findAll('button')

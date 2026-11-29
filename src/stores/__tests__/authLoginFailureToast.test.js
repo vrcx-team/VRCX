@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 import { nextTick, reactive } from 'vue';
 
@@ -202,9 +202,10 @@ function makeAuthError(message, status = 401) {
     return err;
 }
 
+let useAuthStore;
+
 async function createAuthStore() {
     setActivePinia(createPinia());
-    const { useAuthStore } = await import('../auth');
     const store = useAuthStore();
     await flushPromises();
     return store;
@@ -247,6 +248,10 @@ async function succeedManualLogin(store) {
 }
 
 describe('useAuthStore login failure toast policy', () => {
+    beforeAll(async () => {
+        ({ useAuthStore } = await import('../auth'));
+    }, 30000);
+
     beforeEach(() => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date('2026-03-23T00:00:00.000Z'));
