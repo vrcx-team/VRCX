@@ -62,6 +62,7 @@
     },
     "nav_tooltip": {
         "friends_locations": "Friends Locations",
+        "explore_instances": "Explore Instances",
         "feed": "Feed",
         "game_log": "Game Log",
         "player_list": "Player List",
@@ -298,6 +299,12 @@
             "scale": "Scale",
             "separate_same_instance_friends": "Separate Same Instance Friends",
             "loading_more": "Loading more..."
+        },
+        "explore_instances": {
+            "refresh_tooltip": "Refresh",
+            "load_more": "Load more",
+            "no_results": "Nothing here right now",
+            "load_failed": "Failed to load this shelf"
         },
         "game_log": {
             "filter_placeholder": "Filter",

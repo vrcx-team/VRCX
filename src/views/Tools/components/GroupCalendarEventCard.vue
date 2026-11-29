@@ -7,13 +7,18 @@
                 @mouseenter="openEventPopover"
                 @mouseleave="scheduleCloseEventPopover">
                 <img
-                    v-if="!bannerError"
+                    v-if="bannerUrl && !bannerError"
                     :src="bannerUrl"
                     @click="showFullscreenImageDialog(bannerUrl)"
                     @error="bannerError = true"
                     class="banner" />
-                <div v-else class="banner flex items-center justify-center bg-muted">
-                    <Image class="size-6 text-muted-foreground" />
+                <div v-else class="banner flex min-h-16 items-center justify-center bg-muted">
+                    <img
+                        v-if="event.ownerIconUrl"
+                        :src="event.ownerIconUrl"
+                        loading="lazy"
+                        class="size-14 rounded-lg object-cover opacity-80" />
+                    <Image v-else class="size-6 text-muted-foreground" />
                 </div>
                 <div class="event-content">
                     <div class="event-title">

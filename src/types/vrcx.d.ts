@@ -1,4 +1,14 @@
-import type { CurrentUser, Favorite, Group, Instance, Notification, UpdateInstanceRequest, User, World } from 'vrchat';
+import type {
+    CurrentUser,
+    Favorite,
+    GetInfoPushContent,
+    Group,
+    Instance,
+    Notification,
+    UpdateInstanceRequest,
+    User,
+    World
+} from 'vrchat';
 
 // cursed line to convert Date and bigint to expected types
 export type Json<T> = T extends Date
@@ -109,6 +119,19 @@ export type VrcxNotification = Json<Notification> & {
 export interface VrcxFavorite extends Json<Favorite> {
     $groupKey: string;
 }
+
+export type InfoPushTags = string | string[];
+
+export interface InfoPushQuery {
+    require?: InfoPushTags;
+    include?: InfoPushTags;
+    discover?: boolean;
+}
+
+export type InfoPushContentQuery = GetInfoPushContent['path'] &
+    GetInfoPushContent['query'] & {
+        languageCode?: string;
+    };
 
 export interface RequestOptions {
     method?: 'GET' | 'POST' | 'PUT' | 'DELETE';

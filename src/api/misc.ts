@@ -4,6 +4,7 @@ import type {
     FileAnalysis,
     GetStore,
     InfoPush,
+    InfoPushContent,
     Instance,
     Store,
     Success,
@@ -11,7 +12,7 @@ import type {
     UpdateUserNoteRequest,
     UpdateUserNoteResponse
 } from 'vrchat';
-import type { Json } from '../types/vrcx';
+import type { InfoPushContentQuery, InfoPushQuery, Json } from '../types/vrcx';
 import { queryClient, queryKeys } from '../queries';
 import { request } from '../services/request';
 import { useUserStore } from '../stores';
@@ -181,12 +182,40 @@ const miscReq = {
         });
     },
 
-    getInfoPush(params: { require?: string; include?: string[] }): Promise<{ json: Json<InfoPush[]>; params }> {
-        const query: Record<string, any> = {
-            require: params.require,
-            include: params.include
-        };
+    getInfoPush(params: InfoPushQuery): Promise<{ json: Json<InfoPush[]>; params: InfoPushQuery }> {
+        const query: Record<string, any> = {};
+        if (params.require !== undefined) {
+            query.require = params.require;
+        }
+        if (params.include !== undefined) {
+            query.include = params.include;
+        }
+        if (params.discover) {
+            query.discover = true;
+        }
         return request('infoPush', {
+            method: 'GET',
+            params: query
+        }).then((json) => {
+            const args = {
+                json,
+                params
+            };
+            return args;
+        });
+    },
+
+    getInfoPushContent(
+        params: InfoPushContentQuery
+    ): Promise<{ json: Json<InfoPushContent>; params: InfoPushContentQuery }> {
+        const query: Record<string, any> = {
+            n: params.n ?? 5,
+            languageCode: params.languageCode ?? 'en'
+        };
+        if (params.nextCursor) {
+            query.nextCursor = params.nextCursor;
+        }
+        return request(`infoPush/${params.entryId}/content`, {
             method: 'GET',
             params: query
         }).then((json) => {

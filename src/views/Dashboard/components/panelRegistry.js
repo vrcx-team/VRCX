@@ -6,6 +6,7 @@ import FavoritesFriend from '../../Favorites/FavoritesFriend.vue';
 import FavoritesWorld from '../../Favorites/FavoritesWorld.vue';
 import FriendList from '../../FriendList/FriendList.vue';
 import FriendLog from '../../FriendLog/FriendLog.vue';
+import ExploreInstances from '../../ExploreInstances/ExploreInstances.vue';
 import FriendsLocations from '../../FriendsLocations/FriendsLocations.vue';
 import GameLog from '../../GameLog/GameLog.vue';
 import Moderation from '../../Moderation/Moderation.vue';
@@ -18,6 +19,7 @@ import Tools from '../../Tools/Tools.vue';
 export const panelComponentMap = {
     feed: Feed,
     'friends-locations': FriendsLocations,
+    'explore-instances': ExploreInstances,
     'game-log': GameLog,
     'player-list': PlayerList,
     search: Search,
