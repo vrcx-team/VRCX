@@ -103,7 +103,7 @@ describe('FeedFiltersDialog.vue', () => {
         mocks.setString.mockClear();
     });
 
-    it('renders title by mode, saves filter change, and closes dialog', async () => {
+    it('renders title by mode, saves filter, rebuilds feed only after closing dialog, and closes dialog', async () => {
         const wrapper = mount(FeedFiltersDialog, {
             props: {
                 feedFiltersDialogMode: 'wrist'
@@ -119,18 +119,19 @@ describe('FeedFiltersDialog.vue', () => {
 
         await wrapper.get('[data-testid="toggle-update"]').trigger('click');
         expect(mocks.sharedFeedFilters.value.wrist.status).toBe('all');
+        expect(mocks.loadSharedFeed).toHaveBeenCalledTimes(0);
+
+        const closeButton = wrapper.findAll('[data-testid="btn"]')[1];
+        await closeButton.trigger('click');
         expect(mocks.setString).toHaveBeenCalledWith(
             'sharedFeedFilters',
             JSON.stringify(mocks.sharedFeedFilters.value)
         );
         expect(mocks.loadSharedFeed).toHaveBeenCalledTimes(1);
-
-        const closeButton = wrapper.findAll('[data-testid="btn"]')[1];
-        await closeButton.trigger('click');
         expect(wrapper.emitted('update:feedFiltersDialogMode')).toEqual([['']]);
     });
 
-    it('resets noty filters to defaults', async () => {
+    it("resets noty filters to defaults, doesn't rebuild feed yet", async () => {
         const wrapper = mount(FeedFiltersDialog, {
             props: {
                 feedFiltersDialogMode: 'noty'
@@ -143,6 +144,6 @@ describe('FeedFiltersDialog.vue', () => {
         expect(mocks.sharedFeedFilters.value.noty).toEqual({
             status: 'default-noty'
         });
-        expect(mocks.setString).toHaveBeenCalled();
+        expect(mocks.loadSharedFeed).toHaveBeenCalledTimes(0);
     });
 });
