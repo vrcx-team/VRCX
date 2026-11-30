@@ -52,7 +52,6 @@
                             @update:model-value="
                                 (value) => {
                                     currentSharedFeedFilters[setting.key] = value;
-                                    saveSharedFeedFilters();
                                 }
                             ">
                             <ToggleGroupItem
