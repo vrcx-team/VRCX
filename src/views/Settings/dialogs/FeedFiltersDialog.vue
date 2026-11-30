@@ -23,7 +23,6 @@
                         @update:model-value="
                             (value) => {
                                 currentSharedFeedFilters[setting.key] = value;
-                                saveSharedFeedFilters();
                             }
                         ">
                         <ToggleGroupItem v-for="option in setting.options" :key="option.label" :value="option.label">
@@ -131,10 +130,10 @@
         sharedFeedFilters.value[mode.value] = {
             ...sharedFeedFiltersDefaults[mode.value]
         };
-        saveSharedFeedFilters();
     }
 
     function handleDialogClose() {
+        saveSharedFeedFilters();
         emit('update:feedFiltersDialogMode', '');
     }
 </script>
