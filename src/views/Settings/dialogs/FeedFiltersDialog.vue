@@ -124,7 +124,9 @@
 
     function saveSharedFeedFilters() {
         configRepository.setString('sharedFeedFilters', JSON.stringify(sharedFeedFilters.value));
-        loadSharedFeed();
+        if (mode.value === 'wrist') {
+            loadSharedFeed();
+        }
     }
 
     function resetFeedFilters() {

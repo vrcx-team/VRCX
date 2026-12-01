@@ -13,7 +13,7 @@ import {
     replaceBioSymbols
 } from '../shared/utils';
 import { getAllUserMemos } from '../coordinators/memoCoordinator';
-import { instanceRequest, userRequest, cosmeticsRequest, marketplaceRequest } from '../api';
+import { queryRequest, userRequest, cosmeticsRequest, marketplaceRequest } from '../api';
 import { AppDebug } from '../services/appConfig';
 import { database } from '../services/database';
 import { processBulk } from '../services/request';
@@ -542,7 +542,7 @@ export const useUserStore = defineStore('User', () => {
         }
         const L = parseLocation(D.ref.$location?.tag);
         if (updateInstanceOccupants && L.isRealInstance) {
-            instanceRequest.getInstance({
+            queryRequest.fetch('instance.force', {
                 worldId: L.worldId,
                 instanceId: L.instanceId
             });
