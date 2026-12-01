@@ -186,7 +186,7 @@
             .addFavorite({
                 type: group.type,
                 favoriteId: D.objectId,
-                tags: group.name
+                tags: [group.name]
             })
             .then(() => {
                 isVisible.value = false;

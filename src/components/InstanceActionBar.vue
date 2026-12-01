@@ -313,8 +313,8 @@
             })
             .then(async ({ ok, value }) => {
                 if (!ok) return;
-                const displayName = value.trim() || null;
-                if (displayName === (props.instance?.displayName ?? null)) return;
+                const displayName = value.trim();
+                if (displayName === (props.instance?.displayName ?? '')) return;
                 await instanceRequest.updateInstance({ location, displayName });
                 toast.success(t('message.instance.renamed'));
                 await refreshInstance();

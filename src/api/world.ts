@@ -1,11 +1,17 @@
 import type {
+    DeleteWorld,
+    DeleteWorldRating,
     File,
+    GetWorld,
+    GetWorldRating,
     LimitedWorld,
+    PublishWorld,
     SearchWorlds,
+    SetWorldRating,
+    UnpublishWorld,
     UpdateWorldRequest,
     World,
-    WorldRating,
-    WorldRatingValue
+    WorldRating
 } from 'vrchat';
 import type { Json } from '../types/vrcx';
 import { patchAndRefetchActiveQuery, queryKeys } from '../queries';
@@ -13,7 +19,7 @@ import { request } from '../services/request';
 import { applyWorld } from '../coordinators/worldCoordinator';
 
 const worldReq = {
-    getWorld(params: { worldId: string }): Promise<{ json: Json<World>; ref: any; params: { worldId: string } }> {
+    getWorld(params: GetWorld['path']): Promise<{ json: Json<World>; ref: any; params: GetWorld['path'] }> {
         return request(`worlds/${params.worldId}`, {
             method: 'GET'
         }).then((json) => {
@@ -48,7 +54,7 @@ const worldReq = {
             return args;
         });
     },
-    deleteWorld(params: { worldId: string }): Promise<{ json: Json<World>; params }> {
+    deleteWorld(params: DeleteWorld['path']): Promise<{ json: Json<World>; params }> {
         return request(`worlds/${params.worldId}`, {
             method: 'DELETE'
         }).then((json) => {
@@ -82,7 +88,7 @@ const worldReq = {
         });
     },
 
-    publishWorld(params: { worldId: string }): Promise<{ json: unknown; params }> {
+    publishWorld(params: PublishWorld['path']): Promise<{ json: unknown; params }> {
         return request(`worlds/${params.worldId}/publish`, {
             method: 'PUT',
             params
@@ -102,7 +108,7 @@ const worldReq = {
         });
     },
 
-    unpublishWorld(params: { worldId: string }): Promise<{ json: unknown; params }> {
+    unpublishWorld(params: UnpublishWorld['path']): Promise<{ json: unknown; params }> {
         return request(`worlds/${params.worldId}/publish`, {
             method: 'DELETE',
             params
@@ -140,7 +146,7 @@ const worldReq = {
         });
     },
 
-    getWorldRating(params: { worldId: string }): Promise<{ json: WorldRating; params: { worldId: string } }> {
+    getWorldRating(params: GetWorldRating['path']): Promise<{ json: WorldRating; params: GetWorldRating['path'] }> {
         return request(`worlds/${params.worldId}/rating`, {
             method: 'GET'
         }).then((json) => {
@@ -151,10 +157,9 @@ const worldReq = {
         });
     },
 
-    setWorldRating(params: {
-        worldId: string;
-        value: WorldRatingValue;
-    }): Promise<{ json: WorldRating; params: { worldId: string; value: WorldRatingValue } }> {
+    setWorldRating(
+        params: SetWorldRating['path'] & SetWorldRating['body']
+    ): Promise<{ json: Json<WorldRating>; params: SetWorldRating['path'] & SetWorldRating['body'] }> {
         return request(`worlds/${params.worldId}/rating`, {
             method: 'PUT',
             params: { value: params.value }
@@ -166,7 +171,9 @@ const worldReq = {
         });
     },
 
-    deleteWorldRating(params: { worldId: string }): Promise<{ json: WorldRating; params: { worldId: string } }> {
+    deleteWorldRating(
+        params: DeleteWorldRating['path']
+    ): Promise<{ json: WorldRating; params: DeleteWorldRating['path'] }> {
         return request(`worlds/${params.worldId}/rating`, {
             method: 'DELETE'
         }).then((json) => {

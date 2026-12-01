@@ -1,4 +1,5 @@
 import type {
+    DeleteModerationReport,
     GetModerationReports,
     ModerationReport,
     PaginatedModerationReportList,
@@ -40,9 +41,9 @@ const moderationReportReq = {
     },
 
     // deprecated
-    deleteModerationReport(params: {
-        moderationReportId: string;
-    }): Promise<{ json: Json<SuccessFlag>; params: { moderationReportId: string } }> {
+    deleteModerationReport(
+        params: DeleteModerationReport['path']
+    ): Promise<{ json: Json<SuccessFlag>; params: { moderationReportId: string } }> {
         return request(`moderationReports/${params.moderationReportId}`, {
             method: 'DELETE'
         }).then((json) => {

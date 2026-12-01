@@ -236,7 +236,7 @@
         isLoading.value = true;
         try {
             const { json } = await miscRequest.getInfoPush({
-                require: 'user-all',
+                require: ['user-all'],
                 include: ['help-article', 'quick-menu-banner', 'loading-screen-banners']
             });
             infoPushes.value = (json ?? []).toSorted((a, b) => getSortDate(b) - getSortDate(a));

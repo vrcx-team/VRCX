@@ -1,4 +1,13 @@
-import type { FriendStatus, GetFriends, LimitedUserFriend, Notification, Success } from 'vrchat';
+import type {
+    DeleteFriendRequest,
+    Friend,
+    FriendStatus,
+    GetFriends,
+    LimitedUserFriend,
+    Notification,
+    Success,
+    Unfriend
+} from 'vrchat';
 import type { Json } from '../types/vrcx';
 import { queryClient } from '../queries';
 import { request } from '../services/request';
@@ -53,7 +62,7 @@ const friendReq = {
         });
     },
 
-    sendFriendRequest(params: { userId: string }): Promise<{ json: Json<Notification>; params: { userId: string } }> {
+    sendFriendRequest(params: Friend['path']): Promise<{ json: Json<Notification>; params: Friend['path'] }> {
         return request(`user/${params.userId}/friendRequest`, {
             method: 'POST'
         }).then((json) => {
@@ -66,7 +75,9 @@ const friendReq = {
         });
     },
 
-    cancelFriendRequest(params: { userId: string }): Promise<{ json: Json<Success>; params: { userId: string } }> {
+    cancelFriendRequest(
+        params: DeleteFriendRequest['path']
+    ): Promise<{ json: Json<Success>; params: DeleteFriendRequest['path'] }> {
         return request(`user/${params.userId}/friendRequest`, {
             method: 'DELETE'
         }).then((json) => {
@@ -79,7 +90,7 @@ const friendReq = {
         });
     },
 
-    deleteFriend(params: { userId: string }, customMsg): Promise<{ json: Json<Success>; params: { userId: string } }> {
+    deleteFriend(params: Unfriend['path'], customMsg): Promise<{ json: Json<Success>; params: Unfriend['path'] }> {
         return request(`auth/user/friends/${params.userId}`, {
             method: 'DELETE',
             customMsg

@@ -66,14 +66,15 @@ export function handleFavoriteAdd(args) {
         favoriteStore.favoritesSortOrder.unshift(args.params.favoriteId);
     }
 
+    const [tag] = args.params.tags;
     if (args.params.type === 'avatar' && !avatarStore.cachedAvatars.has(args.params.favoriteId)) {
-        refreshFavoriteAvatars(args.params.tags);
+        refreshFavoriteAvatars(tag);
     }
 
     if (
         args.params.type === 'friend' &&
         (!generalSettingsStore.localFavoriteFriendsGroups.some((key) => !key.startsWith('local:')) ||
-            generalSettingsStore.localFavoriteFriendsGroups.includes('friend:' + args.params.tags))
+            generalSettingsStore.localFavoriteFriendsGroups.includes('friend:' + tag))
     ) {
         friendStore.updateLocalFavoriteFriends();
     }

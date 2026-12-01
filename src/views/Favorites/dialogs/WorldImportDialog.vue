@@ -361,7 +361,7 @@
             .addFavorite({
                 type: group.type,
                 favoriteId: ref.id,
-                tags: group.name
+                tags: [group.name]
             })
             .then((args) => {
                 if (message) {

@@ -56,7 +56,7 @@
                 if (current !== session) return;
                 try {
                     const { json } = await authRequest.getDeviceStatus({ deviceCode: device.deviceCode });
-                    if (json?.user) {
+                    if (json && 'user' in json) {
                         stop();
                         authStore.queueSaveCredentials();
                         await getCurrentUser();
