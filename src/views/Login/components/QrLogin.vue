@@ -28,7 +28,6 @@
     import { useAuthStore } from '../../../stores';
 
     import webApiService from '../../../services/webapi';
-    import * as workerTimers from 'worker-timers';
 
     const { t } = useI18n();
     const authStore = useAuthStore();
@@ -52,11 +51,11 @@
             qrImage.value = await QRCode.toDataURL(device.verificationUrlComplete, { width: 184 });
 
             while (current === session) {
-                await new Promise((resolve) => workerTimers.setTimeout(resolve, (device.interval || 5) * 1000));
+                await new Promise((resolve) => setTimeout(resolve, (device.interval || 5) * 1000));
                 if (current !== session) return;
                 try {
                     const { json } = await authRequest.getDeviceStatus({ deviceCode: device.deviceCode });
-                    if (json?.user) {
+                    if (json && 'user' in json) {
                         stop();
                         authStore.queueSaveCredentials();
                         await getCurrentUser();

@@ -28,7 +28,6 @@ import configRepository from '../services/config';
 import security from '../services/security';
 import webApiService from '../services/webapi';
 
-import * as workerTimers from 'worker-timers';
 import { useActivityStore } from './activity';
 
 export const useAuthStore = defineStore('Auth', () => {
@@ -855,7 +854,7 @@ export const useAuthStore = defineStore('Auth', () => {
                 { duration: Infinity }
             );
             await new Promise((resolve) => {
-                workerTimers.setTimeout(resolve, 1000);
+                setTimeout(resolve, 1000);
             });
         }
         if (toastId) {

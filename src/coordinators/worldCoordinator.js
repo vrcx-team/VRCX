@@ -11,7 +11,7 @@ import {
     sanitizeEntityJson
 } from '../shared/utils';
 import { getWorldMemo } from './memoCoordinator';
-import { instanceRequest, queryRequest, worldRequest } from '../api';
+import { queryRequest, worldRequest } from '../api';
 import { database } from '../services/database';
 import { patchWorldFromEvent } from '../queries';
 import { processBulk } from '../services/request';
@@ -57,7 +57,7 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
         return;
     }
     if (L.instanceId) {
-        instanceRequest.getInstance({
+        queryRequest.fetch(forceRefresh ? 'instance.force' : 'instance', {
             worldId: L.worldId,
             instanceId: L.instanceId
         });

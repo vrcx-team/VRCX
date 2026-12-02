@@ -27,8 +27,6 @@ import { watchState } from '../../services/watchState';
 
 import configRepository from '../../services/config';
 
-import * as workerTimers from 'worker-timers';
-
 const SESSIONS_EVENT_FILTER_ALL = 'All';
 const SESSIONS_EVENT_FILTER_TYPES = ['OnPlayerJoined', 'OnPlayerLeft', 'VideoPlay'];
 const SESSIONS_DATE_RANGE_MAX_DAYS = 7;
@@ -324,7 +322,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
 
     function stopNowPlayingTicker() {
         if (nowPlayingTimer !== null) {
-            workerTimers.clearTimeout(nowPlayingTimer);
+            clearTimeout(nowPlayingTimer);
             nowPlayingTimer = null;
         }
     }
@@ -356,7 +354,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
         np.percentage = Math.round(((np.elapsed * 100) / np.length) * 10) / 10;
         vrStore.updateVrNowPlaying();
         if (!np.paused && np.elapsed < np.length) {
-            nowPlayingTimer = workerTimers.setTimeout(() => updateNowPlaying(), 1000);
+            nowPlayingTimer = setTimeout(() => updateNowPlaying(), 1000);
         }
     }
 

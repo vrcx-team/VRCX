@@ -33,7 +33,10 @@ export function buildRequestInit(endpoint, options) {
             const url = new URL(init.url);
             const { searchParams } = url;
             for (const key in params) {
-                searchParams.set(key, params[key]);
+                const value = params[key];
+                if (value !== undefined) {
+                    searchParams.set(key, Array.isArray(value) ? value.join(',') : value);
+                }
             }
             init.url = url.toString();
         }

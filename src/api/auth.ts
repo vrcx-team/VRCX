@@ -1,6 +1,10 @@
 import type {
     ApiConfig,
+    CheckDeviceCodeRequest,
+    DeviceCode,
+    DeviceCodeStatus,
     Permission,
+    ResetPasswordRequest,
     Success,
     TwoFactorAuthCode,
     TwoFactorEmailCode,
@@ -65,9 +69,7 @@ const loginReq = {
         });
     },
 
-    getDeviceCode(): Promise<{
-        json: { deviceCode: string; verificationUrlComplete: string; interval: number; expiresIn: number };
-    }> {
+    getDeviceCode(): Promise<{ json: Json<DeviceCode> }> {
         return request('auth/device/code', {
             method: 'POST'
         }).then((json) => {
@@ -78,9 +80,9 @@ const loginReq = {
         });
     },
 
-    getDeviceStatus(params: {
-        deviceCode: string;
-    }): Promise<{ json: { user?: object }; params: { deviceCode: string } }> {
+    getDeviceStatus(
+        params: CheckDeviceCodeRequest
+    ): Promise<{ json: Json<DeviceCodeStatus>; params: CheckDeviceCodeRequest }> {
         return request('auth/device/status', {
             method: 'POST',
             params
@@ -93,7 +95,7 @@ const loginReq = {
         });
     },
 
-    resetPassword(params: { email: string }): Promise<{ json: Json<Success>; params: { email: string } }> {
+    resetPassword(params: ResetPasswordRequest): Promise<{ json: Json<Success>; params: ResetPasswordRequest }> {
         return request('auth/password', {
             method: 'PUT',
             params

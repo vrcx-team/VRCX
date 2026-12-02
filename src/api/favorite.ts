@@ -1,4 +1,5 @@
 import type {
+    AddFavoriteRequest,
     Avatar,
     Favorite,
     FavoriteGroup,
@@ -58,11 +59,7 @@ const favoriteReq = {
         });
     },
 
-    addFavorite(params: {
-        type: string;
-        favoriteId: string;
-        tags: string;
-    }): Promise<{ json: Json<Favorite>; params: { type: string; favoriteId: string; tags: string } }> {
+    addFavorite(params: AddFavoriteRequest): Promise<{ json: Json<Favorite>; params: AddFavoriteRequest }> {
         return request('favorites', {
             method: 'POST',
             params

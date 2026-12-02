@@ -1,7 +1,11 @@
 import type {
+    AcceptFriendRequest,
+    AcknowledgeNotificationV2,
+    DeleteNotification,
     GetNotifications,
     InviteRequest,
     InviteResponse,
+    MarkNotificationAsRead,
     Notification,
     NotificationV2,
     RequestInviteRequest,
@@ -187,7 +191,7 @@ const notificationReq = {
         });
     },
 
-    acceptFriendRequestNotification(params: { notificationId: string }): Promise<{ json: Json<Success>; params }> {
+    acceptFriendRequestNotification(params: AcceptFriendRequest['path']): Promise<{ json: Json<Success>; params }> {
         return request(`auth/user/notifications/${params.notificationId}/accept`, {
             method: 'PUT'
         }).then((json) => {
@@ -199,7 +203,7 @@ const notificationReq = {
         });
     },
 
-    hideNotification(params: { notificationId: string }): Promise<{ json: Json<Success>; params }> {
+    hideNotification(params: DeleteNotification['path']): Promise<{ json: Json<Success>; params }> {
         return request(`auth/user/notifications/${params.notificationId}/hide`, {
             method: 'PUT'
         }).then((json) => {
@@ -211,7 +215,7 @@ const notificationReq = {
         });
     },
 
-    seeNotification(params: { notificationId: string }): Promise<{ json: Json<Notification>; params }> {
+    seeNotification(params: MarkNotificationAsRead['path']): Promise<{ json: Json<Notification>; params }> {
         return request(`auth/user/notifications/${params.notificationId}/see`, {
             method: 'PUT'
         }).then((json) => {
@@ -223,7 +227,7 @@ const notificationReq = {
         });
     },
 
-    seeNotificationV2(params: { notificationId: string }): Promise<{ json: Json<NotificationV2>; params }> {
+    seeNotificationV2(params: AcknowledgeNotificationV2['path']): Promise<{ json: Json<NotificationV2>; params }> {
         return request(`notifications/${params.notificationId}/see`, {
             method: 'POST'
         }).then((json) => {

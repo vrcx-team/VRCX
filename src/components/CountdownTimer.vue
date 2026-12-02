@@ -7,8 +7,6 @@
 
     import { timeToText } from '../shared/utils';
 
-    import * as workerTimers from 'worker-timers';
-
     const props = defineProps({
         datetime: { type: String, default: '' },
         hours: { type: Number, default: 1 }
@@ -27,9 +25,9 @@
         update();
     });
 
-    const timer = workerTimers.setInterval(update, 5000);
+    const timer = setInterval(update, 5000);
 
     onBeforeUnmount(() => {
-        workerTimers.clearInterval(timer);
+        clearInterval(timer);
     });
 </script>

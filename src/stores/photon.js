@@ -35,8 +35,6 @@ import { useVrStore } from './vr';
 
 import configRepository from '../services/config';
 
-import * as workerTimers from 'worker-timers';
-
 export const usePhotonStore = defineStore('Photon', () => {
     const vrStore = useVrStore();
     const userStore = useUserStore();
@@ -256,7 +254,7 @@ export const usePhotonStore = defineStore('Photon', () => {
     function photonEventPulse() {
         state.photonEventCount++;
         photonEventIcon.value = true;
-        workerTimers.setTimeout(() => (photonEventIcon.value = false), 150);
+        setTimeout(() => (photonEventIcon.value = false), 150);
     }
 
     async function saveEventOverlay(configKey = '') {
@@ -473,7 +471,7 @@ export const usePhotonStore = defineStore('Photon', () => {
                 AppApi.ExecuteVrOverlayFunction('updateHudTimeout', '[]');
             }
             photonLobbyTimeout.value = [];
-            workerTimers.setTimeout(() => photonLobbyWatcher(), 500);
+            setTimeout(() => photonLobbyWatcher(), 500);
             return;
         }
         const hudTimeout = [];
@@ -532,7 +530,7 @@ export const usePhotonStore = defineStore('Photon', () => {
             photonLobbyTimeout.value = hudTimeout;
             instanceStore.getCurrentInstanceUserList();
         }
-        workerTimers.setTimeout(() => photonLobbyWatcher(), 500);
+        setTimeout(() => photonLobbyWatcher(), 500);
     }
 
     function addEntryPhotonEvent(input) {

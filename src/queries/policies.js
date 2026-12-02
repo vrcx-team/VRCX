@@ -92,6 +92,12 @@ export const entityQueryPolicies = Object.freeze({
         retry: 1,
         refetchOnWindowFocus: false
     }),
+    instance: Object.freeze({
+        staleTime: 20 * SECOND,
+        gcTime: 90 * SECOND,
+        retry: 1,
+        refetchOnWindowFocus: false
+    }),
     instanceCount: Object.freeze({
         staleTime: 4 * MINUTE,
         gcTime: 120 * MINUTE,

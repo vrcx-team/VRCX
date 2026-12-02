@@ -2,11 +2,16 @@ import type {
     Avatar,
     AvatarStyle,
     CurrentUser,
+    DeleteAvatar,
+    DeleteImpostor,
+    EnqueueImpostor,
     File,
+    GetAvatar,
     GetLicensedAvatars,
     GroupGalleryFileOrder,
     GroupGalleryFileOrderRequest,
     SearchAvatars,
+    SelectAvatar,
     ServiceStatus,
     UpdateAvatarRequest
 } from 'vrchat';
@@ -16,7 +21,7 @@ import { request } from '../services/request';
 import { applyCurrentUser } from '../coordinators/userCoordinator';
 
 const avatarReq = {
-    getAvatar(params: { avatarId: string }): Promise<{ json: Json<Avatar>; params: { avatarId: string } }> {
+    getAvatar(params: GetAvatar['path']): Promise<{ json: Json<Avatar>; params: GetAvatar['path'] }> {
         return request(`avatars/${params.avatarId}`, {
             method: 'GET'
         }).then((json) => {
@@ -61,7 +66,7 @@ const avatarReq = {
         });
     },
 
-    selectAvatar(params: { avatarId: string }): Promise<{ json: Json<CurrentUser>; params }> {
+    selectAvatar(params: SelectAvatar['path']): Promise<{ json: Json<CurrentUser>; params }> {
         return request(`avatars/${params.avatarId}/select`, {
             method: 'PUT',
             params
@@ -109,7 +114,7 @@ const avatarReq = {
         });
     },
 
-    deleteAvatar(params: { avatarId: string }): Promise<{ json: Json<Avatar>; params }> {
+    deleteAvatar(params: DeleteAvatar['path']): Promise<{ json: Json<Avatar>; params }> {
         return request(`avatars/${params.avatarId}`, {
             method: 'DELETE'
         }).then((json) => {
@@ -121,7 +126,7 @@ const avatarReq = {
         });
     },
 
-    createImposter(params: { avatarId: string }): Promise<{ json: Json<ServiceStatus>; params }> {
+    createImposter(params: EnqueueImpostor['path']): Promise<{ json: Json<ServiceStatus>; params }> {
         return request(`avatars/${params.avatarId}/impostor/enqueue`, {
             method: 'POST'
         }).then((json) => {
@@ -133,7 +138,7 @@ const avatarReq = {
         });
     },
 
-    deleteImposter(params: { avatarId: string }): Promise<{ json: unknown; params }> {
+    deleteImposter(params: DeleteImpostor['path']): Promise<{ json: unknown; params }> {
         return request(`avatars/${params.avatarId}/impostor`, {
             method: 'DELETE'
         }).then((json) => {

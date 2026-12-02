@@ -21,6 +21,20 @@ describe('buildRequestInit', () => {
         expect(init.url).toContain('offset=0');
     });
 
+    test('leaves undefined GET params out of the URL', () => {
+        const init = buildRequestInit('avatars', {
+            params: { n: 50, search: undefined }
+        });
+        expect(new URL(init.url).search).toBe('?n=50');
+    });
+
+    test('joins array GET params with commas, keeping empty arrays', () => {
+        const init = buildRequestInit('infoPush', {
+            params: { require: ['content-shelf', 'user-all'], include: [] }
+        });
+        expect(new URL(init.url).search).toBe('?require=content-shelf%2Cuser-all&include=');
+    });
+
     test('does not set body for GET requests', () => {
         const init = buildRequestInit('users', {
             params: { n: 50 }

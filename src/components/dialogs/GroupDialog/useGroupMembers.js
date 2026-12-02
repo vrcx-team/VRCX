@@ -9,8 +9,6 @@ import {
 import { groupRequest, queryRequest } from '../../../api';
 import { debounce, mergeGroupMemberSearchResults } from '../../../shared/utils';
 
-import * as workerTimers from 'worker-timers';
-
 /**
  * Composable for managing group member loading, searching, sorting, and filtering.
  *
@@ -178,7 +176,7 @@ export function useGroupMembers(groupDialog, { currentUser, applyGroupMember, ha
             }
             isGroupMembersLoading.value = true;
             await new Promise((resolve) => {
-                workerTimers.setTimeout(resolve, 1000);
+                setTimeout(resolve, 1000);
             });
             isGroupMembersLoading.value = false;
             if (
@@ -317,7 +315,7 @@ export function useGroupMembers(groupDialog, { currentUser, applyGroupMember, ha
                 isGroupMembersLoading.value = true;
                 await new Promise((resolve) => {
                     skipLoadAllDelay = resolve;
-                    workerTimers.setTimeout(resolve, 1000);
+                    setTimeout(resolve, 1000);
                 });
                 isGroupMembersLoading.value = false;
                 if (runId !== loadAllRunId) {

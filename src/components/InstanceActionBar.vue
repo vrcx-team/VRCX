@@ -93,7 +93,7 @@
     } from '../stores';
     import { hasGroupPermission, parseLocation } from '../shared/utils';
     import { useInviteChecks } from '../composables/useInviteChecks';
-    import { instanceRequest, miscRequest } from '../api';
+    import { instanceRequest, miscRequest, queryRequest } from '../api';
     import InstanceAnnouncementDialog from './dialogs/InstanceAnnouncementDialog.vue';
     import InstanceCalendarLinkDialog from './dialogs/InstanceCalendarLinkDialog.vue';
 
@@ -281,7 +281,7 @@
 
     function refreshInstance() {
         const L = parseLocation(props.location);
-        return instanceRequest.getInstance({ worldId: L.worldId, instanceId: L.instanceId });
+        return queryRequest.fetch('instance.force', { worldId: L.worldId, instanceId: L.instanceId });
     }
 
     function closeInstance() {
@@ -313,8 +313,8 @@
             })
             .then(async ({ ok, value }) => {
                 if (!ok) return;
-                const displayName = value.trim() || null;
-                if (displayName === (props.instance?.displayName ?? null)) return;
+                const displayName = value.trim();
+                if (displayName === (props.instance?.displayName ?? '')) return;
                 await instanceRequest.updateInstance({ location, displayName });
                 toast.success(t('message.instance.renamed'));
                 await refreshInstance();

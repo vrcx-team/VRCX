@@ -38,8 +38,8 @@ export function useExploreInstances() {
         isLoading.value = true;
         try {
             const { json } = await miscRequest.getInfoPush({
-                require: 'content-shelf',
-                include: 'user-all',
+                require: ['content-shelf'],
+                include: ['user-all'],
                 discover: true
             });
             shelves.value = (json ?? [])

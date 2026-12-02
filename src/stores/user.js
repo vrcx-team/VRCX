@@ -13,7 +13,7 @@ import {
     replaceBioSymbols
 } from '../shared/utils';
 import { getAllUserMemos } from '../coordinators/memoCoordinator';
-import { instanceRequest, userRequest, cosmeticsRequest, marketplaceRequest } from '../api';
+import { queryRequest, userRequest, cosmeticsRequest, marketplaceRequest } from '../api';
 import { AppDebug } from '../services/appConfig';
 import { database } from '../services/database';
 import { processBulk } from '../services/request';
@@ -26,8 +26,6 @@ import { useModalStore } from './modal';
 import { syncFriendSearchIndex } from '../coordinators/searchIndexCoordinator';
 import { useUiStore } from './ui';
 import { watchState } from '../services/watchState';
-
-import * as workerTimers from 'worker-timers';
 
 export const useUserStore = defineStore('User', () => {
     const appearanceSettingsStore = useAppearanceSettingsStore();
@@ -542,7 +540,7 @@ export const useUserStore = defineStore('User', () => {
         }
         const L = parseLocation(D.ref.$location?.tag);
         if (updateInstanceOccupants && L.isRealInstance) {
-            instanceRequest.getInstance({
+            queryRequest.fetch('instance.force', {
                 worldId: L.worldId,
                 instanceId: L.instanceId
             });
@@ -722,7 +720,7 @@ export const useUserStore = defineStore('User', () => {
                 }
                 params.n = 100;
                 await new Promise((resolve) => {
-                    workerTimers.setTimeout(resolve, 1000);
+                    setTimeout(resolve, 1000);
                 });
             }
         } catch (error) {

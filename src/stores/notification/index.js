@@ -19,14 +19,7 @@ import {
     sanitizeNotificationJson
 } from '../../shared/utils';
 import { getUserMemo } from '../../coordinators/memoCoordinator';
-import {
-    friendRequest,
-    instanceRequest,
-    inventoryRequest,
-    marketplaceRequest,
-    notificationRequest,
-    queryRequest
-} from '../../api';
+import { friendRequest, inventoryRequest, marketplaceRequest, notificationRequest, queryRequest } from '../../api';
 import { VRCHAT_STORE_IDS } from '../../shared/constants';
 import {
     getNotificationMessage,
@@ -227,7 +220,7 @@ export const useNotificationStore = defineStore('Notification', () => {
                     // get instance name for invite
                     const L = parseLocation(ref.details.worldId);
                     if (L.isRealInstance) {
-                        instanceRequest.getInstance({
+                        queryRequest.fetch('instance', {
                             worldId: L.worldId,
                             instanceId: L.instanceId
                         });

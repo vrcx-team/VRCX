@@ -1,4 +1,4 @@
-import type { File, Print, UploadImage, UploadPrint } from 'vrchat';
+import type { File, GetPrint, GetUserPrints, Print, UploadImage, UploadPrint } from 'vrchat';
 import type { Json } from '../types/vrcx';
 import { queryClient } from '../queries';
 import { request } from '../services/request';
@@ -57,7 +57,7 @@ const vrcPlusImageReq = {
         });
     },
 
-    getPrints(params: { n?: number }): Promise<{ json: Json<Print[]>; params: { n?: number } }> {
+    getPrints(params: GetUserPrints['query']): Promise<{ json: Json<Print[]>; params: GetUserPrints['query'] }> {
         return request(`prints/user/${getCurrentUserId()}`, {
             method: 'GET',
             params
@@ -103,7 +103,7 @@ const vrcPlusImageReq = {
         });
     },
 
-    getPrint(params: { printId: string }): Promise<{ json: Json<Print>; params: { printId: string } }> {
+    getPrint(params: GetPrint['path']): Promise<{ json: Json<Print>; params: GetPrint['path'] }> {
         return request(`prints/${params.printId}`, {
             method: 'GET'
         }).then((json) => {

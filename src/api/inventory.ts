@@ -1,6 +1,8 @@
 import type {
     EquipInventoryItemRequest,
     GetInventory,
+    GetInventoryTemplate,
+    GlobalInventoryItem,
     Inventory,
     InventoryConsumptionResults,
     InventoryItem,
@@ -84,7 +86,7 @@ const inventoryReq = {
         });
     },
 
-    getInventoryTemplate(params: { inventoryTemplateId: string }): Promise<{ json: Json<InventoryTemplate>; params }> {
+    getInventoryTemplate(params: GetInventoryTemplate['path']): Promise<{ json: Json<InventoryTemplate>; params }> {
         return request(`inventory/template/${params.inventoryTemplateId}`, {
             method: 'GET',
             params
@@ -113,7 +115,7 @@ const inventoryReq = {
         });
     },
 
-    getGlobalInventory(): Promise<{ json: any; params }> {
+    getGlobalInventory(): Promise<{ json: Json<GlobalInventoryItem[]>; params: {} }> {
         return request('inventory/global', {
             method: 'GET'
         }).then((json) => {

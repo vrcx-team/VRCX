@@ -3,6 +3,7 @@ import type {
     CreateFileVersionRequest,
     File,
     FileUploadUrl,
+    GetFile,
     UpdateAvatarRequest,
     UpdateWorldRequest,
     World
@@ -287,7 +288,7 @@ const imageReq = {
         });
     },
 
-    getAvatarImages(params: { fileId: string }): Promise<{ json: Json<File>; params: { fileId: string } }> {
+    getAvatarImages(params: GetFile['path']): Promise<{ json: Json<File>; params: GetFile['path'] }> {
         return request(`file/${params.fileId}`, {
             method: 'GET'
         }).then((json) => {
@@ -299,7 +300,7 @@ const imageReq = {
         });
     },
 
-    getWorldImages(params: { fileId: string }): Promise<{ json: Json<File>; params: { fileId: string } }> {
+    getWorldImages(params: GetFile['path']): Promise<{ json: Json<File>; params: GetFile['path'] }> {
         return request(`file/${params.fileId}`, {
             method: 'GET',
             params

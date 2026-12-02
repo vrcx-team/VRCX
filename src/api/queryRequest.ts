@@ -175,6 +175,19 @@ const registry = Object.freeze({
         policy: entityQueryPolicies.visits,
         queryFn: () => miscRequest.getVisits()
     },
+    instance: {
+        key: (params) => queryKeys.instance(params.worldId, params.instanceId),
+        policy: entityQueryPolicies.instance,
+        queryFn: (params) => instanceRequest.getInstance(params)
+    },
+    'instance.force': {
+        key: (params) => queryKeys.instance(params.worldId, params.instanceId),
+        policy: Object.freeze({
+            ...entityQueryPolicies.instance,
+            staleTime: 0
+        }),
+        queryFn: (params) => instanceRequest.getInstance(params)
+    },
     instanceCount: {
         key: () => queryKeys.instanceCount(),
         policy: entityQueryPolicies.instanceCount,

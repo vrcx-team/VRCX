@@ -29,8 +29,6 @@ import { watchState } from '../services/watchState';
 
 import configRepository from '../services/config';
 
-import * as workerTimers from 'worker-timers';
-
 export const useFriendStore = defineStore('Friend', () => {
     const appearanceSettingsStore = useAppearanceSettingsStore();
     const generalSettingsStore = useGeneralSettingsStore();
@@ -360,7 +358,7 @@ export const useFriendStore = defineStore('Friend', () => {
                 pendingOfflineWorkerFunction();
             } else {
                 if (pendingOfflineWorker !== null) {
-                    workerTimers.clearInterval(pendingOfflineWorker);
+                    clearInterval(pendingOfflineWorker);
                     pendingOfflineWorker = null;
                 }
             }
@@ -417,7 +415,7 @@ export const useFriendStore = defineStore('Friend', () => {
     }
 
     async function pendingOfflineWorkerFunction() {
-        pendingOfflineWorker = workerTimers.setInterval(() => {
+        pendingOfflineWorker = setInterval(() => {
             runPendingOfflineTickFlow();
         }, 1000);
     }
