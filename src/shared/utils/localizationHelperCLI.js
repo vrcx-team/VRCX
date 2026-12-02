@@ -19,6 +19,14 @@ const getLocalizationObjects = function* () {
     }
 };
 
+/** @typedef {Record<string, any>} LocaleObject */
+
+/**
+ * @param {LocaleObject} obj
+ * @param {string[]} objects
+ * @param {string} value
+ * @param {string | undefined} above_key
+ */
 const addKey = function (obj, objects, value, above_key) {
     console.log(
         `Adding key to ${obj.language} at path '${objects.join('.')}' with value '${value}' above key '${above_key}'`
@@ -39,9 +47,15 @@ const addKey = function (obj, objects, value, above_key) {
 };
 
 // Shamelessly stolen from https://stackoverflow.com/a/55017155/11030436
+/**
+ * @param {LocaleObject} obj
+ * @param {string} key
+ * @param {string} value
+ * @param {string | undefined} above_key
+ */
 const InsertKeyInObj = (obj, key, value, above_key) => {
     const keys = Object.keys(obj);
-    if (keys.length === 0 || !Object.hasOwn(obj, above_key)) {
+    if (keys.length === 0 || above_key === undefined || !Object.hasOwn(obj, above_key)) {
         obj[key] = value;
         return obj;
     }
@@ -74,6 +88,11 @@ const InsertKeyInObj = (obj, key, value, above_key) => {
     Object.assign(obj, ret);
 };
 
+/**
+ * @param {string} key
+ * @param {string} value
+ * @param {string | undefined} above_key
+ */
 const addLocalizationKey = (key, value, above_key) => {
     const objects = key.split('.');
 
@@ -85,6 +104,11 @@ const addLocalizationKey = (key, value, above_key) => {
     console.log(`\`${key}:${value}\` added to every localization file!`);
 };
 
+/**
+ * @param {LocaleObject} obj
+ * @param {string[]} objects
+ * @param {number} [i]
+ */
 const removeKey = (obj, objects, i = 0) => {
     console.log(`Removing key from ${obj.language} at path '${objects.join('.')}'`);
     if (!Object.hasOwn(obj, objects[i])) {
@@ -101,6 +125,7 @@ const removeKey = (obj, objects, i = 0) => {
     }
 };
 
+/** @param {string} key */
 const removeLocalizationKey = (key) => {
     const objects = key.split('.');
     for (const [localePath, localeObj] of getLocalizationObjects()) {
@@ -120,6 +145,11 @@ const Validate = function () {
     const enIndex = files.findIndex((file) => path.basename(file[0]) === 'en.json');
     const [_, enObj] = files.splice(enIndex, 1)[0];
 
+    /**
+     * @param {LocaleObject} obj
+     * @param {(obj: LocaleObject, key: string, pathes: string[]) => void} predicate
+     * @param {string[]} [pathes]
+     */
     const traverse = function (obj, predicate, pathes = []) {
         for (const key in obj) {
             if (typeof obj[key] === 'string' || obj[key] instanceof String) {
@@ -132,6 +162,7 @@ const Validate = function () {
 
     let hasRemoved = false;
     for (const [_, localeObj] of files) {
+        /** @type {string[][]} */
         let toRemove = [];
         traverse(localeObj, (_, key, pathes) => {
             let currObj = enObj;
@@ -155,11 +186,13 @@ const Validate = function () {
         }
     }
 
+    /** @type {[LocaleObject, string[], string, string | undefined][]} */
     let toAdd = [];
     traverse(enObj, (obj, key, pathes) => {
         // Add above_key to the toAdd entry
-        if (toAdd.length > 0 && typeof toAdd.at(-1)[3] === 'undefined' && toAdd.at(-1)[1].at(-2) === pathes.at(-1)) {
-            toAdd.at(-1)[3] = key;
+        const lastAdd = toAdd.at(-1);
+        if (lastAdd && typeof lastAdd[3] === 'undefined' && lastAdd[1].at(-2) === pathes.at(-1)) {
+            lastAdd[3] = key;
         }
 
         for (const [_, localeObj] of files) {
@@ -196,19 +229,20 @@ const cliParser = yargs(hideBin(nodeprocess.argv))
     .command({
         command: 'add <key> <value> [above_key]',
         aliases: ['a', 'replace', 'r'],
-        desc: 'adds or replaces a key and value to all localization files above `above_key`',
+        describe: 'adds or replaces a key and value to all localization files above `above_key`',
         handler: (argv) => addLocalizationKey(argv.key, argv.value, argv.above_key)
     })
     .command({
         command: 'remove <key>',
         aliases: ['rm', 'r'],
-        desc: 'removes key from all localization files',
+        describe: 'removes key from all localization files',
         handler: (argv) => removeLocalizationKey(argv.key)
     })
     .command({
         command: 'validate',
         aliases: [],
-        desc: "removes keys from other languages that don't exist in the en translation and adds keys that don't exist in other languages",
+        describe:
+            "removes keys from other languages that don't exist in the en translation and adds keys that don't exist in other languages",
         handler: Validate
     })
     .demandCommand(1)
@@ -225,8 +259,10 @@ cliParser
     .command({
         command: 'help',
         aliases: ['h'],
-        desc: 'Shows the help message',
-        handler: () => cliParser.showHelp()
+        describe: 'Shows the help message',
+        handler: () => {
+            cliParser.showHelp();
+        }
     })
     .fail(() => cliParser.showHelp())
     .parse();

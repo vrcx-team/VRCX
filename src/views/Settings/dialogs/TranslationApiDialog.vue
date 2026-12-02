@@ -141,7 +141,7 @@
             <DialogFooter>
                 <Button
                     variant="outline"
-                    v-if="form.translationApiType === 'google'"
+                    v-if="isGoogleApi"
                     @click="
                         openExternalLink(
                             'https://translatepress.com/docs/automatic-translation/generate-google-api-key/'
@@ -149,7 +149,7 @@
                     ">
                     {{ t('dialog.translation_api.guide') }}
                 </Button>
-                <Button variant="outline" v-if="form.translationApiType === 'openai'" @click="testOpenAiTranslation">
+                <Button variant="outline" v-if="isOpenAiApi" @click="testOpenAiTranslation">
                     {{ t('dialog.translation_api.test') }}
                 </Button>
                 <Button @click="saveTranslationApiConfig">
@@ -164,7 +164,7 @@
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
     import { Field, FieldContent, FieldGroup, FieldLabel } from '@/components/ui/field';
-    import { reactive, ref, watch } from 'vue';
+    import { computed, reactive, ref, watch } from 'vue';
     import { InputGroupField, InputGroupTextareaField } from '@/components/ui/input-group';
     import { Button } from '@/components/ui/button';
     import { storeToRefs } from 'pinia';
@@ -222,6 +222,9 @@
         translationApiPrompt: '',
         translationApiKey: ''
     });
+
+    const isGoogleApi = computed(() => form.translationApiType === 'google');
+    const isOpenAiApi = computed(() => form.translationApiType === 'openai');
 
     const loadFormFromStore = () => {
         form.translationApiType = translationApiType.value || 'google';

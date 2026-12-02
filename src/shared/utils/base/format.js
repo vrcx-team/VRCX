@@ -73,6 +73,7 @@ function timeToText(sec, isNeedSeconds = false) {
     return arr.join(' ');
 }
 
+/** @type {[number, string, number, string][]} */
 const timeAgoUnits = [
     [31536000, 'year', 2592000, 'month'],
     [2592000, 'month', 86400, 'day'],

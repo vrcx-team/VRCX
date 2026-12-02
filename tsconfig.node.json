@@ -22,7 +22,7 @@
     "include": [
         "src/vite.config.js",
         "src/shared/utils/localizationHelperCLI.js",
-        "src/localization/*.js",
+        "src/localization/locales.js",
         "build-scripts/*.js"
     ],
     "exclude": ["node_modules", "build"]

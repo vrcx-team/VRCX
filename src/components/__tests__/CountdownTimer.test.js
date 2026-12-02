@@ -8,11 +8,6 @@ const mocks = vi.hoisted(() => ({
     timeToText: vi.fn((ms) => `${Math.floor(ms / 1000)}s`)
 }));
 
-vi.mock('worker-timers', () => ({
-    setInterval: (...args) => mocks.setInterval(...args),
-    clearInterval: (...args) => mocks.clearInterval(...args)
-}));
-
 vi.mock('../../shared/utils', () => ({
     timeToText: (...args) => mocks.timeToText(...args)
 }));
@@ -25,6 +20,8 @@ describe('CountdownTimer.vue', () => {
         mocks.clearInterval.mockClear();
         mocks.timeToText.mockClear();
         vi.spyOn(Date, 'now').mockReturnValue(new Date('2026-01-01T00:00:00.000Z').getTime());
+        vi.spyOn(globalThis, 'setInterval').mockImplementation(mocks.setInterval);
+        vi.spyOn(globalThis, 'clearInterval').mockImplementation(mocks.clearInterval);
     });
 
     afterEach(() => {

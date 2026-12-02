@@ -140,10 +140,6 @@ function mountBar(props = {}) {
     return mount(InstanceActionBar, {
         props: {
             location: 'wrld_base:111',
-            launchLocation: '',
-            inviteLocation: '',
-            lastJoinLocation: '',
-            instanceLocation: '',
             shortname: 'sn',
             instance: {
                 ownerId: 'usr_me',
@@ -155,18 +151,11 @@ function mountBar(props = {}) {
                 gameServerVersion: 123,
                 $disabledContentSettings: []
             },
-            friendcount: 2,
-            currentlocation: '',
-            showLaunch: true,
-            showInvite: true,
-            showRefresh: true,
-            showHistory: true,
-            showLastJoin: true,
-            showInstanceInfo: true,
+            showHistory: false,
             refreshTooltip: 'refresh',
             historyTooltip: 'history',
-            onRefresh: vi.fn(),
-            onHistory: vi.fn(),
+            onRefresh: null,
+            onHistory: null,
             ...props
         },
         global: {
@@ -213,23 +202,16 @@ describe('InstanceActionBar.vue', () => {
 
     it('renders launch and invite buttons when invite-self is allowed', () => {
         mocks.currentUser.id = 'usr_other';
-        const wrapper = mountBar({
-            showRefresh: false,
-            showHistory: false,
-            showInstanceInfo: false
-        });
+        const wrapper = mountBar();
 
         expect(wrapper.findAll('[data-testid="btn"]')).toHaveLength(2);
         expect(wrapper.text()).toContain('dialog.user.info.launch_invite_tooltip');
         expect(wrapper.text()).toContain('dialog.user.info.self_invite_tooltip');
     });
 
-    it('launch button opens launch dialog with resolved launchLocation', async () => {
+    it('launch button opens launch dialog with location', async () => {
         const wrapper = mountBar({
-            launchLocation: 'wrld_launch:222',
-            showRefresh: false,
-            showHistory: false,
-            showInstanceInfo: false
+            location: 'wrld_launch:222'
         });
         const launchBtn = wrapper.findAll('[data-testid="btn"]')[0];
         expect(launchBtn).toBeTruthy();
@@ -240,12 +222,7 @@ describe('InstanceActionBar.vue', () => {
     });
 
     it('invite button sends self-invite when canOpenInstanceInGame is false', async () => {
-        const wrapper = mountBar({
-            inviteLocation: 'wrld_invite:333',
-            showRefresh: false,
-            showHistory: false,
-            showInstanceInfo: false
-        });
+        const wrapper = mountBar();
         const inviteBtn = wrapper.findAll('[data-testid="btn"]')[1];
         expect(inviteBtn).toBeTruthy();
 
@@ -262,12 +239,7 @@ describe('InstanceActionBar.vue', () => {
 
     it('invite button opens in VRChat when canOpenInstanceInGame is true', async () => {
         mocks.canOpenInstanceInGame = true;
-        const wrapper = mountBar({
-            inviteLocation: 'wrld_invite:333',
-            showRefresh: false,
-            showHistory: false,
-            showInstanceInfo: false
-        });
+        const wrapper = mountBar();
         const inviteBtn = wrapper.findAll('[data-testid="btn"]')[1];
         expect(inviteBtn).toBeTruthy();
 
@@ -280,13 +252,12 @@ describe('InstanceActionBar.vue', () => {
     it('refresh/history callbacks run when buttons clicked', async () => {
         const onRefresh = vi.fn();
         const onHistory = vi.fn();
+        mocks.checkCanInviteSelf.mockReturnValue(false);
         mocks.currentUser.id = 'usr_other';
         const wrapper = mountBar({
             onRefresh,
             onHistory,
-            showLaunch: false,
-            showInvite: false,
-            showInstanceInfo: false
+            showHistory: true
         });
         const buttons = wrapper.findAll('[data-testid="btn"]');
         expect(buttons).toHaveLength(2);
@@ -301,11 +272,7 @@ describe('InstanceActionBar.vue', () => {
     it('hides launch and invite buttons when invite-self is not allowed', () => {
         mocks.checkCanInviteSelf.mockReturnValue(false);
         mocks.currentUser.id = 'usr_other';
-        const wrapper = mountBar({
-            showRefresh: false,
-            showHistory: false,
-            showInstanceInfo: false
-        });
+        const wrapper = mountBar();
 
         expect(wrapper.findAll('[data-testid="btn"]')).toHaveLength(0);
     });
