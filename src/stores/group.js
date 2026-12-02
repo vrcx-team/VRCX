@@ -129,6 +129,7 @@ export const useGroupStore = defineStore('Group', () => {
         activeTab: '',
         activeInviteTab: '',
         loadInvitesOnOpen: false,
+        openWithHistoryUser: null,
         selectedUsers: {},
         selectedUsersArray: [],
         tables: {
@@ -168,6 +169,8 @@ export const useGroupStore = defineStore('Group', () => {
                 endDate: '',
                 targetIds: [],
                 targetDisplayName: '',
+                actorIds: [],
+                actorDisplayName: '',
                 requestId: 0
             }
         }

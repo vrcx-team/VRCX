@@ -2707,6 +2707,10 @@
             "date_range_limit": "Group audit logs only go back 6 month",
             "date_range_none": "No date range selected",
             "clear_user_filter": "Clear User Filter",
+            "moderator": "Moderator",
+            "moderator_filter": "Moderator: {name}",
+            "clear_moderator_filter": "Clear Moderator Filter",
+            "show_moderator_actions": "Show Moderator Actions",
             "group_history": "Group History"
         },
         "group_roles": {

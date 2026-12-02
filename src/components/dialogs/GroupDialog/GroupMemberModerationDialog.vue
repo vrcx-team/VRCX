@@ -373,6 +373,8 @@
         groupMemberModeration.value.activeTab = 'logs';
         tables.logs.targetIds = [userId];
         tables.logs.targetDisplayName = displayName;
+        tables.logs.actorIds = [];
+        tables.logs.actorDisplayName = '';
         tables.logs.startDate = dayjs().subtract(AUDIT_LOG_MAX_DAYS, 'day').startOf('day').toISOString();
         tables.logs.endDate = dayjs().endOf('day').toISOString();
         getAllGroupLogs(groupMemberModeration.value.id);
@@ -403,6 +405,13 @@
             if (D.loadInvitesOnOpen && D.activeTab === 'invites') {
                 D.loadInvitesOnOpen = false;
                 getAllGroupInvitesAndJoinRequests(D.id);
+            }
+            // groupRef is {} until the fetch resolves; wait for the real ref so permissions are known.
+            if (D.openWithHistoryUser && D.groupRef.id) {
+                if (hasGroupPermission(D.groupRef, 'group-audit-view')) {
+                    handleShowHistory(D.openWithHistoryUser.id, D.openWithHistoryUser.displayName);
+                }
+                D.openWithHistoryUser = null;
             }
         },
         { immediate: true }

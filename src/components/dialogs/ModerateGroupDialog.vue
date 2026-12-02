@@ -43,6 +43,9 @@
             </div>
 
             <DialogFooter>
+                <Button variant="outline" :disabled="!canViewGroupHistory" @click="showGroupHistory">
+                    {{ t('dialog.group_member_moderation.group_history') }}
+                </Button>
                 <Button
                     :disabled="!moderateGroupDialog.userId || !moderateGroupDialog.groupId"
                     @click="
@@ -63,7 +66,7 @@
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
-    import { hasGroupModerationPermission } from '../../shared/utils';
+    import { hasGroupModerationPermission, hasGroupPermission } from '../../shared/utils';
     import { useUserDisplay } from '../../composables/useUserDisplay';
     import { VirtualCombobox } from '../ui/virtual-combobox';
     import { queryRequest } from '../../api';
@@ -90,6 +93,20 @@
             }))
         }
     ]);
+
+    const canViewGroupHistory = computed(() => {
+        const D = moderateGroupDialog.value;
+        return Boolean(D.userId) && hasGroupPermission(currentUserGroups.value.get(D.groupId), 'group-audit-view');
+    });
+
+    function showGroupHistory() {
+        const D = moderateGroupDialog.value;
+        showGroupMemberModerationDialog(D.groupId, '', '', {
+            id: D.userId,
+            displayName: D.userObject.displayName || D.userId
+        });
+        D.visible = false;
+    }
 
     /**
      * @param value

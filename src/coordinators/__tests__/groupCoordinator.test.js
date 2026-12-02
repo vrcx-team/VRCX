@@ -4,19 +4,27 @@ import { flushPromises } from '@vue/test-utils';
 const mocks = vi.hoisted(() => ({
     groupStore: { groupMemberModeration: {} },
     uiStore: { openDialog: vi.fn(() => true), setDialogCrumbLabel: vi.fn() },
+    instanceStore: { applyGroupDialogInstances: vi.fn(), applyInstance: vi.fn() },
+    getGroupInstances: vi.fn(),
+    getGroupModerationInstances: vi.fn(),
     fetchGroup: vi.fn()
 }));
 
 vi.mock('../../stores/group', () => ({ useGroupStore: () => mocks.groupStore }));
 vi.mock('../../stores/ui', () => ({ useUiStore: () => mocks.uiStore }));
+vi.mock('../../stores/instance', () => ({ useInstanceStore: () => mocks.instanceStore }));
 vi.mock('../../api', () => ({
     queryRequest: { fetch: (...args) => mocks.fetchGroup(...args) },
-    groupRequest: { getGroupAuditLogTypes: vi.fn(() => new Promise(() => {})) }
+    groupRequest: {
+        getGroupAuditLogTypes: vi.fn(() => new Promise(() => {})),
+        getGroupInstances: (...args) => mocks.getGroupInstances(...args),
+        getGroupModerationInstances: (...args) => mocks.getGroupModerationInstances(...args)
+    }
 }));
 vi.mock('../../services/database', () => ({ database: {} }));
 vi.mock('../../services/config', () => ({ default: {} }));
 
-import { showGroupMemberModerationDialog } from '../groupCoordinator';
+import { getGroupDialogGroup, showGroupMemberModerationDialog } from '../groupCoordinator';
 
 const groupRef = (id, permissions) => ({ ref: { id, name: id, myMember: { permissions } } });
 
@@ -60,6 +68,16 @@ describe('showGroupMemberModerationDialog', () => {
         });
     });
 
+    test('passes the history user to the dialog and a plain open resets it', () => {
+        mocks.fetchGroup.mockReturnValue(new Promise(() => {}));
+        const historyUser = { id: 'usr_1', displayName: 'Bob' };
+        showGroupMemberModerationDialog('grp_a', '', '', historyUser);
+        expect(mocks.groupStore.groupMemberModeration.openWithHistoryUser).toBe(historyUser);
+
+        showGroupMemberModerationDialog('grp_a');
+        expect(mocks.groupStore.groupMemberModeration.openWithHistoryUser).toBeNull();
+    });
+
     test('opening another group resets the log filters and invalidates a running logs load', () => {
         mocks.fetchGroup.mockReturnValue(new Promise(() => {}));
         const { tables } = mocks.groupStore.groupMemberModeration;
@@ -71,6 +89,8 @@ describe('showGroupMemberModerationDialog', () => {
             endDate: '2026-01-31T23:59:59.999Z',
             targetIds: ['usr_1'],
             targetDisplayName: 'Bob',
+            actorIds: ['usr_2'],
+            actorDisplayName: 'Mod',
             requestId: 3
         });
 
@@ -82,6 +102,8 @@ describe('showGroupMemberModerationDialog', () => {
             endDate: '',
             targetIds: [],
             targetDisplayName: '',
+            actorIds: [],
+            actorDisplayName: '',
             requestId: 4
         });
         expect(tables.joinRequests).toMatchObject({ data: [], pageIndex: 0 });
@@ -114,5 +136,42 @@ describe('showGroupMemberModerationDialog', () => {
         await flushPromises();
 
         expect(mocks.groupStore.groupMemberModeration).toMatchObject({ activeTab: 'members', activeInviteTab: 'sent' });
+    });
+});
+
+describe('getGroupDialogGroup', () => {
+    const instance = { location: 'wrld_a:1~group(grp_a)', instanceId: '1', world: { id: 'wrld_a' } };
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.fetchGroup.mockReturnValue(new Promise(() => {}));
+        mocks.groupStore.groupDialog = { id: 'grp_a' };
+        mocks.groupStore.getAllGroupPosts = vi.fn();
+        const resolveWith =
+            (json) =>
+            ({ groupId }) =>
+                Promise.resolve({ json, params: { groupId } });
+        mocks.getGroupModerationInstances.mockImplementation(resolveWith([instance]));
+        mocks.getGroupInstances.mockImplementation(resolveWith({ instances: [instance] }));
+    });
+
+    const open = (permissions) => getGroupDialogGroup('grp_a', { id: 'grp_a', roles: [], myMember: { permissions } });
+
+    test('loads instances from the moderation endpoint with group-instance-manage', async () => {
+        await open(['group-instance-manage']);
+        await flushPromises();
+
+        expect(mocks.getGroupModerationInstances).toHaveBeenCalledWith({ groupId: 'grp_a' });
+        expect(mocks.getGroupInstances).not.toHaveBeenCalled();
+        expect(mocks.instanceStore.applyGroupDialogInstances).toHaveBeenCalledWith([instance]);
+    });
+
+    test('falls back to the user endpoint without the permission', async () => {
+        await open([]);
+        await flushPromises();
+
+        expect(mocks.getGroupInstances).toHaveBeenCalledWith({ groupId: 'grp_a' });
+        expect(mocks.getGroupModerationInstances).not.toHaveBeenCalled();
+        expect(mocks.instanceStore.applyGroupDialogInstances).toHaveBeenCalledWith([instance]);
     });
 });

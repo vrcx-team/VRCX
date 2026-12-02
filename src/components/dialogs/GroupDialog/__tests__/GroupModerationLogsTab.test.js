@@ -22,7 +22,26 @@ function mountTab(tableData) {
                 Popover: { name: 'Popover', emits: ['update:open'], template: '<div><slot /></div>' },
                 PopoverTrigger: { template: '<div><slot /></div>' },
                 PopoverContent: { template: '<div><slot /></div>' },
-                Badge: { template: '<span><slot /></span>' }
+                Badge: { template: '<span><slot /></span>' },
+                DropdownMenu: { template: '<div><slot /></div>' },
+                DropdownMenuContent: { template: '<div><slot /></div>' },
+                DropdownMenuItem: {
+                    emits: ['click'],
+                    template: '<div class="dropdown-item" @click="$emit(\'click\')"><slot /></div>'
+                },
+                DataTableLayout: {
+                    template: `<div>
+                        <slot name="row-context-menu" :row="{ original: { actorId: 'usr_5', actorDisplayName: 'Dave' } }" />
+                        <slot name="row-context-menu" :row="{ original: { actorId: null, actorDisplayName: '' } }" />
+                    </div>`
+                },
+                ContextMenuContent: { template: '<div><slot /></div>' },
+                ContextMenuItem: {
+                    props: ['disabled'],
+                    emits: ['click'],
+                    template:
+                        '<div class="context-item" :data-disabled="disabled" @click="$emit(\'click\')"><slot /></div>'
+                }
             }
         }
     });
@@ -36,7 +55,9 @@ function createTableData() {
         startDate: '',
         endDate: '',
         targetIds: ['usr_1'],
-        targetDisplayName: 'Bob'
+        targetDisplayName: 'Bob',
+        actorIds: ['usr_2'],
+        actorDisplayName: 'Mod'
     };
 }
 
@@ -84,6 +105,51 @@ describe('GroupModerationLogsTab.vue', () => {
 
         expect(tableData.targetIds).toEqual([]);
         expect(tableData.targetDisplayName).toBe('');
+        expect(wrapper.emitted('refresh')).toHaveLength(1);
+    });
+
+    test('clearing the moderator filter empties it and refreshes', async () => {
+        const tableData = createTableData();
+        const wrapper = mountTab(tableData);
+
+        await wrapper.find('[aria-label="dialog.group_member_moderation.clear_moderator_filter"]').trigger('click');
+
+        expect(tableData.actorIds).toEqual([]);
+        expect(tableData.actorDisplayName).toBe('');
+        expect(wrapper.emitted('refresh')).toHaveLength(1);
+    });
+
+    test('the moderator picker lists each loaded actor once and filters by the picked one', async () => {
+        const tableData = createTableData();
+        tableData.actorIds = [];
+        tableData.data = [
+            { id: 'a', actorId: 'usr_3', actorDisplayName: 'Alice' },
+            { id: 'b', actorId: 'usr_3', actorDisplayName: 'Alice' },
+            { id: 'c', actorId: 'usr_4', actorDisplayName: 'Carol' },
+            { id: 'd', actorId: null, actorDisplayName: '' }
+        ];
+        const wrapper = mountTab(tableData);
+
+        const items = wrapper.findAll('.dropdown-item');
+        expect(items.map((i) => i.text())).toEqual(['Alice', 'Carol']);
+        await items[1].trigger('click');
+
+        expect(tableData.actorIds).toEqual(['usr_4']);
+        expect(tableData.actorDisplayName).toBe('Carol');
+        expect(wrapper.emitted('refresh')).toHaveLength(1);
+    });
+
+    test('the row menu filters by that row actor and is disabled without one', async () => {
+        const tableData = createTableData();
+        tableData.actorIds = [];
+        const wrapper = mountTab(tableData);
+
+        const items = wrapper.findAll('.context-item');
+        expect(items.map((i) => i.attributes('data-disabled'))).toEqual(['false', 'true']);
+        await items[0].trigger('click');
+
+        expect(tableData.actorIds).toEqual(['usr_5']);
+        expect(tableData.actorDisplayName).toBe('Dave');
         expect(wrapper.emitted('refresh')).toHaveLength(1);
     });
 });

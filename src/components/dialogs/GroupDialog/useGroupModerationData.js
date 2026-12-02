@@ -504,7 +504,7 @@ export function useGroupModerationData(deps) {
         // Kept in the store: a remounted dialog or the coordinator's clear must invalidate an old load.
         const requestId = ++tables.logs.requestId;
         const loadId = ++logsLoadId;
-        const { eventTypes, startDate, endDate, targetIds } = tables.logs;
+        const { eventTypes, startDate, endDate, targetIds, actorIds } = tables.logs;
         tables.logs.data = [];
         const params = { groupId, n: 100, offset: 0 };
         if (eventTypes.length) {
@@ -518,6 +518,9 @@ export function useGroupModerationData(deps) {
         }
         if (targetIds.length) {
             params.targetIds = targetIds;
+        }
+        if (actorIds.length) {
+            params.actorIds = actorIds;
         }
         const count = 50; // 5000 max
         isGroupMembersLoading.value = true;
