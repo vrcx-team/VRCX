@@ -6,8 +6,6 @@ import { openExternalLink } from '../shared/utils';
 
 import webApiService from '../services/webapi';
 
-import * as workerTimers from 'worker-timers';
-
 export const useVrcStatusStore = defineStore('VrcStatus', () => {
     const vrcxStore = useVrcxStore();
 
@@ -116,7 +114,7 @@ export const useVrcStatusStore = defineStore('VrcStatus', () => {
      */
     function init() {
         getVrcStatus();
-        workerTimers.setInterval(() => {
+        setInterval(() => {
             const interval = vrcxStore.isBrowserFocused ? pollingInterval.value : slowPollingInterval.value;
             if (Date.now() - lastTimeFetched.value > interval) {
                 getVrcStatus();

@@ -27,8 +27,6 @@ import { syncFriendSearchIndex } from '../coordinators/searchIndexCoordinator';
 import { useUiStore } from './ui';
 import { watchState } from '../services/watchState';
 
-import * as workerTimers from 'worker-timers';
-
 export const useUserStore = defineStore('User', () => {
     const appearanceSettingsStore = useAppearanceSettingsStore();
     const friendStore = useFriendStore();
@@ -722,7 +720,7 @@ export const useUserStore = defineStore('User', () => {
                 }
                 params.n = 100;
                 await new Promise((resolve) => {
-                    workerTimers.setTimeout(resolve, 1000);
+                    setTimeout(resolve, 1000);
                 });
             }
         } catch (error) {

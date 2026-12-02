@@ -77,8 +77,6 @@
 
     import { groupRequest } from '../../../api';
 
-    import * as workerTimers from 'worker-timers';
-
     const { t } = useI18n();
 
     const props = defineProps({
@@ -189,7 +187,7 @@
             // Rate limit delay between requests
             if (i < userIds.length - 1 && !cancelled.value) {
                 await new Promise((resolve) => {
-                    workerTimers.setTimeout(resolve, 1000);
+                    setTimeout(resolve, 1000);
                 });
             }
         }

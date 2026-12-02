@@ -24,8 +24,6 @@ import { watchState } from '../services/watchState';
 
 import configRepository from '../services/config';
 
-import * as workerTimers from 'worker-timers';
-
 /**
  * @param ref
  */
@@ -210,7 +208,7 @@ function groupChange(ref, message) {
     });
 
     // delay to wait for json to be assigned to ref
-    workerTimers.setTimeout(() => saveCurrentUserGroups(), 100);
+    setTimeout(() => saveCurrentUserGroups(), 100);
 }
 
 /**
@@ -735,7 +733,7 @@ export async function onGroupLeft(groupId) {
         groupChange(ref, 'Left group');
 
         // delay to wait for json to be assigned to ref
-        workerTimers.setTimeout(() => saveCurrentUserGroups(), 100);
+        setTimeout(() => saveCurrentUserGroups(), 100);
     }
 }
 

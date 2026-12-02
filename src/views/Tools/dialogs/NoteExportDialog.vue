@@ -66,7 +66,6 @@
     import { miscRequest } from '../../../api';
     import { useVrcxVueTable } from '../../../lib/table/useVrcxVueTable';
 
-    import * as workerTimers from 'worker-timers';
     import { showUserDialog } from '../../../coordinators/userCoordinator';
 
     const { userImage, userImageFull } = useUserDisplay();
@@ -170,7 +169,7 @@
                     removeFromArray(noteExportTable.value.data, ctx);
                     progress.value++;
                     await new Promise((resolve) => {
-                        workerTimers.setTimeout(resolve, 5000);
+                        setTimeout(resolve, 5000);
                     });
                 }
             }

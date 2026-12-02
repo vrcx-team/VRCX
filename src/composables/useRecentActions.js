@@ -1,5 +1,4 @@
 import { ref } from 'vue';
-import * as workerTimers from 'worker-timers';
 
 import { useGeneralSettingsStore } from '../stores/settings/general';
 
@@ -36,7 +35,7 @@ function ensureRecentActionsPurge() {
     if (recentActionsPurgeTimer !== null) {
         return;
     }
-    recentActionsPurgeTimer = workerTimers.setInterval(purgeExpiredRecentActions, RECENT_ACTIONS_PURGE_MS);
+    recentActionsPurgeTimer = setInterval(purgeExpiredRecentActions, RECENT_ACTIONS_PURGE_MS);
 }
 
 /**

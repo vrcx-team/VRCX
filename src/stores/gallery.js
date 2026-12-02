@@ -20,8 +20,6 @@ import { useModalStore } from './modal';
 import { watchState } from '../services/watchState';
 import { database } from '../services/database';
 
-import * as workerTimers from 'worker-timers';
-
 export const useGalleryStore = defineStore('Gallery', () => {
     const advancedSettingsStore = useAdvancedSettingsStore();
     const authStore = useAuthStore();
@@ -341,7 +339,7 @@ export const useGalleryStore = defineStore('Gallery', () => {
         state.printQueue.push(printId);
 
         if (!state.printQueueWorker) {
-            state.printQueueWorker = workerTimers.setInterval(() => {
+            state.printQueueWorker = setInterval(() => {
                 const printId = state.printQueue.shift();
                 if (printId) {
                     trySavePrintToFile(printId);
@@ -394,7 +392,7 @@ export const useGalleryStore = defineStore('Gallery', () => {
         }
 
         if (state.printQueue.length === 0) {
-            workerTimers.clearInterval(state.printQueueWorker);
+            clearInterval(state.printQueueWorker);
             state.printQueueWorker = null;
         }
     }
@@ -527,7 +525,7 @@ export const useGalleryStore = defineStore('Gallery', () => {
         state.instanceInventoryQueue.push({ inventoryId, userId });
 
         if (!state.instanceInventoryQueueWorker) {
-            state.instanceInventoryQueueWorker = workerTimers.setInterval(() => {
+            state.instanceInventoryQueueWorker = setInterval(() => {
                 const item = state.instanceInventoryQueue.shift();
                 if (item?.inventoryId) {
                     trySaveEmojiToFile(item.inventoryId, item.userId);
@@ -579,7 +577,7 @@ export const useGalleryStore = defineStore('Gallery', () => {
         }
 
         if (state.instanceInventoryQueue.length === 0) {
-            workerTimers.clearInterval(state.instanceInventoryQueueWorker);
+            clearInterval(state.instanceInventoryQueueWorker);
             state.instanceInventoryQueueWorker = null;
         }
     }

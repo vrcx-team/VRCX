@@ -392,8 +392,6 @@
     import FavoritesWorldItem from './components/FavoritesWorldItem.vue';
     import WorldExportDialog from './dialogs/WorldExportDialog.vue';
 
-    import * as workerTimers from 'worker-timers';
-
     const WORLD_GROUP_PLACEHOLDERS = Array.from({ length: 4 }, (_, index) => ({
         key: `world:worlds${index + 1}`,
         displayName: `Group ${index + 1}`
@@ -1096,7 +1094,7 @@
                 }
                 await new Promise((resolve) => {
                     token.resolve = resolve;
-                    worker.value = workerTimers.setTimeout(() => {
+                    worker.value = setTimeout(() => {
                         worker.value = null;
                         resolve();
                     }, 1000);
@@ -1104,7 +1102,7 @@
             }
         } finally {
             if (worker.value) {
-                workerTimers.clearTimeout(worker.value);
+                clearTimeout(worker.value);
                 worker.value = null;
             }
             if (refreshCancelToken.value === token) {
@@ -1125,7 +1123,7 @@
             }
         }
         if (worker.value) {
-            workerTimers.clearTimeout(worker.value);
+            clearTimeout(worker.value);
             worker.value = null;
         }
         refreshingLocalFavorites.value = false;

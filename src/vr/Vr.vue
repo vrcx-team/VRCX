@@ -1511,8 +1511,6 @@
 
     import VrLocation from './components/VrLocation.vue';
 
-    import * as workerTimers from 'worker-timers';
-
     import './vr.css';
 
     defineOptions({
@@ -1610,15 +1608,15 @@
         isUnmounted = true;
 
         if (updateStatsLoopTimeoutId !== null) {
-            workerTimers.clearTimeout(updateStatsLoopTimeoutId);
+            clearTimeout(updateStatsLoopTimeoutId);
             updateStatsLoopTimeoutId = null;
         }
         if (updateVrElectronLoopTimeoutId !== null) {
-            workerTimers.clearTimeout(updateVrElectronLoopTimeoutId);
+            clearTimeout(updateVrElectronLoopTimeoutId);
             updateVrElectronLoopTimeoutId = null;
         }
         if (cleanHudFeedLoopTimeoutId !== null) {
-            workerTimers.clearTimeout(cleanHudFeedLoopTimeoutId);
+            clearTimeout(cleanHudFeedLoopTimeoutId);
             cleanHudFeedLoopTimeoutId = null;
         }
 
@@ -1872,7 +1870,7 @@
         if (isUnmounted) {
             return;
         }
-        updateStatsLoopTimeoutId = workerTimers.setTimeout(() => updateStatsLoop(), 500);
+        updateStatsLoopTimeoutId = setTimeout(() => updateStatsLoop(), 500);
     }
 
     async function updateVrElectronLoop() {
@@ -1897,7 +1895,7 @@
         if (isUnmounted) {
             return;
         }
-        updateVrElectronLoopTimeoutId = workerTimers.setTimeout(() => updateVrElectronLoop(), 500);
+        updateVrElectronLoopTimeoutId = setTimeout(() => updateVrElectronLoop(), 500);
     }
 
     /**
@@ -2114,7 +2112,7 @@
         if (isUnmounted) {
             return;
         }
-        cleanHudFeedLoopTimeoutId = workerTimers.setTimeout(() => cleanHudFeedLoop(), 500);
+        cleanHudFeedLoopTimeoutId = setTimeout(() => cleanHudFeedLoop(), 500);
     }
 
     function cleanHudFeed() {

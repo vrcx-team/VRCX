@@ -324,6 +324,7 @@ function createWindow() {
         autoHideMenuBar: true,
         titleBarStyle: 'hiddenInset',
         webPreferences: {
+            backgroundThrottling: false,
             preload: path.join(__dirname, 'preload.js')
         }
     });
@@ -453,6 +454,7 @@ function createOverlayWindowOffscreen() {
         webPreferences: {
             partition: 'vrcx-vr-overlay',
             offscreen: true,
+            backgroundThrottling: false,
             preload: path.join(__dirname, 'preload.js')
         }
     });

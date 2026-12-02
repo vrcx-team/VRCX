@@ -22,8 +22,6 @@ import { runUpdateFriendFlow } from '../coordinators/friendPresenceCoordinator';
 import { runSetCurrentUserLocationFlow } from '../coordinators/locationCoordinator';
 import { watchState } from './watchState';
 
-import * as workerTimers from 'worker-timers';
-
 let webSocket = null;
 let lastWebSocketMessage = '';
 let webSocketClosedGracefully = true;
@@ -100,7 +98,7 @@ function connectWebSocket(token) {
         if (!webSocketClosedGracefully || AppDebug.debugWebSocket) {
             console.log('WebSocket closed', { code, reason });
         }
-        workerTimers.setTimeout(() => {
+        setTimeout(() => {
             if (watchState.isLoggedIn && watchState.isFriendsLoaded && webSocket === null) {
                 initWebsocket();
             }

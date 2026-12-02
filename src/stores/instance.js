@@ -1174,7 +1174,7 @@ export const useInstanceStore = defineStore('Instance', () => {
             }
         );
         queuedInstances.set(instanceId, ref);
-        // workerTimers.setTimeout(this.instanceQueueTimeout, 3600000);
+        // setTimeout(this.instanceQueueTimeout, 3600000);
     }
 
     function getCurrentInstanceUserList() {

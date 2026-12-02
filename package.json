@@ -112,7 +112,6 @@
         "vue-sonner": "^2.0.9",
         "vue-tsc": "^3.3.14",
         "vue3-colorpicker": "^2.3.0",
-        "worker-timers": "^8.0.34",
         "yargs": "^18.2.0",
         "zod": "^3.25.76"
     },

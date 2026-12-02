@@ -9,8 +9,6 @@ import { useVrcxStore } from '../vrcx';
 
 import configRepository from '../../services/config';
 
-import * as workerTimers from 'worker-timers';
-
 export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
     const vrcxStore = useVrcxStore();
     const VRCXUpdaterStore = useVRCXUpdaterStore();
@@ -306,7 +304,7 @@ export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
                     await VRCXStorage.Set('VRCX_ProxyServer', vrcxStore.proxyServer);
                     await VRCXStorage.Save();
                     await new Promise((resolve) => {
-                        workerTimers.setTimeout(resolve, 100);
+                        setTimeout(resolve, 100);
                     });
                     const { restartVRCX } = VRCXUpdaterStore;
                     const isUpgrade = false;
@@ -319,7 +317,7 @@ export const useGeneralSettingsStore = defineStore('GeneralSettings', () => {
                     await VRCXStorage.Set('VRCX_ProxyServer', vrcxStore.proxyServer);
                     await VRCXStorage.Save();
                     await new Promise((resolve) => {
-                        workerTimers.setTimeout(resolve, 100);
+                        setTimeout(resolve, 100);
                     });
                 }
             })
