@@ -187,6 +187,23 @@ const inventoryReq = {
             };
             return args;
         });
+    },
+
+    markItemSeen(params: {
+        inventoryId: string;
+    }): Promise<{ json: Json<InventoryItem>; params: { inventoryId: string } }> {
+        return request(`inventory/${params.inventoryId}`, {
+            method: 'PUT',
+            params: {
+                isSeen: true
+            }
+        }).then((json) => {
+            const args = {
+                json,
+                params
+            };
+            return args;
+        });
     }
 };
 

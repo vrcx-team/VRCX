@@ -32,6 +32,7 @@
 
     const props = defineProps({
         profileEffect: { type: String, default: '' },
+        metadata: { type: Object, default: null },
         enabled: { type: Boolean, default: undefined }
     });
 
@@ -69,8 +70,8 @@
     });
 
     watch(
-        () => [props.profileEffect, cachedProfileEffects.value.get(props.profileEffect)],
-        ([, effect]) => {
+        () => props.metadata ?? cachedProfileEffects.value.get(props.profileEffect)?.metadata,
+        (metadata) => {
             clearIntroTimer();
             baseUrl.value = null;
             mainUrl.value = null;
@@ -78,9 +79,9 @@
             introActive.value = false;
             introDuration.value = null;
 
-            const introAsset = effect?.metadata?.assets.find((asset) => asset.type === 'introAnimation');
-            const mainAsset = effect?.metadata?.assets.find((asset) => asset.type === 'mainAnimation');
-            const baseAsset = effect?.metadata?.assets.find((asset) => asset.type === 'base');
+            const introAsset = metadata?.assets?.find((asset) => asset.type === 'introAnimation');
+            const mainAsset = metadata?.assets?.find((asset) => asset.type === 'mainAnimation');
+            const baseAsset = metadata?.assets?.find((asset) => asset.type === 'base');
 
             baseUrl.value = baseAsset?.url ?? null;
             mainUrl.value = mainAsset?.url ?? null;

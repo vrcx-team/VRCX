@@ -234,9 +234,9 @@
     });
 
     watch(
-        () => props.file,
-        (file) => {
-            if (file) {
+        () => [props.open, props.file],
+        ([open, file]) => {
+            if (open && file) {
                 loadImageForCrop(file);
             }
         }

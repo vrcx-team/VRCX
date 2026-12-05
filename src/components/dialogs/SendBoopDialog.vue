@@ -23,18 +23,23 @@
                 </VirtualCombobox>
             </div>
 
+            <label v-if="isLocalUserVrcPlusSupporter" class="inline-flex items-center gap-2 text-sm">
+                <Checkbox :model-value="showVrcEmojis" @update:model-value="setShowVrcEmojis" />
+                <span>{{ t('dialog.gallery_icons.show_vrc_emojis') }}</span>
+            </label>
+
             <div
                 v-if="isLocalUserVrcPlusSupporter"
                 class="grid max-h-[60vh] grid-cols-[repeat(auto-fill,minmax(88px,1fr))] -m-1 gap-2 overflow-y-auto p-1">
-                <template v-for="image in emojiTable" :key="image.id">
+                <template v-for="image in filteredEmojiTable" :key="image.id">
                     <button
-                        v-if="image.versions?.length && image.versions[image.versions.length - 1].file.url"
+                        v-if="image.fileId && image.imageUrl"
                         type="button"
                         class="flex aspect-square cursor-pointer items-center justify-center rounded-md border p-0.5 transition-colors"
-                        :class="image.id === fileId ? 'border-primary' : 'border-transparent hover:bg-accent'"
-                        :aria-pressed="image.id === fileId"
-                        @click="fileId = image.id">
-                        <Emoji :imageUrl="image.versions[image.versions.length - 1].file.url" class="size-full" />
+                        :class="image.fileId === fileId ? 'border-primary' : 'border-transparent hover:bg-accent'"
+                        :aria-pressed="image.fileId === fileId"
+                        @click="fileId = image.fileId">
+                        <Emoji :imageUrl="image.imageUrl" class="size-full" />
                     </button>
                 </template>
             </div>
@@ -63,6 +68,7 @@
     } from '@/components/ui/dialog';
     import { computed, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
+    import { Checkbox } from '@/components/ui/checkbox';
     import { Check as CheckIcon } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
@@ -78,8 +84,8 @@
 
     const { sendBoopDialog } = storeToRefs(useUserStore());
     const { notificationTable } = storeToRefs(useNotificationStore());
-    const { showGalleryPage, refreshEmojiTable } = useGalleryStore();
-    const { emojiTable } = storeToRefs(useGalleryStore());
+    const { showGalleryPage, refreshEmojiTable, setShowVrcEmojis } = useGalleryStore();
+    const { emojiTable, filteredEmojiTable, showVrcEmojis } = storeToRefs(useGalleryStore());
     const { isLocalUserVrcPlusSupporter } = storeToRefs(useUserStore());
     const { isNotificationExpired, handleNotificationV2Hide } = useNotificationStore();
 

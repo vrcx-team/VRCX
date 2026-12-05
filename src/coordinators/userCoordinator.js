@@ -127,7 +127,7 @@ async function updateUserProfile(ref) {
     database.setUserProfile(ref);
 }
 
-const PROFILE_REFRESH_INTERVAL = 7 * 24 * 60 * 60 * 1000;
+const PROFILE_REFRESH_INTERVAL = 1 * 24 * 60 * 60 * 1000;
 const pendingProfileRefresh = new Set();
 
 async function refreshStaleUserProfile(userId) {

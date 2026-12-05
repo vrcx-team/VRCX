@@ -506,6 +506,7 @@ function handlePipeline(args) {
             } else if (contentType === 'inventory') {
                 if (galleryStore.galleryDialogVisible && !galleryStore.galleryDialogInventoryLoading) {
                     galleryStore.getInventory();
+                    galleryStore.refreshInventoryTab();
                 }
                 refreshOwnedItems();
                 // on consuming a bundle

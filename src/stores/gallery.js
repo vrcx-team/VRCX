@@ -1,10 +1,11 @@
-import { reactive, ref, shallowReactive, watch } from 'vue';
+import { computed, reactive, ref, shallowReactive, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { toast } from 'vue-sonner';
 import { useI18n } from 'vue-i18n';
 
 import {
     convertFileUrlToImageUrl,
+    extractFileId,
     getEmojiFileName,
     getPrintFileName,
     getPrintLocalDate,
@@ -19,6 +20,8 @@ import { useAuthStore } from './auth';
 import { useModalStore } from './modal';
 import { watchState } from '../services/watchState';
 import { database } from '../services/database';
+
+import configRepository from '../services/config';
 
 export const useGalleryStore = defineStore('Gallery', () => {
     const advancedSettingsStore = useAdvancedSettingsStore();
@@ -63,6 +66,14 @@ export const useGalleryStore = defineStore('Gallery', () => {
 
     const stickerTable = ref([]);
 
+    const showVrcStickers = ref(false);
+
+    const filteredStickerTable = computed(() =>
+        showVrcStickers.value ? stickerTable.value : stickerTable.value.filter((sticker) => sticker.isUgc)
+    );
+
+    const ugcStickerCount = computed(() => stickerTable.value.filter((sticker) => sticker.isUgc).length);
+
     const instanceStickersCache = ref([]);
 
     const printTable = ref([]);
@@ -71,7 +82,26 @@ export const useGalleryStore = defineStore('Gallery', () => {
 
     const emojiTable = ref([]);
 
+    const showVrcEmojis = ref(false);
+
+    const filteredEmojiTable = computed(() =>
+        showVrcEmojis.value ? emojiTable.value : emojiTable.value.filter((emoji) => emoji.isUgc)
+    );
+
+    const ugcEmojiCount = computed(() => emojiTable.value.filter((emoji) => emoji.isUgc).length);
+
     const inventoryTable = ref([]);
+
+    const inventoryTabTable = ref([]);
+
+    const inventoryTabLoading = ref(false);
+
+    const inventoryTabFilters = reactive({
+        type: 'all',
+        archived: false
+    });
+
+    let inventoryTabRequestId = 0;
 
     const fullscreenImageDialog = ref({
         visible: false,
@@ -88,6 +118,7 @@ export const useGalleryStore = defineStore('Gallery', () => {
             stickerTable.value = [];
             printTable.value = [];
             emojiTable.value = [];
+            inventoryTabTable.value = [];
             galleryDialogVisible.value = false;
             fullscreenImageDialog.value.visible = false;
             if (isLoggedIn) {
@@ -96,6 +127,24 @@ export const useGalleryStore = defineStore('Gallery', () => {
         },
         { flush: 'sync' }
     );
+
+    configRepository.getBool('VRCX_showVrcEmojis', false).then((value) => {
+        showVrcEmojis.value = value;
+    });
+
+    function setShowVrcEmojis(value) {
+        showVrcEmojis.value = value;
+        configRepository.setBool('VRCX_showVrcEmojis', value);
+    }
+
+    configRepository.getBool('VRCX_showVrcStickers', false).then((value) => {
+        showVrcStickers.value = value;
+    });
+
+    function setShowVrcStickers(value) {
+        showVrcStickers.value = value;
+        configRepository.setBool('VRCX_showVrcStickers', value);
+    }
 
     /**
      * @param args
@@ -106,14 +155,6 @@ export const useGalleryStore = defineStore('Gallery', () => {
         }
         if (args.params.tag === 'icon') {
             VRCPlusIconsTable.value = args.json.reverse();
-        }
-        if (args.params.tag === 'sticker') {
-            stickerTable.value = args.json.reverse();
-            galleryDialogStickersLoading.value = false;
-        }
-        if (args.params.tag === 'emoji') {
-            emojiTable.value = args.json.reverse();
-            galleryDialogEmojisLoading.value = false;
         }
     }
 
@@ -147,6 +188,7 @@ export const useGalleryStore = defineStore('Gallery', () => {
         refreshStickerTable();
         refreshPrintTable();
         (refreshPrintFavorites(), getInventory());
+        refreshInventoryTab();
     }
 
     function refreshGalleryTable() {
@@ -211,29 +253,15 @@ export const useGalleryStore = defineStore('Gallery', () => {
         uploadImage.value = '';
     }
 
-    function refreshStickerTable() {
+    async function refreshStickerTable() {
         galleryDialogStickersLoading.value = true;
-        const params = {
-            n: 100,
-            tag: 'sticker'
-        };
-        vrcPlusIconRequest
-            .getFileList(params)
-            .then((args) => handleFilesList(args))
-            .catch((error) => {
-                console.error('Error fetching stickers:', error);
-            })
-            .finally(() => {
-                galleryDialogStickersLoading.value = false;
-            });
-    }
-
-    /**
-     * @param args
-     */
-    function handleStickerAdd(args) {
-        if (Object.keys(stickerTable.value).length !== 0) {
-            stickerTable.value.unshift(args.json);
+        try {
+            const items = await fetchAllInventoryItems({ order: 'newest', types: 'sticker', archived: false });
+            stickerTable.value = items.map(toInventoryImageEntry);
+        } catch (error) {
+            console.error('Error fetching stickers:', error);
+        } finally {
+            galleryDialogStickersLoading.value = false;
         }
     }
 
@@ -400,21 +428,58 @@ export const useGalleryStore = defineStore('Gallery', () => {
     // #endregion
     // #region | Emoji
 
-    function refreshEmojiTable() {
-        galleryDialogEmojisLoading.value = true;
-        const params = {
-            n: 100,
-            tag: 'emoji'
+    /**
+     * @param {import('vrchat').GetInventory['query']} query
+     * @param {() => boolean} [isStale]
+     * @returns {Promise<any[] | null>} Null when isStale() turned true mid-fetch
+     */
+    async function fetchAllInventoryItems(query, isStale = () => false) {
+        const params = { ...query, n: 100, offset: 0 };
+        const items = [];
+        for (let i = 0; i < 100; i++) {
+            params.offset = i * params.n;
+            const args = await inventoryRequest.getInventoryItems(params);
+            if (isStale()) {
+                return null;
+            }
+            items.push(...args.json.data);
+            if (args.json.data.length === 0) {
+                break;
+            }
+        }
+        return items;
+    }
+
+    /**
+     * @param {object} item Inventory item
+     */
+    function toInventoryImageEntry(item) {
+        const metadata = item.metadata ?? {};
+        const imageUrl = metadata.imageUrl ?? item.imageUrl ?? '';
+        return {
+            id: item.id,
+            fileId: metadata.fileId ?? extractFileId(imageUrl),
+            name: item.name,
+            imageUrl,
+            frames: metadata.frames,
+            framesOverTime: metadata.framesOverTime,
+            loopStyle: metadata.loopStyle,
+            animationStyle: metadata.animationStyle,
+            isUgc: item.flags?.includes('ugc') ?? false,
+            created_at: item.created_at
         };
-        vrcPlusIconRequest
-            .getFileList(params)
-            .then((args) => handleFilesList(args))
-            .catch((error) => {
-                console.error('Error fetching emojis:', error);
-            })
-            .finally(() => {
-                galleryDialogEmojisLoading.value = false;
-            });
+    }
+
+    async function refreshEmojiTable() {
+        galleryDialogEmojisLoading.value = true;
+        try {
+            const items = await fetchAllInventoryItems({ order: 'newest', types: 'emoji', archived: false });
+            emojiTable.value = items.map(toInventoryImageEntry);
+        } catch (error) {
+            console.error('Error fetching emojis:', error);
+        } finally {
+            galleryDialogEmojisLoading.value = false;
+        }
     }
 
     async function getInventory() {
@@ -448,6 +513,69 @@ export const useGalleryStore = defineStore('Gallery', () => {
             console.error('Error fetching inventory items:', error);
         } finally {
             galleryDialogInventoryLoading.value = false;
+        }
+    }
+
+    async function refreshInventoryTab() {
+        const requestId = ++inventoryTabRequestId;
+        const { type, archived } = inventoryTabFilters;
+        /** @type {import('vrchat').GetInventory['query']} */
+        const params = {
+            order: 'newest',
+            notFlags: 'ugc',
+            archived
+        };
+        if (type !== 'all') {
+            params.types = type;
+        }
+        inventoryTabLoading.value = true;
+        try {
+            const isStale = () => requestId !== inventoryTabRequestId;
+            const [items, globalItems] = await Promise.all([
+                fetchAllInventoryItems(params, isStale),
+                archived ? [] : fetchGlobalInventoryItems(type)
+            ]);
+            if (items && !isStale()) {
+                inventoryTabTable.value = [...items, ...globalItems];
+            }
+        } catch (error) {
+            console.error('Error fetching inventory tab items:', error);
+        } finally {
+            if (requestId === inventoryTabRequestId) {
+                inventoryTabLoading.value = false;
+            }
+        }
+    }
+
+    /**
+     * @param {string} type
+     */
+    async function fetchGlobalInventoryItems(type) {
+        const args = await inventoryRequest.getGlobalInventory();
+        return args.json
+            .filter((item) => type === 'all' || item.itemType === type)
+            .map((item) => ({ ...item, isGlobal: true }));
+    }
+
+    watch(() => [inventoryTabFilters.type, inventoryTabFilters.archived], refreshInventoryTab);
+
+    /**
+     * @param {object} item Inventory item
+     */
+    async function markInventoryItemSeen(item) {
+        if (item.isSeen || item.isGlobal) {
+            return;
+        }
+        item.isSeen = true;
+        try {
+            await inventoryRequest.markItemSeen({ inventoryId: item.id });
+            const cached = advancedSettingsStore.currentUserInventory.get(item.id);
+            if (cached) {
+                cached.isSeen = true;
+            }
+        } catch (error) {
+            item.isSeen = false;
+            console.error('Error marking inventory item seen:', error);
         }
     }
 
@@ -618,11 +746,20 @@ export const useGalleryStore = defineStore('Gallery', () => {
         printUploadNote,
         printCropBorder,
         stickerTable,
+        showVrcStickers,
+        filteredStickerTable,
+        ugcStickerCount,
         instanceStickersCache,
         printTable,
         favoritePrintIds,
         emojiTable,
+        showVrcEmojis,
+        filteredEmojiTable,
+        ugcEmojiCount,
         inventoryTable,
+        inventoryTabTable,
+        inventoryTabLoading,
+        inventoryTabFilters,
         fullscreenImageDialog,
         cachedEmoji,
 
@@ -633,15 +770,18 @@ export const useGalleryStore = defineStore('Gallery', () => {
         inviteImageUpload,
         clearInviteImageUpload,
         refreshStickerTable,
+        setShowVrcStickers,
         trySaveStickerToFile,
         refreshPrintTable,
         refreshPrintFavorites,
         queueSavePrintToFile,
         refreshEmojiTable,
+        setShowVrcEmojis,
         getInventory,
+        refreshInventoryTab,
+        markInventoryItemSeen,
         tryDeleteOldPrints,
         showFullscreenImageDialog,
-        handleStickerAdd,
         handleGalleryImageAdd,
         handleFilesList,
         queueCheckInstanceInventory,

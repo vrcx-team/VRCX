@@ -2431,7 +2431,6 @@
             "clear_errors": "Clear Errors"
         },
         "gallery_icons": {
-            "header": "Manage Photos, Icons, Emojis and Stickers",
             "recommended_image_size": "Recommended image size",
             "gallery": "Photos",
             "icons": "Icons",
@@ -2439,7 +2438,44 @@
             "stickers": "Stickers",
             "prints": "Prints",
             "inventory": "Inventory",
+            "show_vrc_emojis": "Show VRChat emojis",
+            "show_vrc_stickers": "Show VRChat stickers",
+            "upload_drop_hint": "Drop an image here or click to select",
+            "upload_crop": "Crop",
+            "emoji_upload": {
+                "header": "Upload Emoji"
+            },
+            "sticker_upload": {
+                "header": "Upload Sticker"
+            },
+            "print_upload": {
+                "header": "Upload Print"
+            },
+            "emoji_slots": {
+                "header": "Emoji Slots",
+                "save": "Save",
+                "game_running_locked": "Close VRChat to edit emoji slots.",
+                "your_items": "Your emojis",
+                "vrchat_items": "VRChat emojis",
+                "over_limit": "Too many emojis, remove some to save",
+                "saved": "Emoji slots saved",
+                "save_failed": "Failed to save emoji slots",
+                "unknown_item": "Unknown emoji"
+            },
+            "sticker_slots": {
+                "header": "Sticker Slots",
+                "save": "Save",
+                "game_running_locked": "Close VRChat to edit sticker slots.",
+                "your_items": "Your stickers",
+                "vrchat_items": "VRChat stickers",
+                "over_limit": "Too many stickers, remove some to save",
+                "saved": "Sticker slots saved",
+                "save_failed": "Failed to save sticker slots",
+                "unknown_item": "Unknown sticker"
+            },
             "all_types": "All types",
+            "show_archived": "Archived",
+            "new_item": "New",
             "refresh": "Refresh",
             "upload": "Upload",
             "clear": "Clear",
@@ -2448,10 +2484,15 @@
             "emoji_animation_fps": "FPS:",
             "emoji_animation_frame_count": "Frame Count:",
             "emoji_loop_pingpong": "Loop PingPong",
+            "emoji_loop_pingpong_tooltip": "Play the animation forwards then backwards, instead of restarting from the first frame",
             "flipbook_info": "Select a 1024x1024 PNG spritesheet to use as an animated emoji, available frame grid sizes: 4, 16 or 64 (max FPS 64, max frames 64)",
             "note": "Note",
-            "crop_print_border": "Crop Print Border",
+            "crop_print_border": "Auto Crop Print Border",
             "consume_bundle": "Consume",
+            "archive": "Archive",
+            "unarchive": "Unarchive",
+            "archived": "Item archived",
+            "unarchived": "Item unarchived",
             "item": "Item",
             "sticker": "Sticker",
             "drone_skin": "Drone Skin",

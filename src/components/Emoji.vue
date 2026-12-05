@@ -24,8 +24,7 @@
     import { extractFileId, generateEmojiStyle } from '../shared/utils';
     import { useGalleryStore } from '../stores';
 
-    const { getCachedEmoji } = useGalleryStore();
-    const { emojiTable } = useGalleryStore();
+    const galleryStore = useGalleryStore();
 
     const props = defineProps({
         imageUrl: { type: String, default: '' },
@@ -65,14 +64,15 @@
 
     async function update() {
         const fileId = extractFileId(props.imageUrl);
-        for (const emoji of emojiTable) {
-            if (emoji.id === fileId) {
-                image.value = emoji;
-                return;
-            }
+        const tableEntry =
+            galleryStore.emojiTable.find((item) => item.fileId === fileId) ??
+            galleryStore.stickerTable.find((item) => item.fileId === fileId);
+        if (tableEntry) {
+            image.value = tableEntry;
+            return;
         }
         if (!fileId) return;
-        image.value = await getCachedEmoji(fileId);
+        image.value = await galleryStore.getCachedEmoji(fileId);
     }
 
     watch(() => props.imageUrl, update);

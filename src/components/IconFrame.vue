@@ -32,6 +32,7 @@
 
     const props = defineProps({
         iconFrame: { type: String, default: '' },
+        metadata: { type: Object, default: null },
         enabled: { type: Boolean, default: undefined }
     });
 
@@ -69,8 +70,8 @@
     });
 
     watch(
-        () => [props.iconFrame, cachedIconFrames.value.get(props.iconFrame)],
-        ([, frame]) => {
+        () => props.metadata ?? cachedIconFrames.value.get(props.iconFrame)?.metadata,
+        (metadata) => {
             clearIntroTimer();
             baseUrl.value = null;
             mainUrl.value = null;
@@ -78,9 +79,9 @@
             introActive.value = false;
             introDuration.value = null;
 
-            const introAsset = frame?.metadata?.assets.find((asset) => asset.type === 'introAnimation');
-            const mainAsset = frame?.metadata?.assets.find((asset) => asset.type === 'mainAnimation');
-            const baseAsset = frame?.metadata?.assets.find((asset) => asset.type === 'base');
+            const introAsset = metadata?.assets?.find((asset) => asset.type === 'introAnimation');
+            const mainAsset = metadata?.assets?.find((asset) => asset.type === 'mainAnimation');
+            const baseAsset = metadata?.assets?.find((asset) => asset.type === 'base');
 
             baseUrl.value = baseAsset?.url ?? null;
             mainUrl.value = mainAsset?.url ?? null;

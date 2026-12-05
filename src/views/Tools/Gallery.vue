@@ -5,7 +5,7 @@
                 <ArrowLeft />
                 {{ t('nav_tooltip.tools') }}
             </Button>
-            <span class="header">{{ t('dialog.gallery_icons.header') }}</span>
+            <span class="header">{{ t('view.tools.pictures.gallery') }}</span>
         </div>
         <TabsUnderline v-model="activeTab" :items="galleryTabs" :unmount-on-hide="false">
             <template #label-gallery>
@@ -27,14 +27,14 @@
             <template #label-emojis>
                 <span>
                     {{ t('dialog.gallery_icons.emojis') }}
-                    <span class="text-xs ml-[5px]"> {{ emojiTable.length }}/{{ cachedPermissions.maxUserEmoji }} </span>
+                    <span class="text-xs ml-[5px]"> {{ ugcEmojiCount }}/{{ cachedPermissions.maxUserEmoji }} </span>
                 </span>
             </template>
             <template #label-stickers>
                 <span>
                     {{ t('dialog.gallery_icons.stickers') }}
                     <span class="text-xs ml-[5px]">
-                        {{ stickerTable.length }}/{{ cachedPermissions.maxUserStickers }}
+                        {{ ugcStickerCount }}/{{ cachedPermissions.maxUserStickers }}
                     </span>
                 </span>
             </template>
@@ -50,7 +50,7 @@
                 <span>
                     {{ t('dialog.gallery_icons.inventory') }}
                     <span class="text-xs ml-[5px]">
-                        {{ inventoryTable.length }}
+                        {{ inventoryTabTable.length }}
                     </span>
                 </span>
             </template>
@@ -63,8 +63,12 @@
                         @change="onFileChangeGallery"
                         style="display: none" />
                     <ButtonGroup>
-                        <Button variant="outline" size="sm" @click="refreshGalleryTable">
-                            <RefreshCw />
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="galleryDialogGalleryLoading"
+                            @click="refreshGalleryTable">
+                            <RefreshCw :class="{ 'animate-spin': galleryDialogGalleryLoading }" />
                             {{ t('dialog.gallery_icons.refresh') }}
                         </Button>
                         <Button
@@ -77,7 +81,8 @@
                         </Button>
                     </ButtonGroup>
                     <ItemGroup
-                        class="grid gap-3 mt-3"
+                        class="grid gap-3 mt-3 transition-opacity"
+                        :class="{ 'opacity-50 pointer-events-none': galleryDialogGalleryLoading }"
                         style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr))">
                         <Item
                             v-for="image in galleryTable"
@@ -127,8 +132,12 @@
                         @change="onFileChangeVRCPlusIcon"
                         style="display: none" />
                     <ButtonGroup>
-                        <Button variant="outline" size="sm" @click="refreshVRCPlusIconsTable">
-                            <RefreshCw />
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="galleryDialogIconsLoading"
+                            @click="refreshVRCPlusIconsTable">
+                            <RefreshCw :class="{ 'animate-spin': galleryDialogIconsLoading }" />
                             {{ t('dialog.gallery_icons.refresh') }}
                         </Button>
                         <Button
@@ -139,17 +148,14 @@
                             <Upload />
                             {{ t('dialog.gallery_icons.upload') }}
                         </Button>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            :disabled="currentUser.userIcon === currentUser.currentAvatarImageUrl"
-                            @click="setUserIcon('')">
+                        <Button variant="outline" size="sm" :disabled="!currentUser.userIcon" @click="setUserIcon('')">
                             <X />
                             {{ t('dialog.gallery_icons.clear') }}
                         </Button>
                     </ButtonGroup>
                     <ItemGroup
-                        class="grid gap-3 mt-3"
+                        class="grid gap-3 mt-3 transition-opacity"
+                        :class="{ 'opacity-50 pointer-events-none': galleryDialogIconsLoading }"
                         style="grid-template-columns: repeat(auto-fill, minmax(160px, 1fr))">
                         <Item
                             v-for="image in VRCPlusIconsTable"
@@ -199,142 +205,73 @@
             </template>
 
             <template #emojis>
-                <div @dragover.prevent @drop.prevent="handleDropEmoji">
-                    <input
-                        id="EmojiUploadButton"
-                        type="file"
-                        accept="image/*"
-                        @change="onFileChangeEmoji"
-                        style="display: none" />
-                    <div class="flex flex-col gap-2">
-                        <div class="flex items-center gap-2">
-                            <ButtonGroup>
-                                <Button variant="outline" size="sm" @click="refreshEmojiTable">
-                                    <RefreshCw />
-                                    {{ t('dialog.gallery_icons.refresh') }}
-                                </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    :disabled="!isLocalUserVrcPlusSupporter || isUploading"
-                                    @click="displayEmojiUpload">
-                                    <Upload />
-                                    {{ t('dialog.gallery_icons.upload') }}
-                                </Button>
-                            </ButtonGroup>
-                            <div class="flex-1 min-w-0 max-w-120">
-                                <VirtualCombobox
-                                    v-model="emojiAnimationStyle"
-                                    :groups="emojiStylePickerGroups"
-                                    :placeholder="t('dialog.gallery_icons.emoji_animation_styles')"
-                                    :search-placeholder="t('dialog.gallery_icons.emoji_animation_styles')"
-                                    :clearable="false"
-                                    :close-on-select="true">
-                                    <template #item="{ item, selected }">
-                                        <div class="flex w-full items-center gap-2">
-                                            <div class="h-10 w-10 shrink-0 overflow-hidden rounded-sm bg-black/5">
-                                                <img
-                                                    class="h-full w-full object-cover"
-                                                    :src="`${emojiAnimationStyleUrl}${item.fileName}`"
-                                                    loading="lazy" />
-                                            </div>
-                                            <span class="truncate text-sm" v-text="item.label"></span>
-                                            <span v-if="selected" class="ml-auto opacity-70">✓</span>
-                                        </div>
-                                    </template>
-                                </VirtualCombobox>
-                            </div>
-                            <label class="inline-flex items-center gap-2">
-                                <Checkbox v-model="emojiAnimType" />
-                                <span>{{ t('dialog.gallery_icons.emoji_animation_type') }}</span>
-                            </label>
-                        </div>
-                        <div v-if="emojiAnimType" class="flex items-center gap-2">
-                            <Button size="sm" variant="outline" @click="openExternalLink('https://vrcemoji.com')">
-                                {{ t('dialog.gallery_icons.create_animated_emoji') }}
+                <div>
+                    <div class="flex items-center gap-2">
+                        <ButtonGroup>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                :disabled="galleryDialogEmojisLoading"
+                                @click="refreshEmojiTable">
+                                <RefreshCw :class="{ 'animate-spin': galleryDialogEmojisLoading }" />
+                                {{ t('dialog.gallery_icons.refresh') }}
                             </Button>
-                            <span class="text-sm">{{ t('dialog.gallery_icons.emoji_animation_fps') }}</span>
-                            <NumberField
-                                v-model="emojiAnimFps"
-                                :min="1"
-                                :max="64"
-                                :step="1"
-                                :format-options="{ maximumFractionDigits: 0 }"
-                                class="w-28">
-                                <NumberFieldContent>
-                                    <NumberFieldDecrement />
-                                    <NumberFieldInput />
-                                    <NumberFieldIncrement />
-                                </NumberFieldContent>
-                            </NumberField>
-                            <span class="text-sm">{{ t('dialog.gallery_icons.emoji_animation_frame_count') }}</span>
-                            <NumberField
-                                v-model="emojiAnimFrameCount"
-                                :min="2"
-                                :max="64"
-                                :step="1"
-                                :format-options="{ maximumFractionDigits: 0 }"
-                                class="w-28">
-                                <NumberFieldContent>
-                                    <NumberFieldDecrement />
-                                    <NumberFieldInput />
-                                    <NumberFieldIncrement />
-                                </NumberFieldContent>
-                            </NumberField>
-                            <label class="inline-flex items-center gap-2">
-                                <Checkbox v-model="emojiAnimLoopPingPong" />
-                                <span>{{ t('dialog.gallery_icons.emoji_loop_pingpong') }}</span>
-                            </label>
-                        </div>
-                        <span v-if="emojiAnimType" class="basis-full text-sm text-muted-foreground">{{
-                            t('dialog.gallery_icons.flipbook_info')
-                        }}</span>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                :disabled="!isLocalUserVrcPlusSupporter"
+                                @click="openUploadDialog('emoji')">
+                                <Upload />
+                                {{ t('dialog.gallery_icons.upload') }}
+                            </Button>
+                            <Button variant="outline" size="sm" @click="openSlotsDialog('emoji')">
+                                <LayoutGrid />
+                                {{ t('dialog.gallery_icons.emoji_slots.header') }}
+                            </Button>
+                        </ButtonGroup>
+                        <label class="inline-flex items-center gap-2">
+                            <Checkbox :model-value="showVrcEmojis" @update:model-value="setShowVrcEmojis" />
+                            <span>{{ t('dialog.gallery_icons.show_vrc_emojis') }}</span>
+                        </label>
                     </div>
                     <ItemGroup
-                        class="grid gap-3 mt-3"
+                        class="grid gap-3 mt-3 transition-opacity"
+                        :class="{ 'opacity-50 pointer-events-none': galleryDialogEmojisLoading }"
                         style="grid-template-columns: repeat(auto-fill, minmax(160px, 1fr))">
                         <Item
-                            v-for="image in emojiTable"
+                            v-for="image in filteredEmojiTable"
                             :key="image.id"
                             variant="outline"
                             size="sm"
                             class="p-0 x-hover-card hover:bg-accent hover:shadow-sm"
                             as-child>
-                            <div
-                                v-if="
-                                    image.versions &&
-                                    image.versions.length > 0 &&
-                                    image.versions[image.versions.length - 1].file.url
-                                "
-                                class="overflow-hidden">
+                            <div v-if="image.imageUrl" class="overflow-hidden">
                                 <ItemHeader
                                     class="cursor-pointer"
-                                    @click="
-                                        showFullscreenImageDialog(
-                                            image.versions[image.versions.length - 1].file.url,
-                                            getEmojiFileName(image)
-                                        )
-                                    ">
-                                    <Emoji
-                                        :imageUrl="image.versions[image.versions.length - 1].file.url"
-                                        class="aspect-square w-full rounded-t-md" />
+                                    @click="showFullscreenImageDialog(image.imageUrl, getEmojiFileName(image))">
+                                    <Emoji :imageUrl="image.imageUrl" class="aspect-square w-full rounded-t-md" />
                                 </ItemHeader>
                                 <ItemContent class="min-w-0 px-2.5 pt-1.5 pb-0">
                                     <ItemDescription class="text-xs flex items-center gap-1 flex-wrap">
-                                        <span v-if="image.loopStyle === 'pingpong'">
-                                            <RefreshCw class="size-3" />
-                                        </span>
+                                        <TooltipWrapper
+                                            v-if="image.loopStyle === 'pingpong'"
+                                            side="top"
+                                            :content="t('dialog.gallery_icons.emoji_loop_pingpong')">
+                                            <span>
+                                                <RefreshCw class="size-3" />
+                                            </span>
+                                        </TooltipWrapper>
                                         <span>{{ image.animationStyle }}</span>
                                         <span v-if="image.framesOverTime">{{ image.framesOverTime }}fps</span>
                                         <span v-if="image.frames">{{ image.frames }}frames</span>
                                     </ItemDescription>
                                 </ItemContent>
-                                <ItemFooter class="p-2 gap-1">
+                                <ItemFooter v-if="image.isUgc && image.fileId" class="p-2 gap-1">
                                     <Button
                                         size="icon-sm"
                                         variant="ghost"
                                         class="rounded-full text-destructive"
-                                        @click="deleteEmoji(image.id)">
+                                        @click="deleteInventoryImage('emoji', image.fileId)">
                                         <Trash2 />
                                     </Button>
                                 </ItemFooter>
@@ -345,60 +282,64 @@
             </template>
 
             <template #stickers>
-                <div @dragover.prevent @drop.prevent="handleDropSticker">
-                    <input
-                        id="StickerUploadButton"
-                        type="file"
-                        accept="image/*"
-                        @change="onFileChangeSticker"
-                        style="display: none" />
-                    <ButtonGroup>
-                        <Button variant="outline" size="sm" @click="refreshStickerTable">
-                            <RefreshCw />
-                            {{ t('dialog.gallery_icons.refresh') }}
-                        </Button>
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            :disabled="!isLocalUserVrcPlusSupporter || isUploading"
-                            @click="displayStickerUpload">
-                            <Upload />
-                            {{ t('dialog.gallery_icons.upload') }}
-                        </Button>
-                    </ButtonGroup>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <ButtonGroup>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                :disabled="galleryDialogStickersLoading"
+                                @click="refreshStickerTable">
+                                <RefreshCw :class="{ 'animate-spin': galleryDialogStickersLoading }" />
+                                {{ t('dialog.gallery_icons.refresh') }}
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                :disabled="!isLocalUserVrcPlusSupporter"
+                                @click="openUploadDialog('sticker')">
+                                <Upload />
+                                {{ t('dialog.gallery_icons.upload') }}
+                            </Button>
+                            <Button variant="outline" size="sm" @click="openSlotsDialog('sticker')">
+                                <LayoutGrid />
+                                {{ t('dialog.gallery_icons.sticker_slots.header') }}
+                            </Button>
+                        </ButtonGroup>
+                        <label class="inline-flex items-center gap-2">
+                            <Checkbox :model-value="showVrcStickers" @update:model-value="setShowVrcStickers" />
+                            <span>{{ t('dialog.gallery_icons.show_vrc_stickers') }}</span>
+                        </label>
+                    </div>
                     <ItemGroup
-                        class="grid gap-3 mt-3"
+                        class="grid gap-3 mt-3 transition-opacity"
+                        :class="{ 'opacity-50 pointer-events-none': galleryDialogStickersLoading }"
                         style="grid-template-columns: repeat(auto-fill, minmax(160px, 1fr))">
                         <Item
-                            v-for="image in stickerTable"
+                            v-for="image in filteredStickerTable"
                             :key="image.id"
                             variant="outline"
                             size="sm"
                             class="p-0 x-hover-card hover:bg-accent hover:shadow-sm"
                             as-child>
-                            <div
-                                v-if="
-                                    image.versions &&
-                                    image.versions.length > 0 &&
-                                    image.versions[image.versions.length - 1].file.url
-                                "
-                                class="overflow-hidden">
-                                <ItemHeader
-                                    class="cursor-pointer"
-                                    @click="
-                                        showFullscreenImageDialog(image.versions[image.versions.length - 1].file.url)
-                                    ">
+                            <div v-if="image.imageUrl" class="overflow-hidden">
+                                <ItemHeader class="cursor-pointer" @click="showFullscreenImageDialog(image.imageUrl)">
+                                    <Emoji
+                                        v-if="image.frames"
+                                        :imageUrl="image.imageUrl"
+                                        class="aspect-square w-full rounded-t-md" />
                                     <img
-                                        :src="image.versions[image.versions.length - 1].file.url"
+                                        v-else
+                                        :src="image.imageUrl"
                                         loading="lazy"
                                         class="aspect-square w-full rounded-t-md object-cover" />
                                 </ItemHeader>
-                                <ItemFooter class="p-2 gap-1">
+                                <ItemFooter v-if="image.isUgc && image.fileId" class="p-2 gap-1">
                                     <Button
                                         size="icon-sm"
                                         variant="ghost"
                                         class="rounded-full text-destructive"
-                                        @click="deleteSticker(image.id)">
+                                        @click="deleteInventoryImage('sticker', image.fileId)">
                                         <Trash2 />
                                     </Button>
                                 </ItemFooter>
@@ -409,42 +350,28 @@
             </template>
 
             <template #prints>
-                <div @dragover.prevent @drop.prevent="handleDropPrint">
-                    <input
-                        id="PrintUploadButton"
-                        type="file"
-                        accept="image/*"
-                        @change="onFileChangePrint"
-                        style="display: none" />
-                    <div style="display: flex; align-items: center">
-                        <ButtonGroup>
-                            <Button variant="outline" size="sm" @click="refreshPrintTable">
-                                <RefreshCw />
-                                {{ t('dialog.gallery_icons.refresh') }}
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                :disabled="!isLocalUserVrcPlusSupporter || isUploading"
-                                @click="displayPrintUpload">
-                                <Upload />
-                                {{ t('dialog.gallery_icons.upload') }}
-                            </Button>
-                        </ButtonGroup>
-                        <InputGroupTextareaField
-                            v-model="printUploadNote"
-                            :rows="1"
-                            :maxlength="32"
-                            style="margin-left: 8px; width: 300px"
-                            :placeholder="t('dialog.gallery_icons.note')"
-                            input-class="resize-none min-h-0" />
-                        <label class="inline-flex items-center gap-2" style="margin-left: 8px; margin-right: 8px">
-                            <Checkbox v-model="printCropBorder" />
-                            <span>{{ t('dialog.gallery_icons.crop_print_border') }}</span>
-                        </label>
-                    </div>
+                <div>
+                    <ButtonGroup>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="galleryDialogPrintsLoading"
+                            @click="refreshPrintTable">
+                            <RefreshCw :class="{ 'animate-spin': galleryDialogPrintsLoading }" />
+                            {{ t('dialog.gallery_icons.refresh') }}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="!isLocalUserVrcPlusSupporter"
+                            @click="openUploadDialog('print')">
+                            <Upload />
+                            {{ t('dialog.gallery_icons.upload') }}
+                        </Button>
+                    </ButtonGroup>
                     <ItemGroup
-                        class="grid gap-3 mt-3"
+                        class="grid gap-3 mt-3 transition-opacity"
+                        :class="{ 'opacity-50 pointer-events-none': galleryDialogPrintsLoading }"
                         style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr))">
                         <Item
                             v-for="image in printTable"
@@ -515,8 +442,12 @@
                 <div>
                     <div class="flex items-center gap-2 flex-wrap">
                         <ButtonGroup>
-                            <Button variant="outline" size="sm" @click="getInventory">
-                                <RefreshCw />
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                :disabled="inventoryTabLoading"
+                                @click="refreshInventoryTab">
+                                <RefreshCw :class="{ 'animate-spin': inventoryTabLoading }" />
                                 {{ t('dialog.gallery_icons.refresh') }}
                             </Button>
                             <Button variant="outline" size="sm" @click="redeemReward">
@@ -524,37 +455,60 @@
                                 {{ t('dialog.gallery_icons.redeem') }}
                             </Button>
                         </ButtonGroup>
-                        <Select v-model="inventoryTypeFilter">
+                        <Select v-model="inventoryTabFilters.type">
                             <SelectTrigger size="sm" class="w-44">
                                 <SelectValue :placeholder="t('dialog.gallery_icons.all_types')" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
                                     <SelectItem value="all">{{ t('dialog.gallery_icons.all_types') }}</SelectItem>
-                                    <SelectItem v-for="type in inventoryTypeOptions" :key="type" :value="type">
-                                        {{ type }}
+                                    <SelectItem
+                                        v-for="option in inventoryTypeOptions"
+                                        :key="option.value"
+                                        :value="option.value">
+                                        {{ option.label }}
                                     </SelectItem>
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
+                        <label class="inline-flex items-center gap-2">
+                            <Checkbox v-model="inventoryTabFilters.archived" />
+                            <span>{{ t('dialog.gallery_icons.show_archived') }}</span>
+                        </label>
                     </div>
                     <ItemGroup
-                        class="grid gap-3 mt-3"
+                        class="grid gap-3 mt-3 transition-opacity"
+                        :class="{ 'opacity-50 pointer-events-none': inventoryTabLoading }"
                         style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr))">
                         <Item
-                            v-for="item in filteredInventoryTable"
+                            v-for="item in inventoryTabTable"
                             :key="item.id"
                             variant="outline"
                             size="sm"
-                            class="p-0 pb-4 x-hover-card hover:bg-accent hover:shadow-sm"
+                            class="p-0 flex-col flex-nowrap items-stretch x-hover-card hover:bg-accent hover:shadow-sm"
                             as-child>
-                            <div class="overflow-hidden">
-                                <ItemHeader class="cursor-pointer" @click="showFullscreenImageDialog(item.imageUrl)">
-                                    <img
-                                        :src="item.imageUrl"
-                                        loading="lazy"
-                                        class="aspect-square w-full rounded-t-md object-cover" />
-                                </ItemHeader>
+                            <div class="relative overflow-hidden" @mouseenter="markInventoryItemSeen(item)">
+                                <Badge v-if="!item.isSeen" class="absolute top-2 right-2 z-1">
+                                    {{ t('dialog.gallery_icons.new_item') }}
+                                </Badge>
+                                <HoverCard :open-delay="300" :close-delay="0">
+                                    <HoverCardTrigger as-child>
+                                        <ItemHeader
+                                            class="basis-auto cursor-pointer"
+                                            @click="showFullscreenImageDialog(item.imageUrl)">
+                                            <img
+                                                :src="item.imageUrl"
+                                                loading="lazy"
+                                                class="aspect-square w-full rounded-t-md object-cover" />
+                                        </ItemHeader>
+                                    </HoverCardTrigger>
+                                    <HoverCardContent
+                                        v-if="getPreviewCosmetics(item).length"
+                                        side="right"
+                                        class="w-auto overflow-hidden rounded-[15px] p-0">
+                                        <CosmeticPreviewCard :items="getPreviewCosmetics(item)" />
+                                    </HoverCardContent>
+                                </HoverCard>
                                 <ItemContent class="min-w-0 px-2.5 pt-1.5 pb-0">
                                     <ItemTitle class="truncate text-sm">
                                         {{ item.name }}
@@ -569,9 +523,30 @@
                                         item.itemTypeLabel || item.itemType
                                     }}</ItemDescription>
                                 </ItemContent>
-                                <ItemFooter v-if="item.itemType === 'bundle'" class="p-2">
-                                    <Button size="sm" @click="consumeInventoryBundle(item.id)">
+                                <ItemFooter class="basis-auto p-2 gap-1">
+                                    <Button
+                                        v-if="item.itemType === 'bundle'"
+                                        size="sm"
+                                        @click="consumeInventoryBundle(item.id)">
                                         {{ t('dialog.gallery_icons.consume_bundle') }}
+                                    </Button>
+                                    <Button
+                                        v-if="item.isArchived"
+                                        size="icon-sm"
+                                        variant="ghost"
+                                        class="ml-auto rounded-full"
+                                        :title="t('dialog.gallery_icons.unarchive')"
+                                        @click="setInventoryItemArchived(item, false)">
+                                        <ArchiveRestore />
+                                    </Button>
+                                    <Button
+                                        v-else-if="!item.isGlobal"
+                                        size="icon-sm"
+                                        variant="ghost"
+                                        class="ml-auto rounded-full text-destructive"
+                                        :title="t('dialog.gallery_icons.archive')"
+                                        @click="setInventoryItemArchived(item, true)">
+                                        <Trash2 />
                                     </Button>
                                 </ItemFooter>
                             </div>
@@ -588,26 +563,34 @@
             :file="cropDialogFile"
             @update:open="cropDialogOpen = $event"
             @confirm="onCropConfirm" />
+
+        <ItemSlotsDialog v-model:open="slotsDialog.open" :kind="slotsDialog.kind" />
+        <GalleryImageUploadDialog v-model:open="uploadDialog.open" :kind="uploadDialog.kind" />
     </div>
 </template>
 
 <script setup>
-    import { ArrowLeft, Check, Gift, RefreshCw, Trash2, Upload, X, Star } from 'lucide-vue-next';
     import {
-        NumberField,
-        NumberFieldContent,
-        NumberFieldDecrement,
-        NumberFieldIncrement,
-        NumberFieldInput
-    } from '@/components/ui/number-field';
+        ArchiveRestore,
+        ArrowLeft,
+        Check,
+        Gift,
+        LayoutGrid,
+        RefreshCw,
+        Trash2,
+        Upload,
+        X,
+        Star
+    } from 'lucide-vue-next';
     import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
+    import { Badge } from '@/components/ui/badge';
     import { ButtonGroup } from '@/components/ui/button-group';
     import { Checkbox } from '@/components/ui/checkbox';
-    import { InputGroupTextareaField } from '@/components/ui/input-group';
+    import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { TabsUnderline } from '@/components/ui/tabs';
-    import { VirtualCombobox } from '@/components/ui/virtual-combobox';
+    import { TooltipWrapper } from '@/components/ui/tooltip';
     import {
         Item,
         ItemContent,
@@ -622,21 +605,18 @@
     import { useI18n } from 'vue-i18n';
     import { useRoute, useRouter } from 'vue-router';
 
-    import {
-        extractFileId,
-        formatDateFilter,
-        getEmojiFileName,
-        getPrintFileName,
-        openExternalLink
-    } from '../../shared/utils';
+    import { extractFileId, formatDateFilter, getEmojiFileName, getPrintFileName } from '../../shared/utils';
     import { inventoryRequest, miscRequest, userRequest, vrcPlusIconRequest, vrcPlusImageRequest } from '../../api';
     import { useAdvancedSettingsStore, useAuthStore, useGalleryStore, useModalStore, useUserStore } from '../../stores';
     import { readFileAsBase64, withUploadTimeout } from '../../shared/utils/imageUpload';
     import { handleImageUploadInput } from '../../coordinators/imageUploadCoordinator';
-    import { emojiAnimationStyleList, emojiAnimationStyleUrl } from '../../shared/constants';
     import { AppDebug } from '../../services/appConfig';
+    import { useCosmeticPreview } from '../../composables/useCosmeticPreview';
 
+    import CosmeticPreviewCard from '../../components/CosmeticPreviewCard.vue';
     import Emoji from '../../components/Emoji.vue';
+    import GalleryImageUploadDialog from './dialogs/GalleryImageUploadDialog.vue';
+    import ItemSlotsDialog from './dialogs/ItemSlotsDialog/ItemSlotsDialog.vue';
     import ImageCropDialog from '../../components/dialogs/ImageCropDialog.vue';
     import { database } from '../../services/database';
 
@@ -659,24 +639,38 @@
         galleryTable,
         galleryDialogVisible,
         VRCPlusIconsTable,
-        printUploadNote,
-        printCropBorder,
         stickerTable,
+        showVrcStickers,
+        filteredStickerTable,
+        ugcStickerCount,
         printTable,
         favoritePrintIds,
         emojiTable,
-        inventoryTable
+        filteredEmojiTable,
+        ugcEmojiCount,
+        showVrcEmojis,
+        inventoryTabTable,
+        inventoryTabLoading,
+        galleryDialogGalleryLoading,
+        galleryDialogIconsLoading,
+        galleryDialogEmojisLoading,
+        galleryDialogStickersLoading,
+        galleryDialogPrintsLoading,
+        inventoryTabFilters
     } = storeToRefs(useGalleryStore());
     const {
         loadGalleryData,
         refreshGalleryTable,
         refreshVRCPlusIconsTable,
         refreshStickerTable,
+        setShowVrcStickers,
         refreshPrintTable,
         refreshPrintFavorites,
         refreshEmojiTable,
+        setShowVrcEmojis,
         getInventory,
-        handleStickerAdd,
+        refreshInventoryTab,
+        markInventoryItemSeen,
         handleGalleryImageAdd
     } = useGalleryStore();
 
@@ -693,47 +687,24 @@
         { value: 'inventory', label: t('dialog.gallery_icons.inventory') }
     ]);
 
-    const emojiAnimFps = ref(15);
-    const emojiAnimFrameCount = ref(4);
-    const emojiAnimType = ref(false);
-    const emojiAnimationStyle = ref('Stop');
-    const emojiAnimLoopPingPong = ref(false);
-    const inventoryTypeFilter = ref('all');
+    const { getPreviewCosmetics } = useCosmeticPreview();
 
-    const emojiStylePickerGroups = computed(() => [
-        {
-            key: 'emojiAnimationStyles',
-            label: t('dialog.gallery_icons.emoji_animation_styles'),
-            items: Object.entries(emojiAnimationStyleList).map(([styleName, fileName]) => ({
-                value: styleName,
-                label: styleName,
-                search: styleName,
-                fileName
-            }))
-        }
-    ]);
+    const slotsDialog = ref({ open: false, kind: 'emoji' });
+    const uploadDialog = ref({ open: false, kind: 'emoji' });
 
     const pendingUploads = ref(0);
     const isUploading = computed(() => pendingUploads.value > 0);
 
     const inventoryTypeOptions = computed(() => {
-        const optionsByType = new Set();
-        for (const item of inventoryTable.value) {
-            if (optionsByType.has(item.itemTypeLabel)) {
-                continue;
+        const labelsByType = new Map();
+        for (const item of currentUserInventory.value.values()) {
+            if (item.itemType && !labelsByType.has(item.itemType)) {
+                labelsByType.set(item.itemType, item.itemTypeLabel || item.itemType);
             }
-            optionsByType.add(item.itemTypeLabel);
         }
-        return Array.from(optionsByType.values()).sort((a, b) => a.localeCompare(b));
-    });
-
-    const filteredInventoryTable = computed(() => {
-        const selectedType = inventoryTypeFilter.value;
-        if (selectedType === 'all') {
-            return inventoryTable.value;
-        }
-
-        return inventoryTable.value.filter((item) => item.itemTypeLabel === selectedType);
+        return Array.from(labelsByType, ([value, label]) => ({ value, label })).sort((a, b) =>
+            a.label.localeCompare(b.label)
+        );
     });
 
     const cropDialogOpen = ref(false);
@@ -975,147 +946,27 @@
     }
 
     /**
-     * @param fileName
+     * @param {'emoji' | 'sticker'} kind
      */
-    function parseEmojiFileName(fileName) {
-        // remove file extension
-        fileName = fileName.replace(/\.[^/.]+$/, '');
-        const array = fileName.split('_');
-        for (let i = 0; i < array.length; ++i) {
-            const value = array[i];
-            if (value.endsWith('animationStyle')) {
-                emojiAnimType.value = false;
-                emojiAnimationStyle.value = value.replace('animationStyle', '').toLowerCase();
-            }
-            if (value.endsWith('frames')) {
-                emojiAnimType.value = true;
-                emojiAnimFrameCount.value = parseInt(value.replace('frames', ''));
-            }
-            if (value.endsWith('fps')) {
-                emojiAnimFps.value = parseInt(value.replace('fps', ''));
-            }
-            if (value.endsWith('loopStyle')) {
-                emojiAnimLoopPingPong.value = value.replace('loopStyle', '').toLowerCase();
-            }
-        }
-    }
-
-    async function uploadEmoji(base64Body) {
-        /** @type {Omit<NonNullable<import('vrchat').UploadImage['body']>, 'file'>} */
-        const params = {
-            tag: emojiAnimType.value ? 'emojianimated' : 'emoji',
-            animationStyle: /** @type {import('vrchat').ImageAnimationStyle} */ (
-                emojiAnimationStyle.value.toLowerCase()
-            ),
-            maskTag: 'square'
-        };
-        if (emojiAnimType.value) {
-            params.frames = emojiAnimFrameCount.value;
-            params.framesOverTime = emojiAnimFps.value;
-        }
-        if (emojiAnimLoopPingPong.value) {
-            params.loopStyle = 'pingpong';
-        }
-        const args = await vrcPlusImageRequest.uploadEmoji(base64Body, params);
-        if (emojiTable.value.length > 0) {
-            emojiTable.value.unshift(args.json);
-        }
+    function openSlotsDialog(kind) {
+        slotsDialog.value = { open: true, kind };
     }
 
     /**
-     * @param e
+     * @param {'emoji' | 'sticker' | 'print'} kind
      */
-    function onFileChangeEmoji(e) {
-        openImageUploadFlow(e, {
-            inputSelector: '#EmojiUploadButton',
-            aspectRatio: 1 / 1,
-            beforeCrop: (file) => {
-                // set Emoji settings from fileName
-                parseEmojiFileName(file.name);
-            },
-            upload: async ({ base64Body }) => {
-                await uploadEmoji(base64Body);
-            }
-        });
-    }
-
-    function displayEmojiUpload() {
-        triggerFileInput('EmojiUploadButton');
+    function openUploadDialog(kind) {
+        uploadDialog.value = { open: true, kind };
     }
 
     /**
-     * @param fileId
+     * @param {'emoji' | 'sticker'} kind
+     * @param {string} fileId
      */
-    function deleteEmoji(fileId) {
-        deleteFileAndRemove(fileId, emojiTable.value);
-    }
-
-    async function uploadSticker(base64Body) {
-        /** @type {Omit<NonNullable<import('vrchat').UploadImage['body']>, 'file'>} */
-        const params = {
-            tag: 'sticker',
-            maskTag: 'square'
-        };
-        const args = await vrcPlusImageRequest.uploadSticker(base64Body, params);
-        handleStickerAdd(args);
-    }
-
-    /**
-     * @param e
-     */
-    function onFileChangeSticker(e) {
-        openImageUploadFlow(e, {
-            inputSelector: '#StickerUploadButton',
-            aspectRatio: 1 / 1,
-            upload: async ({ base64Body }) => {
-                await uploadSticker(base64Body);
-            }
-        });
-    }
-
-    function displayStickerUpload() {
-        triggerFileInput('StickerUploadButton');
-    }
-
-    /**
-     * @param fileId
-     */
-    function deleteSticker(fileId) {
-        deleteFileAndRemove(fileId, stickerTable.value);
-    }
-
-    async function uploadPrint(base64Body, date) {
-        const timestamp = date.toISOString().slice(0, 19);
-        const params = {
-            note: printUploadNote.value,
-            // worldId: '',
-            timestamp
-        };
-        const cropWhiteBorder = printCropBorder.value;
-        const args = await vrcPlusImageRequest.uploadPrint(base64Body, cropWhiteBorder, params);
-        if (printTable.value.length > 0) {
-            printTable.value.unshift(args.json);
-        }
-    }
-
-    /**
-     * @param e
-     */
-    function onFileChangePrint(e) {
-        openImageUploadFlow(e, {
-            inputSelector: '#PrintUploadButton',
-            aspectRatio: 16 / 9,
-            upload: async ({ base64Body }) => {
-                // why the fuck isn't this UTC
-                const date = new Date();
-                date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-                await uploadPrint(base64Body, date);
-            }
-        });
-    }
-
-    function displayPrintUpload() {
-        triggerFileInput('PrintUploadButton');
+    async function deleteInventoryImage(kind, fileId) {
+        await miscRequest.deleteFile(fileId);
+        const table = kind === 'emoji' ? emojiTable : stickerTable;
+        table.value = table.value.filter((entry) => entry.fileId !== fileId);
     }
 
     /**
@@ -1159,31 +1010,6 @@
         }
     }
 
-    async function handleDropEmoji(event) {
-        event.preventDefault();
-        for (const file of event.dataTransfer.files) {
-            const b64str = await readFileToBase64Str(file);
-            await uploadEmoji(b64str);
-        }
-    }
-
-    async function handleDropSticker(event) {
-        event.preventDefault();
-        for (const file of event.dataTransfer.files) {
-            const b64str = await readFileToBase64Str(file);
-            await uploadSticker(b64str);
-        }
-    }
-
-    async function handleDropPrint(event) {
-        event.preventDefault();
-        for (const file of event.dataTransfer.files) {
-            const b64str = await readFileToBase64Str(file);
-            const fileDate = file.lastModifiedDate ?? new Date();
-            await uploadPrint(b64str, fileDate);
-        }
-    }
-
     function readFileAsDataUrlAsync(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
@@ -1210,15 +1036,9 @@
                 inventoryId
             });
             currentUserInventory.value.delete(inventoryId);
-            const array = inventoryTable.value;
-            const { length } = array;
-            for (let i = 0; i < length; ++i) {
-                if (inventoryId === array[i].id) {
-                    array.splice(i, 1);
-                    break;
-                }
-            }
+            removeItemById(inventoryTabTable.value, inventoryId);
             getInventory();
+            refreshInventoryTab();
         } catch (error) {
             console.error('Error consuming inventory bundle:', error);
         }
@@ -1226,6 +1046,17 @@
         // errors: []
         // inventoryItems : []
         // inventoryItemsCreated: 0
+    }
+
+    async function setInventoryItemArchived(item, archived) {
+        try {
+            const request = archived ? inventoryRequest.archiveItem : inventoryRequest.unArchiveItem;
+            await request({ inventoryId: item.id });
+            removeItemById(inventoryTabTable.value, item.id);
+            toast.success(t(archived ? 'dialog.gallery_icons.archived' : 'dialog.gallery_icons.unarchived'));
+        } catch (error) {
+            console.error('Error archiving inventory item:', error);
+        }
     }
 
     async function redeemReward() {
@@ -1246,6 +1077,7 @@
                         .then((args) => {
                             toast.success(t('prompt.redeem.success'));
                             getInventory();
+                            refreshInventoryTab();
                             return args;
                         })
                         .catch((error) => {

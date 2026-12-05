@@ -1,5 +1,8 @@
 <template>
-    <div v-if="displayVRCProfileCosmetics" v-bind="$attrs" class="absolute right-0 top-[105px] h-[50px] w-full">
+    <div
+        v-if="typeof enabled !== 'undefined' ? enabled : displayVRCProfileCosmetics"
+        v-bind="$attrs"
+        class="absolute right-0 top-[105px] h-[50px] w-full">
         <div class="absolute inset-0 rounded-b-lg" :style="nameplateStyle"></div>
         <img
             v-if="mainUrl"
@@ -29,7 +32,9 @@
     defineOptions({ inheritAttrs: false });
 
     const props = defineProps({
-        nameplateEffect: { type: String, default: '' }
+        nameplateEffect: { type: String, default: '' },
+        metadata: { type: Object, default: null },
+        enabled: { type: Boolean, default: undefined }
     });
 
     const { cachedNameplateEffects, currentUserClientConfig } = storeToRefs(useUserStore());
@@ -67,8 +72,8 @@
     });
 
     watch(
-        () => [props.nameplateEffect, cachedNameplateEffects.value.get(props.nameplateEffect)],
-        ([, effect]) => {
+        () => props.metadata ?? cachedNameplateEffects.value.get(props.nameplateEffect)?.metadata,
+        (metadata) => {
             clearIntroTimer();
             baseUrl.value = null;
             mainUrl.value = null;
@@ -76,9 +81,9 @@
             introActive.value = false;
             introDuration.value = null;
 
-            const introAsset = effect?.metadata?.assets.find((asset) => asset.type === 'introAnimation');
-            const mainAsset = effect?.metadata?.assets.find((asset) => asset.type === 'mainAnimation');
-            const baseAsset = effect?.metadata?.assets.find((asset) => asset.type === 'base');
+            const introAsset = metadata?.assets?.find((asset) => asset.type === 'introAnimation');
+            const mainAsset = metadata?.assets?.find((asset) => asset.type === 'mainAnimation');
+            const baseAsset = metadata?.assets?.find((asset) => asset.type === 'base');
 
             baseUrl.value = baseAsset?.url ?? null;
             mainUrl.value = mainAsset?.url ?? null;
@@ -88,8 +93,8 @@
                 introActive.value = true;
             }
 
-            const gradientStart = effect?.metadata?.gradientStart;
-            const gradientEnd = effect?.metadata?.gradientEnd;
+            const gradientStart = metadata?.gradientStart;
+            const gradientEnd = metadata?.gradientEnd;
             nameplateStyle.value =
                 gradientStart && gradientEnd
                     ? { backgroundImage: `linear-gradient(90deg, #${gradientStart}, #${gradientEnd})` }

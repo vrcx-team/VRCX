@@ -91,21 +91,33 @@
                                             t('view.tools.marketplace.days_left', { days: getListingDaysLeft(listing) })
                                         }}
                                     </Badge>
-                                    <img
+                                    <HoverCard
                                         v-if="listing.imageUrl || listing.imageId"
-                                        :src="listing.imageUrl || getFileImageUrl(listing.imageId)"
-                                        :alt="listing.displayName"
-                                        loading="lazy"
-                                        class="aspect-square w-full cursor-pointer rounded-lg object-cover"
-                                        @click="
-                                            showFullscreenImageDialog(
-                                                listing.imageUrl || getFileImageUrl(listing.imageId)
-                                            )
-                                        " />
+                                        :open-delay="300"
+                                        :close-delay="0">
+                                        <HoverCardTrigger as-child>
+                                            <img
+                                                :src="listing.imageUrl || getFileImageUrl(listing.imageId)"
+                                                :alt="listing.displayName"
+                                                loading="lazy"
+                                                class="aspect-square w-full cursor-pointer rounded-lg object-cover"
+                                                @click="
+                                                    showFullscreenImageDialog(
+                                                        listing.imageUrl || getFileImageUrl(listing.imageId)
+                                                    )
+                                                " />
+                                        </HoverCardTrigger>
+                                        <HoverCardContent
+                                            v-if="getListingCosmetics(listing).length"
+                                            side="right"
+                                            class="w-auto overflow-hidden rounded-[15px] p-0">
+                                            <CosmeticPreviewCard :items="getListingCosmetics(listing)" />
+                                        </HoverCardContent>
+                                    </HoverCard>
                                 </ItemHeader>
                                 <ItemContent class="min-w-0">
                                     <TooltipWrapper side="top" :content="listing.description" content-class="max-w-80">
-                                        <ItemTitle class="truncate w-auto">{{ listing.displayName }}</ItemTitle>
+                                        <ItemTitle class="line-clamp-2 w-auto break-words">{{ listing.displayName }}</ItemTitle>
                                     </TooltipWrapper>
                                     <ItemDescription class="line-clamp-1 text-xs">
                                         {{ listing.subtitle }}
@@ -147,6 +159,7 @@
     import { Badge } from '@/components/ui/badge';
     import { Button } from '@/components/ui/button';
     import { DataTableEmpty } from '@/components/ui/data-table';
+    import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
     import { InputGroupSearch } from '@/components/ui/input-group';
     import { Item, ItemContent, ItemDescription, ItemGroup, ItemHeader, ItemTitle } from '@/components/ui/item';
     import { Spinner } from '@/components/ui/spinner';
@@ -155,6 +168,8 @@
     import { commaNumber } from '@/shared/utils';
     import { useGalleryStore, useUserStore } from '@/stores';
     import { useStoreShelves } from './composables/useStoreShelves';
+
+    import CosmeticPreviewCard from '@/components/CosmeticPreviewCard.vue';
 
     const { t } = useI18n();
     const router = useRouter();
@@ -168,6 +183,7 @@
         purchasingListingId,
         getStoreShelves,
         isListingOwned,
+        getListingCosmetics,
         canPurchaseListing,
         purchaseListing
     } = useStoreShelves();
