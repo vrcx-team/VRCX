@@ -46,6 +46,7 @@ import type {
     GroupGallery,
     GroupGalleryImage,
     GroupMember,
+    GroupNameplate,
     GroupPermission,
     GroupPost,
     GroupRole,
@@ -72,9 +73,10 @@ import type {
     UpdateGroupRepresentation,
     UpdateGroupRequest,
     UpdateGroupRoleRequest,
+    UploadGroupNameplateImageRequest,
     UserAllGroupPermissions
 } from 'vrchat';
-import type { GroupNameplateImageRequest, Json, VrcxGroup } from '../types/vrcx';
+import type { Json, VrcxGroup } from '../types/vrcx';
 import { useUserStore } from '../stores';
 import { applyGroup } from '../coordinators/groupCoordinator';
 import { queryClient } from '../queries';
@@ -1106,10 +1108,11 @@ const groupReq = {
     uploadGroupNameplateImage(
         imageData: string,
         groupId: string,
-        params: GroupNameplateImageRequest
+        params: Omit<UploadGroupNameplateImageRequest, 'file'>
     ): Promise<{
-        json: Json<Group>;
-        params: GroupNameplateImageRequest;
+        json: Json<GroupNameplate>;
+        params: Omit<UploadGroupNameplateImageRequest, 'file'>;
+        ref: VrcxGroup;
     }> {
         return request(`groups/${groupId}/nameplate/image`, {
             uploadImage: true,
@@ -1119,7 +1122,8 @@ const groupReq = {
         }).then((json) => {
             const args = {
                 json,
-                params
+                params,
+                ref: applyGroup({ id: groupId, ...json })
             };
             refetchActiveGroupScope(groupId);
             return args;

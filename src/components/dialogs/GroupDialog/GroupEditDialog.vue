@@ -542,7 +542,7 @@
         });
         try {
             const args = await uploadPromise;
-            const group = applyGroup(args.json);
+            const group = args.ref;
             D.nameplateUrl = group.nameplateUrl ?? '';
             D.nameplateAnchor = group.nameplateAnchor ?? D.nameplateAnchor;
         } catch (error) {

@@ -24,6 +24,7 @@ export function createDefaultWorldRef(json) {
         version: 0,
         favorites: 0,
         created_at: '',
+        major_updated_at: '',
         updated_at: '',
         publicationDate: '',
         labsPublicationDate: '',

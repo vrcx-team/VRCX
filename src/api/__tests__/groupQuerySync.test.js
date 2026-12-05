@@ -69,4 +69,21 @@ describe('group query sync', () => {
         expect(mockRequest).toHaveBeenCalledWith('groups/grp_1/transfer', { method: 'DELETE' });
         expect(mockApplyGroup).toHaveBeenCalledWith({ id: 'grp_1', transferTargetId: null });
     });
+
+    test('uploadGroupNameplateImage applies the nameplate to its group', async () => {
+        mockRequest.mockResolvedValue({
+            nameplateAnchor: 'anchored',
+            nameplateId: 'file_1',
+            nameplateUrl: 'https://api.vrchat.cloud/api/1/file/file_1/1/file'
+        });
+
+        await groupRequest.uploadGroupNameplateImage('aW1hZ2U=', 'grp_1', { nameplateAnchor: 'anchored' });
+
+        expect(mockApplyGroup).toHaveBeenCalledWith({
+            id: 'grp_1',
+            nameplateAnchor: 'anchored',
+            nameplateId: 'file_1',
+            nameplateUrl: 'https://api.vrchat.cloud/api/1/file/file_1/1/file'
+        });
+    });
 });

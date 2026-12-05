@@ -35,6 +35,7 @@ export function createDefaultAvatarRef(json) {
         unityPackageUrl: '',
         unityPackageUrlObject: {},
         unityPackages: [],
+        major_updated_at: '',
         updated_at: '',
         version: 0,
         ...json
