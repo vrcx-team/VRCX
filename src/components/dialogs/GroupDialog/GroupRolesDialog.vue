@@ -13,7 +13,10 @@
         <div class="flex-1 min-h-0 flex gap-4 mt-2">
             <div class="w-80 shrink-0 flex flex-col min-h-0 border-r pr-4">
                 <div class="flex items-center gap-2 mb-2">
-                    <Button size="sm" :disabled="!canManage || groupRolesDialog.loading" @click="newRole">
+                    <Button
+                        size="sm"
+                        :disabled="!canManage || groupRolesDialog.loading || isAtMaxRoles"
+                        @click="newRole">
                         <Plus />
                         {{ t('dialog.group_roles.new_role') }}
                     </Button>
@@ -280,7 +283,7 @@
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
 
-    import { useGroupStore, useModalStore, useUserStore } from '../../../stores';
+    import { useAuthStore, useGroupStore, useModalStore, useUserStore } from '../../../stores';
     import { groupRequest } from '../../../api';
     import { hasGroupPermission } from '../../../shared/utils';
     import { loadGroupRolesDialogRoles } from '../../../coordinators/groupCoordinator';
@@ -291,6 +294,7 @@
     const modalStore = useModalStore();
     const { groupRolesDialog } = storeToRefs(useGroupStore());
     const { currentUser } = storeToRefs(useUserStore());
+    const { cachedConfig } = storeToRefs(useAuthStore());
 
     const form = ref(createBlankForm());
     const listKey = ref(0);
@@ -311,6 +315,8 @@
     );
 
     const canManage = computed(() => hasGroupPermission(groupRolesDialog.value.groupRef, 'group-roles-manage'));
+    const maxRoles = computed(() => Number(cachedConfig.value?.constants?.GROUPS?.MAX_ROLES ?? 50));
+    const isAtMaxRoles = computed(() => groupRolesDialog.value.roles.length >= maxRoles.value);
     const canAssignRoles = computed(() => hasGroupPermission(groupRolesDialog.value.groupRef, 'group-roles-assign'));
     const canManageDefaultRole = computed(() =>
         hasGroupPermission(groupRolesDialog.value.groupRef, 'group-default-role-manage')

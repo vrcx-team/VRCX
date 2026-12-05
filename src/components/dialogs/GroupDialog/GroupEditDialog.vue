@@ -191,7 +191,7 @@
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    :disabled="groupEditDialog.loading || groupEditDialog.links.length >= 3"
+                                    :disabled="groupEditDialog.loading || groupEditDialog.links.length >= maxLinks"
                                     @click="groupEditDialog.links.push('')">
                                     {{ t('dialog.group_edit.add_link') }}
                                 </Button>
@@ -320,6 +320,10 @@
     const { t } = useI18n();
     const { groupEditDialog } = storeToRefs(useGroupStore());
     const { subsetOfLanguages } = storeToRefs(useUserStore());
+    const { cachedConfig } = storeToRefs(useAuthStore());
+
+    const maxLinks = computed(() => Number(cachedConfig.value?.constants?.GROUPS?.MAX_LINKS ?? 3));
+    const maxLanguages = computed(() => Number(cachedConfig.value?.constants?.GROUPS?.MAX_LANGUAGES ?? 3));
 
     const galleryImages = {
         banner: { id: 'bannerId', url: 'bannerUrl', isIcon: false },
@@ -404,7 +408,7 @@
     }
 
     function handleLanguagesChange(value) {
-        groupEditDialog.value.languages = Array.isArray(value) ? value.slice(0, 3) : [];
+        groupEditDialog.value.languages = Array.isArray(value) ? value.slice(0, maxLanguages.value) : [];
     }
 
     function showGallerySelectDialog(target) {
@@ -472,7 +476,7 @@
                 args = await groupRequest.editGroup({
                     id: D.groupId,
                     ...commonParams,
-                    languages: D.languages.slice(0, 3),
+                    languages: D.languages.slice(0, maxLanguages.value),
                     rules: D.rules.trim(),
                     links: D.links.map((link) => link.trim()).filter(Boolean),
                     allowGroupJoinPrompt: D.allowGroupJoinPrompt
