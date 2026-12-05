@@ -1,28 +1,56 @@
 <template>
     <div class="x-container flex flex-col overflow-hidden">
-        <div class="shrink-0 mb-2 flex min-w-0 items-start gap-2">
-            <Tabs
-                v-if="shelves.length"
-                :model-value="isEventShelfActive ? '' : activeShelfId"
-                class="min-w-0 flex-1"
-                @update:modelValue="selectShelf">
-                <TabsList class="h-auto max-w-full flex-wrap justify-start">
-                    <TabsTrigger
+        <div class="shrink-0 mb-2 flex min-w-0 items-center gap-2">
+            <div v-if="shelves.length" class="flex min-w-0 flex-1 items-center gap-1">
+                <Button
+                    v-if="hasShelfOverflow"
+                    variant="ghost"
+                    size="icon-sm"
+                    class="shrink-0 rounded-full text-muted-foreground disabled:text-muted-foreground/30"
+                    :aria-label="t('common.tabs.scroll_left')"
+                    :disabled="!canScrollLeft"
+                    @click="scrollShelves(-1)">
+                    <ChevronLeft />
+                </Button>
+                <div
+                    ref="shelfScroller"
+                    role="group"
+                    class="flex min-w-0 flex-1 gap-1.5 overflow-x-auto scrollbar-none"
+                    :style="shelfFadeStyle"
+                    @wheel="onShelfWheel"
+                    @scroll="updateShelfFades">
+                    <Button
                         v-for="entry in instanceShelves"
                         :key="entry.shelf.id"
-                        :value="entry.shelf.id"
-                        class="flex-none">
-                        {{ entry.shelf.data.title }}
-                    </TabsTrigger>
-                </TabsList>
-            </Tabs>
+                        size="sm"
+                        :variant="activeShelfId === entry.shelf.id ? 'default' : 'outline'"
+                        :aria-pressed="activeShelfId === entry.shelf.id"
+                        class="h-7 shrink-0 rounded-full px-3"
+                        :class="{ 'border border-transparent': activeShelfId === entry.shelf.id }"
+                        @click="selectShelf(entry.shelf.id)">
+                        {{ entry.shelf.data.title.trim() }}
+                    </Button>
+                </div>
+                <Button
+                    v-if="hasShelfOverflow"
+                    variant="ghost"
+                    size="icon-sm"
+                    class="shrink-0 rounded-full text-muted-foreground disabled:text-muted-foreground/30"
+                    :aria-label="t('common.tabs.scroll_right')"
+                    :disabled="!canScrollRight"
+                    @click="scrollShelves(1)">
+                    <ChevronRight />
+                </Button>
+            </div>
             <span v-else class="header flex-1 ml-2">{{ t('nav_tooltip.explore_instances') }}</span>
             <Button
                 v-for="entry in eventShelves"
                 :key="entry.shelf.id"
                 size="sm"
                 :variant="activeShelfId === entry.shelf.id ? 'default' : 'outline'"
-                class="shrink-0"
+                :aria-pressed="activeShelfId === entry.shelf.id"
+                class="h-7 shrink-0 rounded-full px-3"
+                :class="{ 'border border-transparent': activeShelfId === entry.shelf.id }"
                 @click="selectShelf(entry.shelf.id)">
                 <CalendarClock />
                 {{ entry.shelf.data.title.trim() }}
@@ -88,14 +116,14 @@
 </template>
 
 <script setup>
-    import { computed, onActivated, onMounted } from 'vue';
-    import { CalendarClock, RefreshCw } from 'lucide-vue-next';
+    import { computed, nextTick, onActivated, onMounted, onUpdated, ref, watch } from 'vue';
+    import { useResizeObserver } from '@vueuse/core';
+    import { CalendarClock, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-vue-next';
     import { useI18n } from 'vue-i18n';
 
     import { Button } from '@/components/ui/button';
     import { DataTableEmpty } from '@/components/ui/data-table';
     import { Spinner } from '@/components/ui/spinner';
-    import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
     import { TooltipWrapper } from '@/components/ui/tooltip';
     import ExploreEvents from './components/ExploreEvents.vue';
     import ExploreInstanceCard from './components/ExploreInstanceCard.vue';
@@ -119,6 +147,59 @@
     } = useExploreInstances();
 
     const isEventShelfActive = computed(() => eventShelves.value.some((entry) => entry === activeShelf.value));
+
+    const shelfScroller = ref(null);
+    const canScrollLeft = ref(false);
+    const canScrollRight = ref(false);
+    const hasShelfOverflow = computed(() => canScrollLeft.value || canScrollRight.value);
+
+    const shelfFadeStyle = computed(() => {
+        if (!hasShelfOverflow.value) {
+            return null;
+        }
+        const left = canScrollLeft.value ? 'transparent, black 2rem' : 'black';
+        const right = canScrollRight.value ? 'black calc(100% - 2rem), transparent' : 'black';
+        return { maskImage: `linear-gradient(to right, ${left}, ${right})` };
+    });
+
+    function updateShelfFades() {
+        const el = shelfScroller.value;
+        if (!el) {
+            return;
+        }
+        canScrollLeft.value = el.scrollLeft > 0;
+        canScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    }
+
+    function onShelfWheel(event) {
+        const el = shelfScroller.value;
+        if (!el || el.scrollWidth <= el.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+            return;
+        }
+        event.preventDefault();
+        el.scrollLeft += event.deltaY;
+    }
+
+    function scrollShelves(direction) {
+        const el = shelfScroller.value;
+        el?.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: 'smooth' });
+    }
+
+    function scrollActiveShelfIntoView() {
+        shelfScroller.value
+            ?.querySelector('[aria-pressed="true"]')
+            ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    }
+
+    useResizeObserver(shelfScroller, updateShelfFades);
+    onUpdated(updateShelfFades);
+
+    watch(
+        () => shelves.value.length,
+        () => nextTick(updateShelfFades)
+    );
+
+    watch(activeShelfId, () => nextTick(scrollActiveShelfIntoView));
 
     function ensureLoaded() {
         if (!hasLoaded.value && !isLoading.value) {
