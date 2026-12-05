@@ -265,6 +265,18 @@
                                 </div>
                             </div>
                             <div
+                                v-else-if="feed.type === 'Bio'"
+                                class="x-friend-item"
+                                :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
+                                <div class="detail">
+                                    <span class="extra flex items-center">
+                                        <span class="time">{{ formatDate(feed.created_at) }}</span>
+                                        <NotebookPen class="mr-5 h-5 w-5" />
+                                        <span class="name" v-text="feed.displayName"></span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div
                                 v-else-if="feed.type === 'TrustLevel'"
                                 class="x-friend-item"
                                 :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
@@ -865,6 +877,17 @@
                                         <span class="time">{{ formatDate(feed.created_at) }}</span>
                                         <span class="name" v-text="feed.previousDisplayName"></span> changed their name
                                         to <span class="name" v-text="feed.displayName"></span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div
+                                v-else-if="feed.type === 'Bio'"
+                                class="x-friend-item"
+                                :class="{ friend: feed.isFriend, favorite: feed.isFavorite }">
+                                <div class="detail">
+                                    <span class="extra">
+                                        <span class="time">{{ formatDate(feed.created_at) }}</span>
+                                        <span class="name" v-text="feed.displayName"></span> updated their bio
                                     </span>
                                 </div>
                             </div>
@@ -1485,6 +1508,7 @@
         Megaphone,
         MessageSquare,
         Music,
+        NotebookPen,
         Pencil,
         Play,
         Send,
@@ -1974,6 +1998,9 @@
                 break;
             case 'DisplayName':
                 text = `<strong>${noty.previousDisplayName}</strong> changed their name to ${noty.displayName}`;
+                break;
+            case 'Bio':
+                text = `<strong>${noty.displayName}</strong> updated their bio`;
                 break;
             case 'boop':
                 text = noty.message;

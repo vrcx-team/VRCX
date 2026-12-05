@@ -3392,6 +3392,7 @@
         "unfriend": "is no longer your friend",
         "trust_level": "Trust level is now {trustLevel}",
         "display_name": "changed their name to {displayName}",
+        "bio": "updated their bio",
         "group_announcement_title": "Group Announcement",
         "group_event_created_title": "Group Event Created",
         "group_event_starting_title": "Group Event Starting",
