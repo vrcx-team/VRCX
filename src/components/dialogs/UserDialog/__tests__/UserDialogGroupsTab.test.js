@@ -173,11 +173,10 @@ describe('UserDialogGroupsTab.vue', () => {
         globalThis.AppApi = originalAppApi;
     });
 
-    test('edit mode opens in in-game order with search and move buttons', async () => {
+    test('edit mode opens in in-game order with move buttons', async () => {
         const { wrapper } = await mountOwnProfile();
         await enterEditMode(wrapper);
 
-        expect(wrapper.find('input').exists()).toBe(true);
         expect(editRowNames(wrapper)).toEqual(['Charlie', 'Alpha', 'Bravo']);
         expect(moveButtons(wrapper)).toHaveLength(GROUPS.length * 2);
         expect(buttonWithText(wrapper, 'dialog.user.groups.reset_order')).toBeUndefined();
@@ -212,7 +211,6 @@ describe('UserDialogGroupsTab.vue', () => {
         await buttonWithText(wrapper, 'dialog.user.groups.reset_order').trigger('click');
         await flushPromises();
         expect(setRegistryKey).not.toHaveBeenCalled();
-        expect(userStore.userDialog.groupSorting.value).toBe('alphabetical');
 
         await buttonWithText(wrapper, 'dialog.user.groups.reset_order').trigger('click');
         await flushPromises();

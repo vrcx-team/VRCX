@@ -38,9 +38,7 @@
                             :key="String(key)"
                             :value="String(key)"
                             :disabled="
-                                (item === userDialogGroupSortingOptions.inGame ||
-                                    item === userDialogGroupSortingOptions.visibility) &&
-                                userDialog.id !== currentUser.id
+                                ['inGame', 'visibility'].includes(item.value) && userDialog.id !== currentUser.id
                             ">
                             {{ t(item.name) }}
                         </SelectItem>
@@ -611,10 +609,7 @@
         }
         if (userId === currentUser.value.id) {
             userDialog.value.groupSorting = userDialogGroupSortingOptions.inGame;
-        } else if (
-            userDialog.value.groupSorting.value === userDialogGroupSortingOptions.inGame.value ||
-            userDialog.value.groupSorting.value === userDialogGroupSortingOptions.visibility.value
-        ) {
+        } else if (['inGame', 'visibility'].includes(userDialog.value.groupSorting.value)) {
             userDialog.value.groupSorting = userDialogGroupSortingOptions.alphabetical;
         }
         await sortCurrentUserGroups();
@@ -656,7 +651,7 @@
     }
 
     async function sortCurrentUserGroups() {
-        if (userDialog.value.groupSorting.value === userDialogGroupSortingOptions.inGame.value) {
+        if (isInGameSort.value) {
             await updateInGameGroupOrder();
         }
         const sortMethod = getGroupSortMethod();
