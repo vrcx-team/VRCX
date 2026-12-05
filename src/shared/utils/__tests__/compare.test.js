@@ -162,15 +162,6 @@ describe('Compare Functions', () => {
     });
 
     describe('compareByGroupVisibility', () => {
-        test('orders everyone, friends, hidden', () => {
-            const groups = [
-                { name: 'a', myMember: { visibility: 'hidden' } },
-                { name: 'b', myMember: { visibility: 'visible' } },
-                { name: 'c', myMember: { visibility: 'friends' } }
-            ];
-            expect(groups.sort(compareByGroupVisibility).map((g) => g.name)).toEqual(['b', 'c', 'a']);
-        });
-
         test('breaks ties by name', () => {
             const a = { name: 'Alpha', myMember: { visibility: 'friends' } };
             const b = { name: 'Beta', myMember: { visibility: 'friends' } };

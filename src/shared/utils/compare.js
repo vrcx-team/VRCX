@@ -118,8 +118,7 @@ function compareByMemberCount(a, b) {
 const groupVisibilityRank = { visible: 0, friends: 1, hidden: 2 };
 
 /**
- * Group visibility: everyone, then friends, then hidden; name as tiebreak.
- * myMember first: setGroupVisibility updates only myMember, memberVisibility goes stale
+ * MyMember first: setGroupVisibility updates only myMember, memberVisibility goes stale
  *
  * @param {object} a
  * @param {object} b

@@ -138,68 +138,69 @@
                                     @update:modelValue="() => toggleGroupSelection(group.id)" />
                             </div>
 
-                            <template v-if="canMoveGroups">
-                                <div style="margin-right: 3px; margin-left: 6px" @click.stop>
-                                    <Button
-                                        size="icon-sm"
-                                        variant="outline"
-                                        :ariaLabel="t('dialog.vrcx_updater.download')"
-                                        style="
-                                            display: flex;
-                                            align-items: center;
-                                            justify-content: center;
-                                            padding: 7px;
-                                            margin-left: 0;
-                                        "
-                                        @click="moveGroupTop(group.id)">
-                                        <DownloadIcon class="size-3.5 shrink-0" style="transform: rotate(180deg)" />
-                                    </Button>
-                                    <Button
-                                        size="icon-sm"
-                                        variant="outline"
-                                        :ariaLabel="t('dialog.vrcx_updater.download')"
-                                        style="
-                                            display: flex;
-                                            align-items: center;
-                                            justify-content: center;
-                                            padding: 7px;
-                                            margin-left: 0;
-                                            margin-top: 4px;
-                                        "
-                                        @click="moveGroupBottom(group.id)">
-                                        <DownloadIcon class="size-3.5 shrink-0" />
-                                    </Button>
-                                </div>
-                                <div style="margin-right: 8px" @click.stop>
-                                    <Button
-                                        size="icon-sm"
-                                        variant="outline"
-                                        style="
-                                            display: flex;
-                                            align-items: center;
-                                            justify-content: center;
-                                            padding: 7px;
-                                            margin-left: 0;
-                                        "
-                                        @click="moveGroupUp(group.id)">
-                                        <ArrowUp class="size-3.5 shrink-0" />
-                                    </Button>
-                                    <Button
-                                        size="icon-sm"
-                                        variant="outline"
-                                        style="
-                                            display: flex;
-                                            align-items: center;
-                                            justify-content: center;
-                                            padding: 7px;
-                                            margin-left: 0;
-                                            margin-top: 4px;
-                                        "
-                                        @click="moveGroupDown(group.id)">
-                                        <ArrowDown class="size-3.5 shrink-0" />
-                                    </Button>
-                                </div>
-                            </template>
+                            <div
+                                v-if="!groupSearchActive && isInGameSort"
+                                style="margin-right: 3px; margin-left: 6px"
+                                @click.stop>
+                                <Button
+                                    size="icon-sm"
+                                    variant="outline"
+                                    :ariaLabel="t('dialog.vrcx_updater.download')"
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        padding: 7px;
+                                        margin-left: 0;
+                                    "
+                                    @click="moveGroupTop(group.id)">
+                                    <DownloadIcon class="size-3.5 shrink-0" style="transform: rotate(180deg)" />
+                                </Button>
+                                <Button
+                                    size="icon-sm"
+                                    variant="outline"
+                                    :ariaLabel="t('dialog.vrcx_updater.download')"
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        padding: 7px;
+                                        margin-left: 0;
+                                        margin-top: 4px;
+                                    "
+                                    @click="moveGroupBottom(group.id)">
+                                    <DownloadIcon class="size-3.5 shrink-0" />
+                                </Button>
+                            </div>
+                            <div v-if="!groupSearchActive && isInGameSort" style="margin-right: 8px" @click.stop>
+                                <Button
+                                    size="icon-sm"
+                                    variant="outline"
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        padding: 7px;
+                                        margin-left: 0;
+                                    "
+                                    @click="moveGroupUp(group.id)">
+                                    <ArrowUp class="size-3.5 shrink-0" />
+                                </Button>
+                                <Button
+                                    size="icon-sm"
+                                    variant="outline"
+                                    style="
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        padding: 7px;
+                                        margin-left: 0;
+                                        margin-top: 4px;
+                                    "
+                                    @click="moveGroupDown(group.id)">
+                                    <ArrowDown class="size-3.5 shrink-0" />
+                                </Button>
+                            </div>
                             <div class="relative inline-block flex-none size-9 mr-2.5">
                                 <Avatar class="size-9">
                                     <AvatarImage :src="group.iconUrl" class="object-cover" />
@@ -503,7 +504,6 @@
     const isInGameSort = computed(
         () => userDialog.value.groupSorting.value === userDialogGroupSortingOptions.inGame.value
     );
-    const canMoveGroups = computed(() => !groupSearchActive.value && isInGameSort.value);
     const visibleEditGroups = computed(() => {
         const query = groupSearchQuery.value.trim().toLowerCase();
         return userDialogGroupEditGroups.value

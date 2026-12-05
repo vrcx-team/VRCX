@@ -202,7 +202,7 @@ describe('UserDialogGroupsTab.vue', () => {
         expect(buttonWithText(wrapper, 'dialog.user.groups.reset_order')).toBeUndefined();
     });
 
-    test('sorting by name hides move buttons; Reset Order saves the sorted order after confirm', async () => {
+    test('sorting by name hides move buttons; Reset Order saves the sorted order only after confirm', async () => {
         const { wrapper, userStore, modalStore } = await mountOwnProfile();
         await enterEditMode(wrapper);
 
@@ -211,11 +211,19 @@ describe('UserDialogGroupsTab.vue', () => {
         expect(editRowNames(wrapper)).toEqual(['Alpha', 'Bravo', 'Charlie']);
         expect(moveButtons(wrapper)).toHaveLength(0);
 
-        const confirm = vi.spyOn(modalStore, 'confirm').mockResolvedValue({ ok: true });
+        const confirm = vi
+            .spyOn(modalStore, 'confirm')
+            .mockResolvedValueOnce({ ok: false })
+            .mockResolvedValueOnce({ ok: true });
+        await buttonWithText(wrapper, 'dialog.user.groups.reset_order').trigger('click');
+        await flushPromises();
+        expect(setRegistryKey).not.toHaveBeenCalled();
+        expect(userStore.userDialog.groupSorting.value).toBe('alphabetical');
+
         await buttonWithText(wrapper, 'dialog.user.groups.reset_order').trigger('click');
         await flushPromises();
 
-        expect(confirm).toHaveBeenCalledOnce();
+        expect(confirm).toHaveBeenCalledTimes(2);
         expect(setRegistryKey).toHaveBeenCalledWith(
             'VRC_GROUP_ORDER_usr_me',
             JSON.stringify(['grp_a', 'grp_b', 'grp_c']),
@@ -223,20 +231,6 @@ describe('UserDialogGroupsTab.vue', () => {
         );
         expect(userStore.userDialog.groupSorting.value).toBe('inGame');
         expect(moveButtons(wrapper)).toHaveLength(GROUPS.length * 2);
-    });
-
-    test('Reset Order does nothing when the confirm is cancelled', async () => {
-        const { wrapper, userStore, modalStore } = await mountOwnProfile();
-        await enterEditMode(wrapper);
-        userStore.userDialog.groupSorting = userDialogGroupSortingOptions.alphabetical;
-        await flushPromises();
-
-        vi.spyOn(modalStore, 'confirm').mockResolvedValue({ ok: false });
-        await buttonWithText(wrapper, 'dialog.user.groups.reset_order').trigger('click');
-        await flushPromises();
-
-        expect(setRegistryKey).not.toHaveBeenCalled();
-        expect(userStore.userDialog.groupSorting.value).toBe('alphabetical');
     });
 
     test('Group by visibility splits joined groups into sections', async () => {
