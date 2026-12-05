@@ -63,6 +63,9 @@ export const useGroupStore = defineStore('Group', () => {
         bannerUrl: '',
         iconId: '',
         iconUrl: '',
+        nameplateUrl: '',
+        nameplateAnchor: 'centered',
+        nameplateUploading: false,
         allowGroupJoinPrompt: false
     });
 
@@ -416,6 +419,9 @@ export const useGroupStore = defineStore('Group', () => {
             bannerUrl: '',
             iconId: '',
             iconUrl: '',
+            nameplateUrl: '',
+            nameplateAnchor: 'centered',
+            nameplateUploading: false,
             allowGroupJoinPrompt: false
         };
     }
@@ -463,6 +469,9 @@ export const useGroupStore = defineStore('Group', () => {
             bannerUrl: group.bannerUrl,
             iconId: group.iconId,
             iconUrl: group.iconUrl,
+            nameplateUrl: group.nameplateUrl ?? '',
+            nameplateAnchor: group.nameplateAnchor ?? 'centered',
+            nameplateUploading: false,
             allowGroupJoinPrompt: !!group.allowGroupJoinPrompt
         };
     }

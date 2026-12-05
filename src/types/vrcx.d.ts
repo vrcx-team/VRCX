@@ -71,7 +71,12 @@ export interface VrcxCurrentUser extends Json<CurrentUser> {
     $travelingToLocation?: string;
 }
 
-export interface VrcxGroup extends Json<Group> {
+export type GroupNameplateAnchor = 'centered' | 'anchored';
+
+export interface VrcxGroup extends Omit<Json<Group>, 'nameplateId' | 'nameplateUrl'> {
+    nameplateAnchor?: GroupNameplateAnchor;
+    nameplateId?: string | null;
+    nameplateUrl?: string | null;
     initialRoleIds: string[];
     $memberId: string;
     groupId: string;
@@ -79,6 +84,10 @@ export interface VrcxGroup extends Json<Group> {
     memberVisibility: string | boolean;
     mutualGroup: boolean;
     $languages: { key: string; value: string }[];
+}
+
+export interface GroupNameplateImageRequest {
+    nameplateAnchor: GroupNameplateAnchor;
 }
 
 export interface VrcxInstance extends Json<Instance> {

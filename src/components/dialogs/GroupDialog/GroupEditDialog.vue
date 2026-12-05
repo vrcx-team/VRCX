@@ -198,13 +198,13 @@
                             </FieldContent>
                         </Field>
 
-                        <Field>
+                        <Field v-if="groupEditDialog.joinState === 'open'">
                             <FieldLabel class="sr-only">{{ t('dialog.group_edit.allow_join_prompt') }}</FieldLabel>
                             <FieldContent>
                                 <label class="inline-flex items-start gap-2">
                                     <Checkbox
                                         v-model="groupEditDialog.allowGroupJoinPrompt"
-                                        :disabled="groupEditDialog.loading || groupEditDialog.joinState !== 'open'" />
+                                        :disabled="groupEditDialog.loading" />
                                     <span class="space-y-1">
                                         <span class="block">{{ t('dialog.group_edit.allow_join_prompt') }}</span>
                                         <span class="block text-xs text-muted-foreground">
@@ -272,6 +272,59 @@
                             </FieldContent>
                         </Field>
                     </div>
+
+                    <Field v-if="isEditMode">
+                        <FieldLabel>{{ t('dialog.group_edit.nameplate') }}</FieldLabel>
+                        <FieldContent class="space-y-2">
+                            <img
+                                v-if="groupEditDialog.nameplateUrl"
+                                :src="groupEditDialog.nameplateUrl"
+                                :alt="t('dialog.group_edit.nameplate')"
+                                class="w-full rounded-md object-cover aspect-2048/472" />
+                            <div class="flex gap-2">
+                                <Select v-model="groupEditDialog.nameplateAnchor" :disabled="nameplateDisabled">
+                                    <SelectTrigger size="sm">
+                                        <SelectValue :placeholder="t('dialog.group_edit.nameplate_anchor')" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectGroup>
+                                            <SelectItem value="centered">
+                                                {{ t('dialog.group_edit.nameplate_anchor_centered') }}
+                                            </SelectItem>
+                                            <SelectItem value="anchored">
+                                                {{ t('dialog.group_edit.nameplate_anchor_anchored') }}
+                                            </SelectItem>
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    :disabled="nameplateDisabled"
+                                    @click="nameplateInput?.click()">
+                                    {{ t('dialog.group_edit.upload_image') }}
+                                </Button>
+                            </div>
+                            <div class="flex gap-3 text-xs">
+                                <span class="text-muted-foreground">{{
+                                    t('dialog.group_edit.nameplate_templates')
+                                }}</span>
+                                <a
+                                    v-for="(url, anchor) in nameplateTemplates"
+                                    :key="anchor"
+                                    class="cursor-pointer underline"
+                                    @click="openExternalLink(url)">
+                                    {{ t(`dialog.group_edit.nameplate_anchor_${anchor}`) }}
+                                </a>
+                            </div>
+                            <input
+                                ref="nameplateInput"
+                                type="file"
+                                accept="image/*"
+                                class="hidden"
+                                @change="onNameplateFileChange" />
+                        </FieldContent>
+                    </Field>
                 </FieldGroup>
             </div>
 
@@ -293,6 +346,13 @@
             <GallerySelectDialog
                 :gallery-select-dialog="gallerySelectDialog"
                 @select-image="handleGalleryImageSelect" />
+            <ImageCropDialog
+                :open="nameplateCropDialogOpen"
+                :title="t('dialog.group_edit.nameplate')"
+                :aspect-ratio="2048 / 472"
+                :file="nameplateCropDialogFile"
+                @update:open="nameplateCropDialogOpen = $event"
+                @confirm="onNameplateCropConfirm" />
         </DialogContent>
     </Dialog>
 </template>
@@ -313,9 +373,12 @@
 
     import { groupRequest } from '../../../api';
     import { applyGroup, showGroupDialog } from '../../../coordinators/groupCoordinator';
-    import { getFaviconUrl } from '../../../shared/utils';
-    import { useGroupStore, useUserStore } from '../../../stores';
+    import { handleImageUploadInput, resizeImageToFitLimits } from '../../../coordinators/imageUploadCoordinator';
+    import { getFaviconUrl, openExternalLink } from '../../../shared/utils';
+    import { readFileAsBase64 } from '../../../shared/utils/imageUpload';
+    import { useAuthStore, useGroupStore, useUserStore } from '../../../stores';
     import GallerySelectDialog from './GallerySelectDialog.vue';
+    import ImageCropDialog from '../ImageCropDialog.vue';
 
     const { t } = useI18n();
     const { groupEditDialog } = storeToRefs(useGroupStore());
@@ -437,6 +500,57 @@
 
     function clearImage(target) {
         setGroupImage(target, { fileId: '', imageUrl: '' });
+    }
+
+    const nameplateTemplates = {
+        centered: 'https://dtuitjyhwcl5y.cloudfront.net/393c8ed7f8a44bd1-2048w.png',
+        anchored: 'https://dtuitjyhwcl5y.cloudfront.net/37b3db8842abb3b0-2048w.png'
+    };
+    const nameplateInput = ref(null);
+    const nameplateCropDialogOpen = ref(false);
+    const nameplateCropDialogFile = ref(null);
+    const nameplateDisabled = computed(() => groupEditDialog.value.loading || groupEditDialog.value.nameplateUploading);
+
+    function onNameplateFileChange(e) {
+        const { file, clearInput } = handleImageUploadInput(e, {
+            inputSelector: () => nameplateInput.value,
+            tooLargeMessage: () => t('message.file.too_large'),
+            invalidTypeMessage: () => t('message.file.not_image')
+        });
+        if (!file) {
+            return;
+        }
+        clearInput();
+        nameplateCropDialogFile.value = file;
+        nameplateCropDialogOpen.value = true;
+    }
+
+    async function onNameplateCropConfirm(blob) {
+        const D = groupEditDialog.value;
+        D.nameplateUploading = true;
+        const uploadPromise = (async () => {
+            const base64Body = await readFileAsBase64(blob);
+            const base64File = await resizeImageToFitLimits(base64Body);
+            return groupRequest.uploadGroupNameplateImage(base64File, D.groupId, {
+                nameplateAnchor: D.nameplateAnchor
+            });
+        })();
+        toast.promise(uploadPromise, {
+            loading: t('message.upload.loading'),
+            success: t('message.upload.success'),
+            error: t('message.upload.error')
+        });
+        try {
+            const args = await uploadPromise;
+            const group = applyGroup(args.json);
+            D.nameplateUrl = group.nameplateUrl ?? '';
+            D.nameplateAnchor = group.nameplateAnchor ?? D.nameplateAnchor;
+        } catch (error) {
+            console.error('Failed to upload nameplate image:', error);
+        } finally {
+            D.nameplateUploading = false;
+            nameplateCropDialogOpen.value = false;
+        }
     }
 
     function closeDialog() {
