@@ -521,7 +521,7 @@
             .map(([visibility, label]) => ({
                 label,
                 groups: userDialog.value.userGroups.remainingGroups.filter(
-                    (g) => (g.memberVisibility || g.myMember?.visibility || 'visible') === visibility
+                    (g) => (g.myMember?.visibility || g.memberVisibility || 'visible') === visibility
                 )
             }))
             .filter((section) => section.groups.length > 0)

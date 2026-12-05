@@ -178,10 +178,11 @@ describe('Compare Functions', () => {
             expect(compareByGroupVisibility(b, a)).toBeGreaterThan(0);
         });
 
-        test('prefers memberVisibility over myMember and defaults to visible', () => {
-            const a = { name: 'a', memberVisibility: 'hidden', myMember: { visibility: 'visible' } };
-            const b = { name: 'b' };
-            expect(compareByGroupVisibility(a, b)).toBeGreaterThan(0);
+        test('prefers myMember over stale memberVisibility, then memberVisibility, then visible', () => {
+            const a = { name: 'a', memberVisibility: 'visible', myMember: { visibility: 'hidden' } };
+            const b = { name: 'b', memberVisibility: 'friends' };
+            const c = { name: 'c' };
+            expect([a, b, c].sort(compareByGroupVisibility).map((g) => g.name)).toEqual(['c', 'b', 'a']);
         });
     });
 
