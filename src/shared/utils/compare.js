@@ -115,6 +115,20 @@ function compareByMemberCount(a, b) {
     return a.memberCount - b.memberCount;
 }
 
+const groupVisibilityRank = { visible: 0, friends: 1, hidden: 2 };
+
+/**
+ * MyMember first: setGroupVisibility updates only myMember, memberVisibility goes stale
+ *
+ * @param {object} a
+ * @param {object} b
+ * @returns
+ */
+function compareByGroupVisibility(a, b) {
+    const rank = (g) => groupVisibilityRank[g.myMember?.visibility || g.memberVisibility || 'visible'] ?? 0;
+    return rank(a) - rank(b) || compareByName(a, b);
+}
+
 /**
  * Private
  *
@@ -297,6 +311,7 @@ export {
     compareByDisplayName,
     compareById,
     compareByMemberCount,
+    compareByGroupVisibility,
     compareByPrivate,
     compareByStatus,
     compareByLastActive,

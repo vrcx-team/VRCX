@@ -1576,8 +1576,12 @@
                 "sorting": {
                     "alphabetical": "Alphabetical",
                     "members": "Members",
-                    "in_game": "In-Game Order"
+                    "in_game": "In-Game Order",
+                    "visibility": "Visibility"
                 },
+                "group_by_visibility": "Group by visibility",
+                "reset_order": "Reset Order",
+                "reset_order_confirm": "Save the current sort as your in-game group order? This replaces your existing order.",
                 "leave_group_tooltip": "Leave Group"
             },
             "worlds": {

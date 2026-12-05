@@ -4,6 +4,7 @@ import {
     compareByDisplayName,
     compareById,
     compareByFriendOrder,
+    compareByGroupVisibility,
     compareByLastActive,
     compareByLastActiveRef,
     compareByLastSeen,
@@ -157,6 +158,22 @@ describe('Compare Functions', () => {
             const c = { displayName: 123 };
             const d = { displayName: 'Alice Display' };
             expect(compareByDisplayName(c, d)).toBe(0);
+        });
+    });
+
+    describe('compareByGroupVisibility', () => {
+        test('breaks ties by name', () => {
+            const a = { name: 'Alpha', myMember: { visibility: 'friends' } };
+            const b = { name: 'Beta', myMember: { visibility: 'friends' } };
+            expect(compareByGroupVisibility(a, b)).toBeLessThan(0);
+            expect(compareByGroupVisibility(b, a)).toBeGreaterThan(0);
+        });
+
+        test('prefers myMember over stale memberVisibility, then memberVisibility, then visible', () => {
+            const a = { name: 'a', memberVisibility: 'visible', myMember: { visibility: 'hidden' } };
+            const b = { name: 'b', memberVisibility: 'friends' };
+            const c = { name: 'c' };
+            expect([a, b, c].sort(compareByGroupVisibility).map((g) => g.name)).toEqual(['c', 'b', 'a']);
         });
     });
 
