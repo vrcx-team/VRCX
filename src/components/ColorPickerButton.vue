@@ -82,7 +82,7 @@
             </slot>
         </PopoverTrigger>
 
-        <PopoverContent class="w-auto p-0 z-10000" align="start">
+        <PopoverContent class="w-auto p-0" align="start">
             <div ref="contentBodyRef" :class="[{ 'disable-alpha': disableAlpha }]">
                 <div v-if="hasPresets" class="mt-3 pl-3 pb-3 grid gap-2 border-b" :style="gridStyle">
                     <button

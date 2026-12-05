@@ -1,6 +1,5 @@
 <template>
-    <!-- The base z-50 sits under dialogs (z-10000+); this menu opens inside the moderation dialog. -->
-    <ContextMenuContent class="z-12000">
+    <ContextMenuContent>
         <ContextMenuItem
             :disabled="!hasGroupPermission(groupRef, 'group-audit-view')"
             @click="emit('show-history', userId, displayName)">
