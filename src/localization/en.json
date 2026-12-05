@@ -545,6 +545,9 @@
                 },
                 "twitchdrop": {
                     "fulfilled": "Twitch Drop Fulfilled"
+                },
+                "hypetrain": {
+                    "reward": "Hype Train Reward"
                 }
             }
         },
