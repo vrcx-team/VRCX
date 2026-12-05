@@ -117,7 +117,7 @@ async function mountOwnProfile() {
         }
     });
     const groupStore = useGroupStore(pinia);
-    GROUPS.forEach((g) => groupStore.currentUserGroups.set(g.id, { ...g, myMember: { ...g.myMember } }));
+    GROUPS.forEach((g) => groupStore.currentUserGroups.set(g.id, g));
     const wrapper = mount(UserDialogGroupsTab, { global: { plugins: [pinia] } });
     return { wrapper, userStore, modalStore: useModalStore(pinia) };
 }
