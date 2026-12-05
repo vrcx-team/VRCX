@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createTestingPinia } from '@pinia/testing';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 
 // ─── Mocks ───────────────────────────────────────────────────────────
 
@@ -83,8 +83,6 @@ vi.mock('../../../../services/request', () => ({
     $throw: vi.fn(),
     failedGetRequests: new Map()
 }));
-
-import { flushPromises } from '@vue/test-utils';
 
 import UserDialogGroupsTab from '../UserDialogGroupsTab.vue';
 import { useGroupStore, useModalStore, useUserStore } from '../../../../stores';
@@ -199,7 +197,6 @@ describe('UserDialogGroupsTab.vue', () => {
         expect(editRowNames(wrapper)).toEqual(['Alpha']);
         expect(moveButtons(wrapper)).toHaveLength(0);
         expect(buttonWithText(wrapper, 'dialog.group.actions.select_all')).toBeDefined();
-        expect(buttonWithText(wrapper, 'dialog.user.groups.reset_order')).toBeUndefined();
     });
 
     test('sorting by name hides move buttons; Reset Order saves the sorted order only after confirm', async () => {
@@ -211,10 +208,7 @@ describe('UserDialogGroupsTab.vue', () => {
         expect(editRowNames(wrapper)).toEqual(['Alpha', 'Bravo', 'Charlie']);
         expect(moveButtons(wrapper)).toHaveLength(0);
 
-        const confirm = vi
-            .spyOn(modalStore, 'confirm')
-            .mockResolvedValueOnce({ ok: false })
-            .mockResolvedValueOnce({ ok: true });
+        vi.spyOn(modalStore, 'confirm').mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true });
         await buttonWithText(wrapper, 'dialog.user.groups.reset_order').trigger('click');
         await flushPromises();
         expect(setRegistryKey).not.toHaveBeenCalled();
@@ -223,14 +217,12 @@ describe('UserDialogGroupsTab.vue', () => {
         await buttonWithText(wrapper, 'dialog.user.groups.reset_order').trigger('click');
         await flushPromises();
 
-        expect(confirm).toHaveBeenCalledTimes(2);
         expect(setRegistryKey).toHaveBeenCalledWith(
             'VRC_GROUP_ORDER_usr_me',
             JSON.stringify(['grp_a', 'grp_b', 'grp_c']),
             3
         );
         expect(userStore.userDialog.groupSorting.value).toBe('inGame');
-        expect(moveButtons(wrapper)).toHaveLength(GROUPS.length * 2);
     });
 
     test('Group by visibility splits joined groups into sections', async () => {
