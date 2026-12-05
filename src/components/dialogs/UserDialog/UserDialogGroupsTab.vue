@@ -1,6 +1,8 @@
 <template>
     <div class="flex h-full min-h-0 flex-col overflow-hidden p-2 rounded-xl bg-(--profile-card)">
-        <div class="shrink-0" style="display: flex; align-items: center; justify-content: space-between">
+        <div
+            class="shrink-0 flex-wrap gap-y-1"
+            style="display: flex; align-items: center; justify-content: space-between">
             <div style="display: flex; align-items: center">
                 <Button
                     class="rounded-full"
@@ -11,20 +13,20 @@
                     <Spinner v-if="userDialog.isGroupsLoading" />
                     <RefreshCw v-else />
                 </Button>
-                <span class="ml-1.5 text-sm">{{
+                <span class="ml-1.5 text-sm whitespace-nowrap">{{
                     t('dialog.user.groups.total_count', { count: userDialog.userGroups.groups.length })
                 }}</span>
                 <template v-if="userDialogGroupEditMode">
                     <span class="text-[10px] ml-2">{{ t('dialog.user.groups.hold_shift') }}</span>
                 </template>
             </div>
-            <div style="display: flex; align-items: center">
+            <div class="ml-auto" style="display: flex; align-items: center">
                 <Input
                     v-model="groupSearchQuery"
                     class="h-8 w-40 mr-2"
                     :placeholder="t('dialog.user.groups.search_placeholder')"
                     @click.stop />
-                <span style="margin-right: 6px">{{ t('dialog.user.groups.sort_by') }}</span>
+                <span class="whitespace-nowrap" style="margin-right: 6px">{{ t('dialog.user.groups.sort_by') }}</span>
                 <Select
                     :model-value="userDialogGroupSortingKey"
                     :disabled="userDialog.isGroupsLoading"
@@ -46,7 +48,7 @@
                 </Select>
                 <label
                     v-if="!userDialogGroupEditMode && currentUser.id === userDialog.id"
-                    class="inline-flex items-center gap-2 text-sm ml-2">
+                    class="inline-flex items-center gap-2 text-sm ml-2 whitespace-nowrap">
                     <Checkbox v-model="groupByVisibility" />
                     <span>{{ t('dialog.user.groups.group_by_visibility') }}</span>
                 </label>
@@ -509,6 +511,8 @@
             .sort(getGroupSortMethod());
     });
 
+    // view lists hold raw API groups; visibility edits only update the cached refs
+    const liveGroup = (g) => currentUserGroups.value.get(g.id) ?? g;
     const groupByVisibility = ref(false);
     const visibilitySections = computed(() =>
         [
@@ -518,9 +522,9 @@
         ]
             .map(([visibility, label]) => ({
                 label,
-                groups: userDialog.value.userGroups.remainingGroups.filter(
-                    (g) => (g.myMember?.visibility || g.memberVisibility || 'visible') === visibility
-                )
+                groups: userDialog.value.userGroups.remainingGroups
+                    .map(liveGroup)
+                    .filter((g) => (g.myMember?.visibility || g.memberVisibility || 'visible') === visibility)
             }))
             .filter((section) => section.groups.length > 0)
     );
@@ -645,7 +649,7 @@
             case 'inGame':
                 return sortGroupsByInGame;
             case 'visibility':
-                return compareByGroupVisibility;
+                return (a, b) => compareByGroupVisibility(liveGroup(a), liveGroup(b));
         }
         return () => 0;
     }

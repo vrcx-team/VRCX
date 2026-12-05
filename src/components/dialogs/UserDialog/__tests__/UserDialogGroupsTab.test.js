@@ -119,7 +119,7 @@ async function mountOwnProfile() {
     const groupStore = useGroupStore(pinia);
     GROUPS.forEach((g) => groupStore.currentUserGroups.set(g.id, g));
     const wrapper = mount(UserDialogGroupsTab, { global: { plugins: [pinia] } });
-    return { wrapper, userStore, modalStore: useModalStore(pinia) };
+    return { wrapper, userStore, groupStore, modalStore: useModalStore(pinia) };
 }
 
 /**
@@ -223,19 +223,22 @@ describe('UserDialogGroupsTab.vue', () => {
         expect(userStore.userDialog.groupSorting.value).toBe('inGame');
     });
 
-    test('Group by visibility splits joined groups into sections', async () => {
-        const { wrapper } = await mountOwnProfile();
+    test('Group by visibility splits joined groups into sections by their latest visibility', async () => {
+        const { wrapper, groupStore } = await mountOwnProfile();
         expect(wrapper.text()).not.toContain('dialog.group.actions.visibility_friends');
+        // an edit updates only the cached ref; the view list keeps the stale API object
+        groupStore.currentUserGroups.set('grp_c', { ...GROUPS[0], myMember: { visibility: 'visible' } });
 
         await wrapper.find('label button').trigger('click');
         await flushPromises();
 
         const text = wrapper.text();
         const everyone = text.indexOf('dialog.group.actions.visibility_everyone');
+        const charlie = text.indexOf('Charlie');
         const friends = text.indexOf('dialog.group.actions.visibility_friends');
-        const hidden = text.indexOf('dialog.group.actions.visibility_hidden');
         expect(everyone).toBeGreaterThan(-1);
-        expect(friends).toBeGreaterThan(everyone);
-        expect(hidden).toBeGreaterThan(friends);
+        expect(charlie).toBeGreaterThan(everyone);
+        expect(friends).toBeGreaterThan(charlie);
+        expect(text).not.toContain('dialog.group.actions.visibility_hidden');
     });
 });
