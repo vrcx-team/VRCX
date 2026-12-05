@@ -4,6 +4,7 @@ import {
     compareByDisplayName,
     compareById,
     compareByFriendOrder,
+    compareByGroupVisibility,
     compareByLastActive,
     compareByLastActiveRef,
     compareByLastSeen,
@@ -157,6 +158,30 @@ describe('Compare Functions', () => {
             const c = { displayName: 123 };
             const d = { displayName: 'Alice Display' };
             expect(compareByDisplayName(c, d)).toBe(0);
+        });
+    });
+
+    describe('compareByGroupVisibility', () => {
+        test('orders everyone, friends, hidden', () => {
+            const groups = [
+                { name: 'a', myMember: { visibility: 'hidden' } },
+                { name: 'b', myMember: { visibility: 'visible' } },
+                { name: 'c', myMember: { visibility: 'friends' } }
+            ];
+            expect(groups.sort(compareByGroupVisibility).map((g) => g.name)).toEqual(['b', 'c', 'a']);
+        });
+
+        test('breaks ties by name', () => {
+            const a = { name: 'Alpha', myMember: { visibility: 'friends' } };
+            const b = { name: 'Beta', myMember: { visibility: 'friends' } };
+            expect(compareByGroupVisibility(a, b)).toBeLessThan(0);
+            expect(compareByGroupVisibility(b, a)).toBeGreaterThan(0);
+        });
+
+        test('prefers memberVisibility over myMember and defaults to visible', () => {
+            const a = { name: 'a', memberVisibility: 'hidden', myMember: { visibility: 'visible' } };
+            const b = { name: 'b' };
+            expect(compareByGroupVisibility(a, b)).toBeGreaterThan(0);
         });
     });
 
