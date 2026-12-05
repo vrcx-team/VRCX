@@ -13,6 +13,7 @@ export const useFeedStore = defineStore('Feed', () => {
     const vrcxStore = useVrcxStore();
 
     const feedTableData = shallowRef([]);
+    const excludedUserNames = new Map();
     const feedTable = ref({
         search: '',
         dateFrom: '',
@@ -20,6 +21,7 @@ export const useFeedStore = defineStore('Feed', () => {
         vip: false,
         loading: false,
         filter: [],
+        excludedUserIds: [],
         pageSize: 20,
         pageSizeLinked: true
     });
@@ -47,6 +49,21 @@ export const useFeedStore = defineStore('Feed', () => {
     async function init() {
         feedTable.value.filter = JSON.parse(await configRepository.getString('VRCX_feedTableFilters', '[]'));
         feedTable.value.vip = await configRepository.getBool('VRCX_feedTableVIPFilter', false);
+        const excludedUsers = JSON.parse(await configRepository.getString('VRCX_feedTableExcludedUsers', '{}'));
+        for (const [id, displayName] of Object.entries(excludedUsers)) {
+            excludedUserNames.set(id, displayName);
+        }
+        feedTable.value.excludedUserIds = Object.keys(excludedUsers);
+    }
+
+    async function saveExcludedUsers() {
+        const excludedUsers = {};
+        for (const id of feedTable.value.excludedUserIds) {
+            const displayName = friendStore.friends.get(id)?.ref?.displayName ?? excludedUserNames.get(id) ?? id;
+            excludedUserNames.set(id, displayName);
+            excludedUsers[id] = displayName;
+        }
+        await configRepository.setString('VRCX_feedTableExcludedUsers', JSON.stringify(excludedUsers));
     }
 
     init();
@@ -127,6 +144,7 @@ export const useFeedStore = defineStore('Feed', () => {
     async function feedTableLookup() {
         await configRepository.setString('VRCX_feedTableFilters', JSON.stringify(feedTable.value.filter));
         await configRepository.setBool('VRCX_feedTableVIPFilter', feedTable.value.vip);
+        await saveExcludedUsers();
         feedTable.value.loading = true;
         try {
             let vipList = [];
@@ -134,7 +152,7 @@ export const useFeedStore = defineStore('Feed', () => {
                 vipList = Array.from(friendStore.localFavoriteFriends.values());
             }
             const search = feedTable.value.search.trim();
-            const { dateFrom, dateTo } = feedTable.value;
+            const { dateFrom, dateTo, excludedUserIds } = feedTable.value;
             const rows =
                 search || dateFrom || dateTo
                     ? await database.searchFeedDatabase(
@@ -143,9 +161,10 @@ export const useFeedStore = defineStore('Feed', () => {
                           vipList,
                           vrcxStore.searchLimit,
                           dateFrom,
-                          dateTo
+                          dateTo,
+                          excludedUserIds
                       )
-                    : await database.lookupFeedDatabase(feedTable.value.filter, vipList);
+                    : await database.lookupFeedDatabase(feedTable.value.filter, vipList, undefined, excludedUserIds);
             feedTableData.value = [];
             feedTableData.value = [...feedTableData.value, ...rows];
         } finally {
@@ -164,6 +183,9 @@ export const useFeedStore = defineStore('Feed', () => {
             return;
         }
         if (feedTable.value.vip && !friendStore.localFavoriteFriends.has(feed.userId)) {
+            return;
+        }
+        if (feedTable.value.excludedUserIds.includes(feed.userId)) {
             return;
         }
         if (!feedSearch(feed)) {
@@ -186,6 +208,17 @@ export const useFeedStore = defineStore('Feed', () => {
         }
     }
 
+    function excludeFeedUser(userId, displayName) {
+        if (!userId || feedTable.value.excludedUserIds.includes(userId)) {
+            return;
+        }
+        if (displayName) {
+            excludedUserNames.set(userId, displayName);
+        }
+        feedTable.value.excludedUserIds = [...feedTable.value.excludedUserIds, userId];
+        feedTableLookup();
+    }
+
     async function initFeedTable() {
         feedTable.value.loading = true;
         await feedTableLookup();
@@ -195,8 +228,10 @@ export const useFeedStore = defineStore('Feed', () => {
     return {
         feedTable,
         feedTableData,
+        excludedUserNames,
         initFeedTable,
         feedTableLookup,
-        addFeedEntry
+        addFeedEntry,
+        excludeFeedUser
     };
 });

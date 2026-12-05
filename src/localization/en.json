@@ -277,7 +277,11 @@
         },
         "feed": {
             "favorites_only_tooltip": "Filter favorites only",
+            "date_filter_tooltip": "Filter by date range",
             "search_placeholder": "Search",
+            "user_filter_placeholder": "Exclude users",
+            "user_filter_selected": "Excluded",
+            "exclude_user": "Hide from feed",
             "filters": {
                 "GPS": "GPS",
                 "Online": "Online",

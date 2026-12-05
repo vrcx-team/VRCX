@@ -10,36 +10,47 @@
             <template #toolbar>
                 <div class="mt-0 mx-0 mb-2" style="display: flex; align-items: center">
                     <div style="flex: none; display: flex; align-items: center" class="mr-2">
-                        <Popover v-model:open="popoverOpen">
-                            <PopoverTrigger as-child>
-                                <Button variant="outline" size="sm" class="mx-2 h-8 gap-1.5">
-                                    <ListFilter class="size-4" />
-                                    {{ t('view.my_avatars.filter') }}
-                                    <Badge
-                                        v-if="activeFilterCount"
-                                        variant="secondary"
-                                        class="ml-0.5 h-4.5 min-w-4.5 rounded-full px-1 text-xs">
-                                        {{ activeFilterCount }}
-                                    </Badge>
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent class="w-auto" side="bottom" align="end">
-                                <RangeCalendar
-                                    v-model="dateRange"
-                                    :locale="locale"
-                                    :max-value="todayDate"
-                                    :number-of-months="2"
-                                    :week-starts-on="weekStartsOn" />
-                                <div class="flex justify-end gap-2 mt-3">
-                                    <Button variant="outline" size="sm" @click="clearDateFilter">
-                                        {{ t('common.actions.clear') }}
-                                    </Button>
-                                    <Button size="sm" @click="applyDateFilter">
-                                        {{ t('common.actions.confirm') }}
-                                    </Button>
-                                </div>
-                            </PopoverContent>
-                        </Popover>
+                        <TooltipWrapper side="bottom" :content="t('view.feed.date_filter_tooltip')">
+                            <div>
+                                <Popover v-model:open="popoverOpen">
+                                    <PopoverTrigger as-child>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            :aria-label="t('view.feed.date_filter_tooltip')"
+                                            :class="[
+                                                'mx-2 h-8 gap-1.5',
+                                                hasDateFilter &&
+                                                    'bg-accent text-accent-foreground dark:bg-accent dark:hover:bg-accent'
+                                            ]">
+                                            <CalendarDays class="size-4" />
+                                            <Badge
+                                                v-if="activeFilterCount"
+                                                variant="secondary"
+                                                class="ml-0.5 h-4.5 min-w-4.5 rounded-full px-1 text-xs">
+                                                {{ activeFilterCount }}
+                                            </Badge>
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent class="w-auto" side="bottom" align="end">
+                                        <RangeCalendar
+                                            v-model="dateRange"
+                                            :locale="locale"
+                                            :max-value="todayDate"
+                                            :number-of-months="2"
+                                            :week-starts-on="weekStartsOn" />
+                                        <div class="flex justify-end gap-2 mt-3">
+                                            <Button variant="outline" size="sm" @click="clearDateFilter">
+                                                {{ t('common.actions.clear') }}
+                                            </Button>
+                                            <Button size="sm" @click="applyDateFilter">
+                                                {{ t('common.actions.confirm') }}
+                                            </Button>
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>
+                            </div>
+                        </TooltipWrapper>
                         <TooltipWrapper side="bottom" :content="t('view.feed.favorites_only_tooltip')">
                             <div>
                                 <Toggle
@@ -56,6 +67,61 @@
                                     <Star fill="currentColor" v-if="feedTable.vip" />
                                     <Star v-else />
                                 </Toggle>
+                            </div>
+                        </TooltipWrapper>
+                        <TooltipWrapper side="bottom" :content="t('view.feed.user_filter_placeholder')">
+                            <div class="ml-2">
+                                <VirtualCombobox
+                                    :model-value="feedTable.excludedUserIds"
+                                    @update:open="userPickerOpen = $event"
+                                    @update:modelValue="handleUserFilterChange"
+                                    :groups="userPickerGroups"
+                                    multiple
+                                    content-class="w-64"
+                                    :placeholder="t('view.feed.user_filter_placeholder')"
+                                    :search-placeholder="t('view.feed.user_filter_placeholder')">
+                                    <template #button="{ selectedCount }">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            :class="[
+                                                'h-8 gap-1.5',
+                                                selectedCount &&
+                                                    'bg-accent text-accent-foreground dark:bg-accent dark:hover:bg-accent'
+                                            ]"
+                                            :aria-label="t('view.feed.user_filter_placeholder')">
+                                            <UserX class="size-4" />
+                                            <Badge
+                                                v-if="selectedCount"
+                                                variant="secondary"
+                                                class="h-4.5 min-w-4.5 rounded-full px-1 text-xs">
+                                                {{ selectedCount }}
+                                            </Badge>
+                                        </Button>
+                                    </template>
+                                    <template #item="{ item, selected }">
+                                        <div class="flex w-full items-center p-1.5 text-[13px]">
+                                            <template v-if="item.user">
+                                                <div
+                                                    class="relative inline-block flex-none size-9 mr-2.5"
+                                                    :class="userStatusClass(item.user)">
+                                                    <img
+                                                        class="size-full rounded-full object-cover"
+                                                        :src="userImage(item.user)"
+                                                        loading="lazy" />
+                                                </div>
+                                                <span
+                                                    class="flex-1 truncate font-medium"
+                                                    :style="{ color: item.user.$userColour }"
+                                                    >{{ item.label }}</span
+                                                >
+                                            </template>
+                                            <span v-else class="flex-1 truncate">{{ item.label }}</span>
+                                            <CheckIcon
+                                                :class="['ml-auto size-4', selected ? 'opacity-100' : 'opacity-0']" />
+                                        </div>
+                                    </template>
+                                </VirtualCombobox>
                             </div>
                         </TooltipWrapper>
                     </div>
@@ -90,7 +156,7 @@
 
 <script setup>
     import { computed, ref } from 'vue';
-    import { ListFilter, Star } from 'lucide-vue-next';
+    import { CalendarDays, Check as CheckIcon, Star, UserX } from 'lucide-vue-next';
     import { getLocalTimeZone, today } from '@internationalized/date';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
@@ -98,7 +164,7 @@
     import dayjs from 'dayjs';
 
     import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover';
-    import { useAppearanceSettingsStore, useFeedStore, useVrcxStore } from '../../stores';
+    import { useAppearanceSettingsStore, useFeedStore, useFriendStore, useVrcxStore } from '../../stores';
     import { ToggleGroup, ToggleGroupItem } from '../../components/ui/toggle-group';
     import { Badge } from '../../components/ui/badge';
     import { Button } from '../../components/ui/button';
@@ -106,14 +172,18 @@
     import { InputGroupField } from '../../components/ui/input-group';
     import { RangeCalendar } from '../../components/ui/range-calendar';
     import { Toggle } from '../../components/ui/toggle';
+    import { VirtualCombobox } from '../../components/ui/virtual-combobox';
     import { columns as baseColumns } from './columns.jsx';
+    import { useUserDisplay } from '../../composables/useUserDisplay';
     import { useVrcxVueTable } from '../../lib/table/useVrcxVueTable';
 
     const { feedTable, feedTableData } = storeToRefs(useFeedStore());
-    const { feedTableLookup } = useFeedStore();
+    const { feedTableLookup, excludedUserNames } = useFeedStore();
     const appearanceSettingsStore = useAppearanceSettingsStore();
     const { weekStartsOn } = storeToRefs(appearanceSettingsStore);
     const vrcxStore = useVrcxStore();
+    const { friends, vipFriends, onlineFriends, activeFriends, offlineFriends } = storeToRefs(useFriendStore());
+    const { userImage, userStatusClass } = useUserDisplay();
 
     const { t, locale } = useI18n();
     const feedFilterTypes = ['GPS', 'Online', 'Offline', 'Status', 'Avatar', 'Bio'];
@@ -146,6 +216,51 @@
         feedTable.value.dateFrom = '';
         feedTable.value.dateTo = '';
         popoverOpen.value = false;
+        feedTableLookup();
+    }
+
+    const userPickerOpen = ref(false);
+
+    const userPickerGroups = computed(() => {
+        if (!userPickerOpen.value) {
+            return [];
+        }
+        const excludedIds = feedTable.value.excludedUserIds;
+        const groups = [];
+        if (excludedIds.length) {
+            groups.push({
+                key: 'excluded',
+                label: t('view.feed.user_filter_selected'),
+                items: excludedIds.map((id) => {
+                    const ref = friends.value.get(id)?.ref ?? null;
+                    const label = ref?.displayName ?? excludedUserNames.get(id) ?? id;
+                    return { value: id, label, search: label, user: ref };
+                })
+            });
+        }
+        const excludedSet = new Set(excludedIds);
+        const sections = [
+            { key: 'vip', label: t('side_panel.favorite'), friends: vipFriends.value },
+            { key: 'online', label: t('side_panel.online'), friends: onlineFriends.value },
+            { key: 'active', label: t('side_panel.active'), friends: activeFriends.value },
+            { key: 'offline', label: t('side_panel.offline'), friends: offlineFriends.value }
+        ];
+        for (const section of sections) {
+            const items = section.friends
+                .filter((friend) => !excludedSet.has(friend.id))
+                .map((friend) => {
+                    const label = friend.ref?.displayName ?? friend.name ?? friend.id;
+                    return { value: String(friend.id), label, search: label, user: friend.ref ?? null };
+                });
+            if (items.length) {
+                groups.push({ key: section.key, label: section.label, items });
+            }
+        }
+        return groups;
+    });
+
+    function handleUserFilterChange(value) {
+        feedTable.value.excludedUserIds = Array.isArray(value) ? value.map(String).filter(Boolean) : [];
         feedTableLookup();
     }
 

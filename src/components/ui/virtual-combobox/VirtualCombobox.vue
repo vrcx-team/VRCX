@@ -1,27 +1,29 @@
 <template>
     <Popover v-model:open="isOpen">
         <PopoverTrigger as-child>
-            <Button variant="outline" role="combobox" class="w-full justify-between" :disabled="disabled">
-                <slot name="trigger" :text="selectionSummaryText" :clear="clearSelection">
-                    <span class="truncate">
-                        {{ selectionSummaryText || placeholder }}
-                    </span>
-                </slot>
+            <slot name="button" :selected-count="selectedValueSet.size">
+                <Button variant="outline" role="combobox" class="w-full justify-between" :disabled="disabled">
+                    <slot name="trigger" :text="selectionSummaryText" :clear="clearSelection">
+                        <span class="truncate">
+                            {{ selectionSummaryText || placeholder }}
+                        </span>
+                    </slot>
 
-                <div class="flex items-center gap-1">
-                    <button
-                        v-if="clearable && selectedValueSet.size > 0"
-                        type="button"
-                        class="flex items-center justify-center rounded-sm opacity-50 hover:opacity-100 cursor-pointer"
-                        @click.stop.prevent="clearSelection">
-                        <X class="size-3.5" />
-                    </button>
-                    <span class="opacity-60">▾</span>
-                </div>
-            </Button>
+                    <div class="flex items-center gap-1">
+                        <button
+                            v-if="clearable && selectedValueSet.size > 0"
+                            type="button"
+                            class="flex items-center justify-center rounded-sm opacity-50 hover:opacity-100 cursor-pointer"
+                            @click.stop.prevent="clearSelection">
+                            <X class="size-3.5" />
+                        </button>
+                        <span class="opacity-60">▾</span>
+                    </div>
+                </Button>
+            </slot>
         </PopoverTrigger>
 
-        <PopoverContent class="w-(--reka-popover-trigger-width) p-2">
+        <PopoverContent :class="[contentClass, 'p-2']">
             <Input v-if="searchable" v-model="searchText" :placeholder="searchPlaceholder" class="mb-2" />
 
             <div
@@ -101,6 +103,7 @@
 
         searchable: { type: Boolean, default: true },
 
+        contentClass: { type: String, default: 'w-(--reka-popover-trigger-width)' },
         maxHeight: { type: Number, default: 320 },
         itemHeight: { type: Number, default: 40 },
         groupHeaderHeight: { type: Number, default: 28 },
@@ -109,7 +112,7 @@
         deselectOnReselect: { type: Boolean, default: false }
     });
 
-    const emit = defineEmits(['update:modelValue', 'change', 'clear']);
+    const emit = defineEmits(['update:modelValue', 'update:open', 'change', 'clear']);
 
     const isOpen = ref(false);
     const searchText = ref('');
@@ -232,6 +235,8 @@
             overscan: 10
         }))
     );
+
+    watch(isOpen, (open) => emit('update:open', open));
 
     watch(searchText, () => {
         virtualizer.value?.scrollToOffset?.(0);
