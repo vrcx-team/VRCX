@@ -388,7 +388,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         const volume = notificationAlarmVolume.value / 100;
         if (repeat && notificationAlarmRepeat.value && !document.hasFocus()) {
             const timer = setTimeout(stopNotificationAlarm, ALARM_REPEAT_MAX_MS);
-            window.addEventListener('focus', stopNotificationAlarm, { once: true });
+            window.addEventListener('focus', stopNotificationAlarm);
             stopAlarmRepeat = () => {
                 clearTimeout(timer);
                 window.removeEventListener('focus', stopNotificationAlarm);
@@ -414,7 +414,6 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             activeAlarmChime = null;
         }
         if (notificationAlarmAudio) {
-            notificationAlarmAudio.loop = false;
             notificationAlarmAudio.pause();
             notificationAlarmAudio.currentTime = 0;
         }
