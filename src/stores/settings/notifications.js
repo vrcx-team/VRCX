@@ -373,7 +373,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         isNotificationAlarmPlaying.value = true;
     }
     /**
-     * @param {{ repeat?: boolean }} [options] - repeat: loop until the window is focused, if the setting is on
+     * @param {{ repeat?: boolean }} [options] - Repeat: loop until the window is focused, if the setting is on
      */
     async function playNotificationAlarm({ repeat = false } = {}) {
         stopNotificationAlarm();
