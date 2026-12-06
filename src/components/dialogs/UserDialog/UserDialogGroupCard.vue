@@ -50,7 +50,7 @@
     });
 
     const memberVisibility = computed(
-        () => props.group?.memberVisibility || props.group?.myMember?.visibility || 'visible'
+        () => props.group?.myMember?.visibility || props.group?.memberVisibility || 'visible'
     );
 
     function handleViewDetails() {

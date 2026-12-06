@@ -1,6 +1,8 @@
 <template>
     <div class="flex h-full min-h-0 flex-col overflow-hidden p-2 rounded-xl bg-(--profile-card)">
-        <div class="shrink-0" style="display: flex; align-items: center; justify-content: space-between">
+        <div
+            class="shrink-0 flex-wrap gap-y-1"
+            style="display: flex; align-items: center; justify-content: space-between">
             <div style="display: flex; align-items: center">
                 <Button
                     class="rounded-full"
@@ -11,44 +13,49 @@
                     <Spinner v-if="userDialog.isGroupsLoading" />
                     <RefreshCw v-else />
                 </Button>
-                <span class="ml-1.5 text-sm">{{
+                <span class="ml-1.5 text-sm whitespace-nowrap">{{
                     t('dialog.user.groups.total_count', { count: userDialog.userGroups.groups.length })
                 }}</span>
                 <template v-if="userDialogGroupEditMode">
                     <span class="text-[10px] ml-2">{{ t('dialog.user.groups.hold_shift') }}</span>
                 </template>
             </div>
-            <div style="display: flex; align-items: center">
-                <template v-if="!userDialogGroupEditMode">
-                    <Input
-                        v-model="groupSearchQuery"
-                        class="h-8 w-40 mr-2"
-                        :placeholder="t('dialog.user.groups.search_placeholder')"
-                        @click.stop />
-                    <span style="margin-right: 6px">{{ t('dialog.user.groups.sort_by') }}</span>
-                    <Select
-                        :model-value="userDialogGroupSortingKey"
-                        :disabled="userDialog.isGroupsLoading"
-                        @update:modelValue="setUserDialogGroupSortingByKey">
-                        <SelectTrigger size="sm" @click.stop>
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem
-                                v-for="(item, key) in userDialogGroupSortingOptions"
-                                :key="String(key)"
-                                :value="String(key)"
-                                :disabled="
-                                    item === userDialogGroupSortingOptions.inGame && userDialog.id !== currentUser.id
-                                ">
-                                {{ t(item.name) }}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
-                </template>
+            <div class="ml-auto" style="display: flex; align-items: center">
+                <Input
+                    v-model="groupSearchQuery"
+                    class="h-8 w-40 mr-2"
+                    :placeholder="t('dialog.user.groups.search_placeholder')"
+                    @click.stop />
+                <span class="whitespace-nowrap" style="margin-right: 6px">{{ t('dialog.user.groups.sort_by') }}</span>
+                <Select
+                    :model-value="userDialogGroupSortingKey"
+                    :disabled="userDialog.isGroupsLoading"
+                    @update:modelValue="setUserDialogGroupSortingByKey">
+                    <SelectTrigger size="sm" @click.stop>
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem
+                            v-for="(item, key) in userDialogGroupSortingOptions"
+                            :key="String(key)"
+                            :value="String(key)"
+                            :disabled="
+                                ['inGame', 'visibility'].includes(item.value) && userDialog.id !== currentUser.id
+                            ">
+                            {{ t(item.name) }}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <label
+                    v-if="!userDialogGroupEditMode && currentUser.id === userDialog.id"
+                    class="inline-flex items-center gap-2 text-sm ml-2 whitespace-nowrap">
+                    <Checkbox v-model="groupByVisibility" />
+                    <span>{{ t('dialog.user.groups.group_by_visibility') }}</span>
+                </label>
                 <Button
                     variant="outline"
                     size="sm"
+                    class="ml-2"
                     v-if="userDialogGroupEditMode"
                     @click="exitEditModeCurrentUserGroups">
                     {{ t('dialog.user.groups.exit_edit_mode') }}
@@ -103,8 +110,17 @@
                             }}
                         </Button>
 
+                        <Button
+                            v-if="!groupSearchActive && !isInGameSort"
+                            size="sm"
+                            variant="outline"
+                            style="padding: 7px 16px; margin-bottom: 6px; margin-left: 6px"
+                            @click="resetGroupOrder">
+                            {{ t('dialog.user.groups.reset_order') }}
+                        </Button>
+
                         <div
-                            v-for="group in userDialogGroupEditGroups"
+                            v-for="group in visibleEditGroups"
                             :key="group.id"
                             class="box-border flex items-center p-1.5 text-[13px] cursor-pointer w-full hover:rounded-[25px_5px_5px_25px]"
                             @click="showGroupDialog(group.id)">
@@ -122,7 +138,10 @@
                                     @update:modelValue="() => toggleGroupSelection(group.id)" />
                             </div>
 
-                            <div style="margin-right: 3px; margin-left: 6px" @click.stop>
+                            <div
+                                v-if="!groupSearchActive && isInGameSort"
+                                style="margin-right: 3px; margin-left: 6px"
+                                @click.stop>
                                 <Button
                                     size="icon-sm"
                                     variant="outline"
@@ -153,7 +172,7 @@
                                     <DownloadIcon class="size-3.5 shrink-0" />
                                 </Button>
                             </div>
-                            <div style="margin-right: 8px" @click.stop>
+                            <div v-if="!groupSearchActive && isInGameSort" style="margin-right: 8px" @click.stop>
                                 <Button
                                     size="icon-sm"
                                     variant="outline"
@@ -350,7 +369,20 @@
                                 :can-manage="currentUser.id === userDialog.id" />
                         </div>
                     </template>
-                    <template v-if="userDialog.userGroups.remainingGroups.length > 0">
+                    <template v-if="groupByVisibility && currentUser.id === userDialog.id">
+                        <template v-for="section in visibilitySections" :key="section.label">
+                            <span class="text-base font-bold">{{ t(section.label) }}</span>
+                            <span class="text-xs ml-1.5">{{ section.groups.length }}</span>
+                            <div class="flex flex-wrap items-start" style="margin-top: 8px; margin-bottom: 16px">
+                                <UserDialogGroupCard
+                                    v-for="group in section.groups"
+                                    :key="group.id"
+                                    :group="group"
+                                    :can-manage="true" />
+                            </div>
+                        </template>
+                    </template>
+                    <template v-else-if="userDialog.userGroups.remainingGroups.length > 0">
                         <span class="text-base font-bold">{{ t('dialog.user.groups.groups') }}</span>
                         <span class="text-xs ml-1.5">
                             {{ userDialog.userGroups.remainingGroups.length }}
@@ -404,7 +436,7 @@
     import { useI18n } from 'vue-i18n';
 
     import UserDialogGroupCard from './UserDialogGroupCard.vue';
-    import { useAuthStore, useGroupStore, useUiStore, useUserStore } from '../../../stores';
+    import { useAuthStore, useGroupStore, useModalStore, useUiStore, useUserStore } from '../../../stores';
     import {
         showGroupDialog,
         applyGroup,
@@ -416,7 +448,7 @@
         setGroupVisibility,
         handleGroupList
     } from '../../../coordinators/groupCoordinator';
-    import { compareByMemberCount, compareByName } from '../../../shared/utils';
+    import { compareByGroupVisibility, compareByMemberCount, compareByName } from '../../../shared/utils';
     import { groupRequest } from '../../../api';
     import { useOptionKeySelect } from '../../../composables/useOptionKeySelect';
     import { userDialogGroupSortingOptions } from '../../../shared/constants';
@@ -469,12 +501,46 @@
         return userDialog.value.userGroups.groups.filter((g) => (g.name || '').toLowerCase().includes(query));
     });
 
+    const isInGameSort = computed(
+        () => userDialog.value.groupSorting.value === userDialogGroupSortingOptions.inGame.value
+    );
+    const visibleEditGroups = computed(() => {
+        const query = groupSearchQuery.value.trim().toLowerCase();
+        return userDialogGroupEditGroups.value
+            .filter((g) => (g.name || '').toLowerCase().includes(query))
+            .sort(getGroupSortMethod());
+    });
+
+    // view lists hold raw API groups; visibility edits only update the cached refs
+    const liveGroup = (g) => currentUserGroups.value.get(g.id) ?? g;
+    const groupByVisibility = ref(false);
+    const visibilitySections = computed(() =>
+        [
+            ['visible', 'dialog.group.actions.visibility_everyone'],
+            ['friends', 'dialog.group.actions.visibility_friends'],
+            ['hidden', 'dialog.group.actions.visibility_hidden']
+        ]
+            .map(([visibility, label]) => ({
+                label,
+                groups: userDialog.value.userGroups.remainingGroups
+                    .map(liveGroup)
+                    .filter((g) => (g.myMember?.visibility || g.memberVisibility || 'visible') === visibility)
+            }))
+            .filter((section) => section.groups.length > 0)
+    );
+
     watch(
         () => userDialog.value.id,
         () => {
             groupSearchQuery.value = '';
         }
     );
+
+    // keep bulk actions limited to the groups the search shows
+    watch(groupSearchQuery, () => {
+        userDialogGroupEditSelectedGroupIds.value = [];
+        userDialogGroupAllSelected.value = false;
+    });
 
     /**
      * @param sortOrder
@@ -485,7 +551,10 @@
             return;
         }
         D.groupSorting = sortOrder;
-        await sortCurrentUserGroups();
+        // edit mode sorts reactively; re-reading the registry here would drop the normalized order
+        if (!userDialogGroupEditMode.value) {
+            await sortCurrentUserGroups();
+        }
     }
 
     /**
@@ -544,7 +613,7 @@
         }
         if (userId === currentUser.value.id) {
             userDialog.value.groupSorting = userDialogGroupSortingOptions.inGame;
-        } else if (userDialog.value.groupSorting.value === userDialogGroupSortingOptions.inGame.value) {
+        } else if (['inGame', 'visibility'].includes(userDialog.value.groupSorting.value)) {
             userDialog.value.groupSorting = userDialogGroupSortingOptions.alphabetical;
         }
         await sortCurrentUserGroups();
@@ -570,24 +639,26 @@
         return aIndex - bIndex;
     }
 
-    async function sortCurrentUserGroups() {
-        const D = userDialog.value;
-        /** @type {(a: any, b: any) => number} */
-        let sortMethod = () => 0;
-
-        switch (D.groupSorting.value) {
+    /** @returns {(a: any, b: any) => number} */
+    function getGroupSortMethod() {
+        switch (userDialog.value.groupSorting.value) {
             case 'alphabetical':
-                sortMethod = compareByName;
-                break;
+                return compareByName;
             case 'members':
-                sortMethod = compareByMemberCount;
-                break;
+                return compareByMemberCount;
             case 'inGame':
-                sortMethod = sortGroupsByInGame;
-                await updateInGameGroupOrder();
-                break;
+                return sortGroupsByInGame;
+            case 'visibility':
+                return (a, b) => compareByGroupVisibility(liveGroup(a), liveGroup(b));
         }
+        return () => 0;
+    }
 
+    async function sortCurrentUserGroups() {
+        if (isInGameSort.value) {
+            await updateInGameGroupOrder();
+        }
+        const sortMethod = getGroupSortMethod();
         userDialog.value.userGroups.ownGroups.sort(sortMethod);
         userDialog.value.userGroups.mutualGroups.sort(sortMethod);
         userDialog.value.userGroups.remainingGroups.sort(sortMethod);
@@ -608,12 +679,22 @@
             inGameGroupOrder.value,
             userDialogGroupEditGroups.value.map((group) => group.id)
         );
-        userDialogGroupEditGroups.value.sort(sortGroupsByInGame);
+        userDialog.value.groupSorting = userDialogGroupSortingOptions.inGame;
         userDialogGroupEditMode.value = true;
     }
 
+    async function resetGroupOrder() {
+        const { ok } = await useModalStore().confirm({
+            description: t('dialog.user.groups.reset_order_confirm'),
+            title: t('confirm.title')
+        });
+        if (!ok) return;
+        inGameGroupOrder.value = visibleEditGroups.value.map((g) => g.id);
+        await saveInGameGroupOrder();
+        userDialog.value.groupSorting = userDialogGroupSortingOptions.inGame;
+    }
+
     async function saveInGameGroupOrder() {
-        userDialogGroupEditGroups.value.sort(sortGroupsByInGame);
         try {
             await AppApi.SetVRChatRegistryKey(
                 `VRC_GROUP_ORDER_${currentUser.value.id}`,
@@ -628,10 +709,10 @@
 
     // Select all groups currently in the editable list by collecting their IDs
     function selectAllGroups() {
-        const allSelected = userDialogGroupEditSelectedGroupIds.value.length === userDialogGroupEditGroups.value.length;
+        const allSelected = userDialogGroupEditSelectedGroupIds.value.length === visibleEditGroups.value.length;
 
         // First update selection state
-        userDialogGroupEditSelectedGroupIds.value = allSelected ? [] : userDialogGroupEditGroups.value.map((g) => g.id);
+        userDialogGroupEditSelectedGroupIds.value = allSelected ? [] : visibleEditGroups.value.map((g) => g.id);
         userDialogGroupAllSelected.value = !allSelected;
 
         // Toggle editMode off and back on to force checkbox UI update
