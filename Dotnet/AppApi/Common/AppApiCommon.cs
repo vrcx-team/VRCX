@@ -176,8 +176,21 @@ namespace VRCX
 
         private const long MaxScreenshotFileSize = 10_000_000;
         private const long MaxAudioFileSize = 50_000_000;
+        private const long MaxImageFileSize = 100_000_000;
 
         private static readonly byte[] PngSignature = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+
+        private static readonly Dictionary<string, (string MimeType, Func<byte[], bool> IsValid)> ImageTypes =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                { ".png", ("image/png", IsPng) },
+                { ".jpg", ("image/jpeg", IsJpeg) },
+                { ".jpeg", ("image/jpeg", IsJpeg) },
+                { ".gif", ("image/gif", b => HasBytes(b, 0, "GIF8"u8)) },
+                { ".webp", ("image/webp", b => HasBytes(b, 0, "RIFF"u8) && HasBytes(b, 8, "WEBP"u8)) },
+                { ".bmp", ("image/bmp", b => HasBytes(b, 0, "BM"u8)) },
+                { ".avif", ("image/avif", b => HasBytes(b, 4, "ftypavi"u8)) }
+            };
 
         private static readonly Dictionary<string, Func<byte[], bool>> AudioSignatures =
             new(StringComparer.OrdinalIgnoreCase)
@@ -201,6 +214,8 @@ namespace VRCX
                    bytes.AsSpan(offset, expected.Length).SequenceEqual(expected);
         }
 
+        private static bool IsPng(byte[] b) => HasBytes(b, 0, PngSignature);
+        private static bool IsJpeg(byte[] b) => HasBytes(b, 0, new byte[] { 0xFF, 0xD8, 0xFF });
         private static bool IsAdts(byte[] b) => b.Length >= 2 && b[0] == 0xFF && (b[1] & 0xF6) == 0xF0;
         private static bool IsMp3(byte[] b) => HasBytes(b, 0, "ID3"u8) || (b.Length >= 2 && b[0] == 0xFF && (b[1] & 0xE0) == 0xE0);
         private static bool IsOgg(byte[] b) => HasBytes(b, 0, "OggS"u8);
@@ -228,9 +243,19 @@ namespace VRCX
         public string GetScreenshotBase64(string path)
         {
             var bytes = ReadValidatedFile(path, MaxScreenshotFileSize, ext =>
-                ext.Equals(".png", StringComparison.OrdinalIgnoreCase) ? b => HasBytes(b, 0, PngSignature) : null);
+                ext.Equals(".png", StringComparison.OrdinalIgnoreCase) ? IsPng : null);
 
             return bytes == null ? null : Convert.ToBase64String(bytes);
+        }
+
+        public string GetImageBase64(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !ImageTypes.TryGetValue(Path.GetExtension(path), out var imageType))
+                return null;
+
+            var bytes = ReadValidatedFile(path, MaxImageFileSize, _ => imageType.IsValid);
+
+            return bytes == null ? null : $"data:{imageType.MimeType};base64,{Convert.ToBase64String(bytes)}";
         }
 
         public string GetAudioBase64(string path)

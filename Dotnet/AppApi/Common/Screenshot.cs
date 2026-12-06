@@ -19,7 +19,7 @@ public partial class AppApi
         var fileName = Path.GetFileNameWithoutExtension(path);
         var metadata = new JObject();
 
-        if (!File.Exists(path) || !path.EndsWith(".png"))
+        if (!File.Exists(path) || !path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
             return null;
 
         var files = Directory.GetFiles(Path.GetDirectoryName(path), "*.png");
@@ -38,8 +38,17 @@ public partial class AppApi
             }
         }
 
-        using var png = new PNGFile(path, false);
-        metadata.Add("fileResolution", PNGHelper.ReadResolution(png));
+        // Neighbours are returned even for unreadable files so the carousel can skip past them
+        try
+        {
+            using var png = new PNGFile(path, false);
+            metadata.Add("fileResolution", PNGHelper.ReadResolution(png));
+        }
+        catch (Exception ex)
+        {
+            logger.Error(ex, "Failed to read screenshot {0}", path);
+            return metadata.ToString(Formatting.Indented);
+        }
 
         var creationDate = File.GetCreationTime(path);
         metadata.Add("creationDate", creationDate.ToString("yyyy-MM-dd HH:mm:ss"));

@@ -174,7 +174,7 @@ namespace VRCX
             var dashboardHandle = 0UL;
 
             _sharedOverlay = new OffScreenBrowser(
-                Program.LaunchDebug ? "http://localhost:9000/vr.html" : "file://vrcx/vr.html",
+                Program.LaunchDebug ? "http://localhost:9000/vr.html" : "vrcx://app/vr.html",
                 TOTAL_WIDTH,
                 TOTAL_HEIGHT,
                 _isLegacy

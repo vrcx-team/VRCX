@@ -47,14 +47,18 @@ namespace VRCX
 
             cefSettings.RegisterScheme(new CefCustomScheme
             {
-                SchemeName = "file",
-                DomainName = "vrcx",
+                SchemeName = "vrcx",
+                DomainName = "app",
                 SchemeHandlerFactory = new FolderSchemeHandlerFactory(
                     Path.Join(Program.BaseDirectory, "html"),
-                    "file",
-                    defaultPage: "index.html"
+                    "vrcx",
+                    "app",
+                    "index.html"
                 ),
-                IsLocal = true
+                IsStandard = true,
+                IsSecure = true,
+                IsCorsEnabled = true,
+                IsFetchEnabled = true
             });
 
             // cefSettings.CefCommandLineArgs.Add("ignore-certificate-errors");

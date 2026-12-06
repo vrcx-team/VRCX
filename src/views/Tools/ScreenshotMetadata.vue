@@ -157,8 +157,8 @@
                     <template v-if="screenshotMetadataDialog.metadata.filePath">
                         <img
                             class="cursor-pointer max-w-full max-h-full object-contain"
-                            :src="screenshotMetadataDialog.metadata.filePath"
-                            @click="showFullscreenImageDialog(screenshotMetadataDialog.metadata.filePath)" />
+                            :src="screenshotImageUrl"
+                            @click="showFullscreenImageDialog(screenshotImageUrl)" />
                         <Button
                             variant="ghost"
                             size="icon"
@@ -240,6 +240,9 @@
                                 class="cursor-pointer hover:bg-accent transition-colors"
                                 @click="lookupUser(user)">
                                 {{ user.displayName }}
+                                <span v-if="friends.has(user.id)">{{
+                                    localFavoriteFriends.has(user.id) ? '⭐' : '💚'
+                                }}</span>
                             </Badge>
                         </div>
                     </div>
@@ -321,8 +324,8 @@
 <script setup>
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { useMagicKeys, whenever } from '@vueuse/core';
-    import { onMounted, onUnmounted, reactive, ref, computed } from 'vue';
-    import { useGalleryStore, useUserStore, useVrcxStore } from '@/stores';
+    import { onMounted, onUnmounted, reactive, ref, computed, watch } from 'vue';
+    import { useFriendStore, useGalleryStore, useUserStore, useVrcxStore } from '@/stores';
     import {
         ArrowLeft,
         ArrowRight,
@@ -360,6 +363,7 @@
     const { currentlyDroppingFile } = storeToRefs(useVrcxStore());
     const { isLocalUserVrcPlusSupporter } = storeToRefs(useUserStore());
     const { fullscreenImageDialog } = storeToRefs(useGalleryStore());
+    const { friends, localFavoriteFriends } = storeToRefs(useFriendStore());
 
     const screenshotMetadataDialog = reactive({
         loading: false,
@@ -383,6 +387,19 @@
     const searchResultsData = ref([]);
     const selectedSearchFilePath = ref(null);
     const searchSort = reactive({ key: 'dateTime', asc: false });
+
+    const screenshotImageUrl = ref('');
+
+    watch(() => screenshotMetadataDialog.metadata.filePath, loadScreenshotImage, { immediate: true });
+
+    async function loadScreenshotImage(path) {
+        const dataUrl = path ? await AppApi.GetImageBase64(path) : null;
+        if (path !== screenshotMetadataDialog.metadata.filePath) return;
+        screenshotImageUrl.value = dataUrl || '';
+        if (fullscreenImageDialog.value.visible) {
+            showFullscreenImageDialog(screenshotImageUrl.value);
+        }
+    }
 
     const searchHasMatchColumn = computed(() => {
         const type = screenshotMetadataDialog.searchType;
@@ -510,9 +527,7 @@
             return;
         }
 
-        if (D.metadata.previousFilePath) {
-            getAndDisplayScreenshot(D.metadata.previousFilePath);
-        }
+        navigateCarousel('previousFilePath');
 
         if (fullscreenImageDialog.value.visible) {
             // TODO
@@ -536,9 +551,7 @@
             return;
         }
 
-        if (D.metadata.nextFilePath) {
-            getAndDisplayScreenshot(D.metadata.nextFilePath);
-        }
+        navigateCarousel('nextFilePath');
 
         if (fullscreenImageDialog.value.visible) {
             // TODO
@@ -742,48 +755,77 @@
      * @param needsCarouselFiles
      */
     async function getAndDisplayScreenshot(path, needsCarouselFiles = true) {
-        const metadata = await AppApi.GetScreenshotMetadata(path);
-        displayScreenshotMetadata(metadata, needsCarouselFiles);
+        const metadata = await loadScreenshotMetadata(path, needsCarouselFiles);
+        if (!metadata) {
+            screenshotMetadataDialog.metadata = { error: t('dialog.screenshot_metadata.invalid_file') };
+            return;
+        }
+        displayScreenshotMetadata(metadata);
     }
 
     /**
-     * Function receives an unmodified json string grabbed from the screenshot file Error checking and and verification
-     * of data is done in .NET already; In the case that the data/file is invalid, a JSON object with the token "error"
-     * will be returned containing a description of the problem. Example: {"error":"Invalid file selected. Please select
-     * a valid VRChat screenshot."} See docs/screenshotMetadata.json for schema
-     *
-     * @param {string} json - JSON string grabbed from PNG file
-     * @param {boolean} needsCarouselFiles - Whether or not to get the last/next files for the carousel
-     * @returns {Promise<void>}
+     * @param {'previousFilePath' | 'nextFilePath'} direction
      */
-    async function displayScreenshotMetadata(json, needsCarouselFiles = true) {
+    async function navigateCarousel(direction) {
+        let path = screenshotMetadataDialog.metadata[direction];
+        while (path) {
+            const metadata = await loadScreenshotMetadata(path, true);
+            if (metadata) {
+                displayScreenshotMetadata(metadata);
+                return;
+            }
+            const extraData = await getExtraScreenshotData(path, true);
+            path = extraData?.[direction];
+        }
+    }
+
+    /**
+     * Returns null when the file can't be read as a screenshot. See docs/screenshotMetadata.json for schema
+     *
+     * @param {string} path
+     * @param {boolean} needsCarouselFiles - Whether or not to get the last/next files for the carousel
+     */
+    async function loadScreenshotMetadata(path, needsCarouselFiles) {
+        const D = screenshotMetadataDialog;
+        D.loading = true;
+        try {
+            const metadata = JSON.parse(await AppApi.GetScreenshotMetadata(path));
+            if (!metadata?.sourceFile) {
+                return null;
+            }
+            const extraData = await getExtraScreenshotData(metadata.sourceFile, needsCarouselFiles);
+            if (!extraData?.filePath) {
+                return null;
+            }
+            return Object.assign(metadata, extraData);
+        } catch (err) {
+            console.error('Error loading screenshot metadata:', path, err);
+            return null;
+        } finally {
+            D.loading = false;
+        }
+    }
+
+    /**
+     * @param {string} path
+     * @param {boolean} needsCarouselFiles
+     */
+    async function getExtraScreenshotData(path, needsCarouselFiles) {
+        try {
+            return JSON.parse(await AppApi.GetExtraScreenshotData(path, needsCarouselFiles));
+        } catch (err) {
+            console.error('Error loading screenshot file data:', path, err);
+            return null;
+        }
+    }
+
+    /**
+     * @param {object} metadata - Parsed screenshot metadata merged with extra file data
+     */
+    function displayScreenshotMetadata(metadata) {
         let time;
         let date;
         const D = screenshotMetadataDialog;
-        D.metadata.author = {};
-        D.metadata.world = {};
-        D.metadata.players = [];
-        D.metadata.creationDate = '';
-        D.metadata.application = '';
-
-        let metadata = null;
-        try {
-            metadata = JSON.parse(json);
-        } catch (e) {
-            console.error('Error parsing screenshot metadata JSON:', e);
-        }
-        if (!metadata?.sourceFile) {
-            D.metadata = {};
-            D.metadata.error = t('dialog.screenshot_metadata.invalid_file');
-            return;
-        }
-
-        D.loading = true;
-        const extraData = await AppApi.GetExtraScreenshotData(metadata.sourceFile, needsCarouselFiles);
-        D.loading = false;
-        const extraDataObj = JSON.parse(extraData);
-        Object.assign(metadata, extraDataObj);
-
         D.metadata = metadata;
 
         const regex = metadata.fileName?.match(
@@ -805,10 +847,6 @@
         }
         if (!D.metadata.dateTime) {
             D.metadata.dateTime = Date.parse(metadata.creationDate);
-        }
-
-        if (fullscreenImageDialog.value.visible) {
-            showFullscreenImageDialog(D.metadata.filePath);
         }
     }
 </script>

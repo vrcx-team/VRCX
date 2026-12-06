@@ -11,7 +11,7 @@ namespace VRCX
         public bool OnBeforeBrowse(IWebBrowser chromiumWebBrowser, IBrowser browser, IFrame frame, IRequest request, bool userGesture, bool isRedirect)
         {
             if (Program.LaunchDebug ||
-                request.Url.StartsWith("file://vrcx/") ||
+                request.Url.StartsWith("vrcx://app/") ||
                 request.Url.StartsWith("chrome-extension://"))
                 return false;
 
