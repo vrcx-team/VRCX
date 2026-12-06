@@ -12,7 +12,6 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NLog;
-using SixLabors.ImageSharp;
 using Cookie = System.Net.Cookie;
 using Timer = System.Threading.Timer;
 
@@ -274,7 +273,7 @@ namespace VRCX
             }
 
             var imageData = options["imageData"] as string;
-            var fileToUpload = Program.AppApiInstance.ResizeImageToFitLimits(Convert.FromBase64String(imageData), false);
+            var fileToUpload = ImageProcessing.ResizeToFitLimits(Convert.FromBase64String(imageData), false);
             var imageContent = new ByteArrayContent(fileToUpload);
             imageContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
             content.Add(imageContent, "image", "image.png");
@@ -316,7 +315,7 @@ namespace VRCX
 
             var imageData = options["imageData"] as string;
             var matchingDimensions = options["matchingDimensions"] as bool? ?? false;
-            var fileToUpload = Program.AppApiInstance.ResizeImageToFitLimits(Convert.FromBase64String(imageData), matchingDimensions);
+            var fileToUpload = ImageProcessing.ResizeToFitLimits(Convert.FromBase64String(imageData), matchingDimensions);
 
             var imageContent = new ByteArrayContent(fileToUpload);
             imageContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
@@ -328,25 +327,15 @@ namespace VRCX
 
         private async Task<HttpRequestMessage> BuildPrintImageUploadRequest(string url, IDictionary<string, object> options)
         {
+            var imageData = Convert.FromBase64String(options["imageData"] as string);
             if (options.TryGetValue("cropWhiteBorder", out var cropWhiteBorder) && (bool)cropWhiteBorder)
-            {
-                var oldImageData = options["imageData"] as string;
-                var ms = new MemoryStream(Convert.FromBase64String(oldImageData));
-                var print = await Image.LoadAsync(ms);
-                if (Program.AppApiInstance.CropPrint(ref print))
-                {
-                    var ms2 = new MemoryStream();
-                    await print.SaveAsPngAsync(ms2);
-                    options["imageData"] = Convert.ToBase64String(ms2.ToArray());
-                }
-            }
+                imageData = ImageProcessing.CropPrint(imageData) ?? imageData;
 
             var request = new HttpRequestMessage(HttpMethod.Post, url);
             var boundary = "---------------------------" + DateTime.Now.Ticks.ToString("x");
             var content = new MultipartFormDataContent(boundary);
 
-            var imageData = options["imageData"] as string;
-            var fileToUpload = Program.AppApiInstance.ResizePrintImage(Convert.FromBase64String(imageData));
+            var fileToUpload = ImageProcessing.ResizePrint(imageData);
 
             var imageContent = new ByteArrayContent(fileToUpload);
             imageContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
