@@ -93,7 +93,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
     const notificationAlarmRepeat = ref(false);
     let notificationAlarmAudio = null;
     let activeAlarmChime = null;
-    let stopAlarmRepeat = null;
+    let alarmRepeatTimer = null;
     const isNotificationAlarmPlaying = ref(false);
     const notificationTTS = ref('Never');
     const notificationTTSNickName = ref(false);
@@ -357,7 +357,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             if (activeAlarmChime !== chime) {
                 return;
             }
-            if (stopAlarmRepeat) {
+            if (alarmRepeatTimer) {
                 // stopNotificationAlarm clears activeAlarmChime, which cancels the pending restart
                 setTimeout(() => {
                     if (activeAlarmChime === chime) {
@@ -387,19 +387,15 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         stopNotificationAlarm();
         const volume = notificationAlarmVolume.value / 100;
         if (repeat && notificationAlarmRepeat.value && !document.hasFocus()) {
-            const timer = setTimeout(stopNotificationAlarm, ALARM_REPEAT_MAX_MS);
+            alarmRepeatTimer = setTimeout(stopNotificationAlarm, ALARM_REPEAT_MAX_MS);
             window.addEventListener('focus', stopNotificationAlarm);
-            stopAlarmRepeat = () => {
-                clearTimeout(timer);
-                window.removeEventListener('focus', stopNotificationAlarm);
-            };
         }
         if (!path || !notificationAlarmAudio) {
             startAlarmChime(volume);
             return;
         }
         notificationAlarmAudio.volume = volume;
-        notificationAlarmAudio.loop = Boolean(stopAlarmRepeat);
+        notificationAlarmAudio.loop = Boolean(alarmRepeatTimer);
         notificationAlarmAudio.onended = () => {
             isNotificationAlarmPlaying.value = false;
         };
@@ -407,8 +403,9 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         notificationAlarmAudio.play().catch(() => startAlarmChime(volume));
     }
     function stopNotificationAlarm() {
-        stopAlarmRepeat?.();
-        stopAlarmRepeat = null;
+        clearTimeout(alarmRepeatTimer);
+        alarmRepeatTimer = null;
+        window.removeEventListener('focus', stopNotificationAlarm);
         if (activeAlarmChime) {
             activeAlarmChime.ctx.close().catch(() => {});
             activeAlarmChime = null;
