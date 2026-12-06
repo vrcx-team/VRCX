@@ -177,7 +177,14 @@ export default defineConfig(({ mode }) => {
                 'lucide-vue-next',
                 '@vueuse/core',
                 'vue-sonner',
-                'dayjs'
+                'dayjs',
+                'sigma',
+                'sigma/rendering',
+                '@sigma/node-border',
+                'graphology',
+                'graphology-communities-louvain',
+                'graphology-layout-forceatlas2',
+                'graphology-layout-noverlap'
             ]
         },
         define: {
