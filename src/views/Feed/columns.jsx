@@ -4,7 +4,7 @@ import { Badge } from '../../components/ui/badge';
 import { Button } from '../../components/ui/button';
 import { ContextMenuItem, ContextMenuSeparator } from '../../components/ui/context-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip';
-import { ArrowDown, ArrowRight, ArrowUpDown, ChevronDown, ChevronRight, EyeOff } from 'lucide-vue-next';
+import { ArrowDown, ArrowRight, ArrowUpDown, ChevronDown, ChevronRight, EyeOff, Info } from 'lucide-vue-next';
 import {
     formatDateFilter,
     getFaviconUrl,
@@ -159,6 +159,10 @@ const expandedRow = ({ row }) => {
         const links = getBioLinksDifference(original.previousBioLinks, original.bioLinks);
         return (
             <div class="pl-5 text-sm">
+                <div class="mb-2 flex w-fit items-center gap-1.5 rounded-md bg-muted/50 px-2 py-1 text-xs text-muted-foreground">
+                    <Info class="size-3.5 shrink-0" />
+                    <span>{t('view.feed.bio_time_inaccurate')}</span>
+                </div>
                 <pre
                     class="text-xs leading-5.5 whitespace-pre-wrap font-[inherit]"
                     innerHTML={formatDifference(

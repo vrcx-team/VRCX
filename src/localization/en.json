@@ -282,6 +282,7 @@
             "user_filter_placeholder": "Exclude users",
             "user_filter_selected": "Excluded",
             "exclude_user": "Hide from feed",
+            "bio_time_inaccurate": "Bio changes are detected when VRCX next refreshes this user, so the time shown may not match when the bio was actually changed.",
             "filters": {
                 "GPS": "GPS",
                 "Online": "Online",
