@@ -376,14 +376,15 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
      * @param {{ repeat?: boolean }} [options] - Repeat: loop until the window is focused, if the setting is on
      */
     async function playNotificationAlarm({ repeat = false } = {}) {
-        stopNotificationAlarm();
         const path = notificationAlarmSound.value;
         if (path && !notificationAlarmAudio) {
             const audio = await loadAlarmAudio(path);
-            if (path === notificationAlarmSound.value) {
+            // an overlapping call may have loaded it first; keep that one so stop can still reach it
+            if (path === notificationAlarmSound.value && !notificationAlarmAudio) {
                 notificationAlarmAudio = audio;
             }
         }
+        stopNotificationAlarm();
         const volume = notificationAlarmVolume.value / 100;
         if (repeat && notificationAlarmRepeat.value && !document.hasFocus()) {
             const timer = setTimeout(stopNotificationAlarm, ALARM_REPEAT_MAX_MS);

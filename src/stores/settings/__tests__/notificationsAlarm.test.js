@@ -101,4 +101,37 @@ describe('notification alarm repeat', () => {
         vi.advanceTimersByTime(5000);
         expect(chimes).toHaveLength(1);
     });
+
+    it('overlapping alarms during the first sound load leave no orphaned loop', async () => {
+        const audios = [];
+        vi.stubGlobal(
+            'Audio',
+            class {
+                constructor() {
+                    this.playing = false;
+                    audios.push(this);
+                }
+                play() {
+                    this.playing = true;
+                    return Promise.resolve();
+                }
+                pause() {
+                    this.playing = false;
+                }
+            }
+        );
+        const loads = [];
+        vi.stubGlobal('AppApi', { GetAudioBase64: () => new Promise((resolve) => loads.push(resolve)) });
+        store.notificationAlarmSound = '/alarm.wav';
+
+        const first = store.playNotificationAlarm({ repeat: true });
+        const second = store.playNotificationAlarm({ repeat: true });
+        loads[0]('AAAA');
+        await first;
+        loads[1]('AAAA');
+        await second;
+
+        window.dispatchEvent(new Event('focus'));
+        expect(audios.filter((a) => a.playing)).toHaveLength(0);
+    });
 });
