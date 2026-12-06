@@ -822,7 +822,7 @@ export const useNotificationStore = defineStore('Notification', () => {
             return;
         }
         lastAlarmAt = now;
-        notificationsSettingsStore.playNotificationAlarm();
+        notificationsSettingsStore.playNotificationAlarm({ repeat: true });
         flashWindow();
     }
 
