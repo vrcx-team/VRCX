@@ -203,7 +203,7 @@
             default: 4 / 3
         },
         file: {
-            type: [File, null],
+            type: /** @type {import('vue').PropType<File | null>} */ (File),
             default: null
         }
     });
@@ -233,14 +233,11 @@
         configRepository.setBool('VRCX_imageCropAutoResize', value);
     });
 
-    watch(
-        () => [props.open, props.file],
-        ([open, file]) => {
-            if (open && file) {
-                loadImageForCrop(file);
-            }
+    watch([() => props.open, () => props.file], ([open, file]) => {
+        if (open && file) {
+            loadImageForCrop(file);
         }
-    );
+    });
 
     watch(
         () => props.open,

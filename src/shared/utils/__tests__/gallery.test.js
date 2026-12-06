@@ -299,20 +299,17 @@ describe('Gallery Utils', () => {
 
         test('uses 2 framesPerLine for frameCount <= 4', () => {
             const style = generateEmojiStyle('u', 10, 4, 'linear', 100);
-            // frameSize = 1024/2 = 512
-            expect(style).toContain('512px');
+            expect(style).toContain('200% 200%');
         });
 
         test('uses 4 framesPerLine for frameCount 5-16', () => {
             const style = generateEmojiStyle('u', 10, 8, 'linear', 100);
-            // frameSize = 1024/4 = 256
-            expect(style).toContain('256px');
+            expect(style).toContain('400% 400%');
         });
 
         test('uses 8 framesPerLine for frameCount > 16', () => {
             const style = generateEmojiStyle('u', 10, 20, 'linear', 100);
-            // frameSize = 1024/8 = 128
-            expect(style).toContain('128px');
+            expect(style).toContain('800% 800%');
         });
 
         test('uses alternate for pingpong loopStyle', () => {

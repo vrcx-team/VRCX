@@ -19,7 +19,8 @@ mocks.feedTable = mocks.makeRef({
     filter: [],
     search: '',
     dateFrom: '',
-    dateTo: ''
+    dateTo: '',
+    excludedUserIds: []
 });
 mocks.feedTableData = mocks.makeRef([]);
 mocks.pagination = mocks.makeRef({
@@ -47,11 +48,20 @@ vi.mock('../../../stores', () => ({
     useFeedStore: () => ({
         feedTable: mocks.feedTable,
         feedTableData: mocks.feedTableData,
-        feedTableLookup: mocks.feedTableLookup
+        feedTableLookup: mocks.feedTableLookup,
+        excludedUserNames: new Map()
     }),
     useAppearanceSettingsStore: () => ({
         tablePageSizes: mocks.tablePageSizes,
-        tablePageSize: mocks.tablePageSize
+        tablePageSize: mocks.tablePageSize,
+        weekStartsOn: mocks.makeRef(0)
+    }),
+    useFriendStore: () => ({
+        friends: mocks.makeRef(new Map()),
+        vipFriends: mocks.makeRef([]),
+        onlineFriends: mocks.makeRef([]),
+        activeFriends: mocks.makeRef([]),
+        offlineFriends: mocks.makeRef([])
     }),
     useVrcxStore: () => ({
         maxTableSize: mocks.maxTableSize
@@ -151,8 +161,22 @@ vi.mock('../../../components/ui/tooltip', () => ({
 }));
 
 vi.mock('lucide-vue-next', () => ({
+    CalendarDays: { template: '<span />' },
+    Check: { template: '<span />' },
     ListFilter: { template: '<span />' },
-    Star: { template: '<span />' }
+    Star: { template: '<span />' },
+    UserX: { template: '<span />' }
+}));
+
+vi.mock('../../../composables/useUserDisplay', () => ({
+    useUserDisplay: () => ({
+        userImage: () => '',
+        userStatusClass: () => ''
+    })
+}));
+
+vi.mock('../../../components/ui/virtual-combobox', () => ({
+    VirtualCombobox: { template: '<div><slot /></div>' }
 }));
 
 import Feed from '../Feed.vue';
@@ -173,7 +197,8 @@ describe('Feed.vue', () => {
             filter: [],
             search: '',
             dateFrom: '',
-            dateTo: ''
+            dateTo: '',
+            excludedUserIds: []
         };
         mocks.feedTableData.value = [];
         mocks.feedTableLookup.mockReset();

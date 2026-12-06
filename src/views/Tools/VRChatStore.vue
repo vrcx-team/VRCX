@@ -117,7 +117,9 @@
                                 </ItemHeader>
                                 <ItemContent class="min-w-0">
                                     <TooltipWrapper side="top" :content="listing.description" content-class="max-w-80">
-                                        <ItemTitle class="line-clamp-2 w-auto break-words">{{ listing.displayName }}</ItemTitle>
+                                        <ItemTitle class="line-clamp-2 w-auto break-words">{{
+                                            listing.displayName
+                                        }}</ItemTitle>
                                     </TooltipWrapper>
                                     <ItemDescription class="line-clamp-1 text-xs">
                                         {{ listing.subtitle }}

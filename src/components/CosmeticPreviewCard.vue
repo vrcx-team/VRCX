@@ -51,7 +51,7 @@
     import ProfileEffect from './ProfileEffect.vue';
 
     const props = defineProps({
-        items: { type: Array, required: true }
+        items: { type: /** @type {import('vue').PropType<any[]>} */ (Array), required: true }
     });
 
     const iconFrame = computed(() => props.items.find((item) => item.itemType === 'iconFrame'));

@@ -57,7 +57,7 @@ vi.mock('../../../../services/config', () => ({
         init: vi.fn(),
         getString: vi.fn().mockImplementation((_k, d) => d ?? '{}'),
         setString: vi.fn(),
-        getBool: vi.fn().mockImplementation((_k, d) => d ?? false),
+        getBool: vi.fn().mockImplementation(async (_k, d) => d ?? false),
         setBool: vi.fn(),
         getInt: vi.fn().mockImplementation((_k, d) => d ?? 0),
         setInt: vi.fn(),

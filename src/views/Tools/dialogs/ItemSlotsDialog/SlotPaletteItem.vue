@@ -1,5 +1,6 @@
 <script setup>
     import { computed, ref } from 'vue';
+    import { Feedback } from '@dnd-kit/dom';
     import { useDraggable } from '@dnd-kit/vue';
 
     import Emoji from '../../../../components/Emoji.vue';
@@ -16,7 +17,7 @@
         id: computed(() => `palette:${props.item.id}`),
         element,
         type: 'slot-item',
-        feedback: 'clone',
+        plugins: [Feedback.configure({ feedback: 'clone' })],
         data: computed(() => ({ itemId: props.item.id })),
         disabled: computed(() => props.disabled)
     });

@@ -64,7 +64,7 @@ export const useGroupStore = defineStore('Group', () => {
         iconId: '',
         iconUrl: '',
         nameplateUrl: '',
-        nameplateAnchor: 'centered',
+        nameplateAnchor: /** @type {import('vrchat').GroupNameplateAnchor} */ ('centered'),
         nameplateUploading: false,
         allowGroupJoinPrompt: false
     });

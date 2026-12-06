@@ -192,7 +192,11 @@
     import TooltipWrapper from '@/components/ui/tooltip/TooltipWrapper.vue';
 
     const props = defineProps({
-        kind: { type: String, required: true, validator: (value) => ['emoji', 'sticker', 'print'].includes(value) }
+        kind: {
+            type: String,
+            required: true,
+            validator: (value) => ['emoji', 'sticker', 'print'].includes(String(value))
+        }
     });
 
     const isOpen = defineModel('open', { type: Boolean, default: false });

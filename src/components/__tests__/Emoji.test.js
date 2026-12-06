@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils';
 
 const mocks = vi.hoisted(() => ({
     emojiTable: [],
+    stickerTable: [],
     getCachedEmoji: vi.fn(async () => ({
         frames: null,
         framesOverTime: null,
@@ -16,7 +17,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../stores', () => ({
     useGalleryStore: () => ({
         getCachedEmoji: (...args) => mocks.getCachedEmoji(...args),
-        emojiTable: mocks.emojiTable
+        emojiTable: mocks.emojiTable,
+        stickerTable: mocks.stickerTable
     })
 }));
 
@@ -57,7 +59,7 @@ describe('Emoji.vue', () => {
 
     it('renders animated div when emoji has frames in table', async () => {
         mocks.emojiTable.push({
-            id: 'file_1',
+            fileId: 'file_1',
             frames: 4,
             framesOverTime: 1,
             loopStyle: 0,
