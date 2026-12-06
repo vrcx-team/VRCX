@@ -96,13 +96,26 @@ export function applyPublicProfile(json) {
     return ref;
 }
 
+const pendingProfileUpdates = new Set();
+
 async function updateUserProfile(ref) {
-    if (!ref.id || typeof ref.bio !== 'string') {
+    if (!ref.id || typeof ref.bio !== 'string' || pendingProfileUpdates.has(ref.id)) {
         return;
     }
+    pendingProfileUpdates.add(ref.id);
+    try {
+        await applyUserProfileUpdate(ref);
+    } catch (err) {
+        console.error('Failed to update user profile', err);
+    } finally {
+        pendingProfileUpdates.delete(ref.id);
+    }
+}
+
+async function applyUserProfileUpdate(ref) {
     const existing = await database.getUserProfile(ref.id);
     if (!existing) {
-        database.setUserProfile(ref);
+        await database.setUserProfile(ref);
         return;
     }
     if (existing.bio === ref.bio && arraysMatch(existing.bioLinks, ref.bioLinks)) {
@@ -124,7 +137,7 @@ async function updateUserProfile(ref) {
     if (persistedFeed) {
         useFeedStore().addFeedEntry(persistedFeed);
     }
-    database.setUserProfile(ref);
+    await database.setUserProfile(ref);
 }
 
 const PROFILE_REFRESH_INTERVAL = 1 * 24 * 60 * 60 * 1000;
