@@ -24,7 +24,7 @@
                             variant="outline"
                             size="sm"
                             class="h-8 shrink-0 gap-1.5"
-                            :class="hasDateFilter && 'bg-accent text-accent-foreground'"
+                            :class="hasDateFilter && 'bg-accent text-accent-foreground dark:bg-accent'"
                             :ariaLabel="t('view.tools.group.calendar')">
                             <CalendarRange class="size-4" />
                             <Badge

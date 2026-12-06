@@ -30,7 +30,7 @@
                                 <ToggleGroupItem
                                     value="table"
                                     class="px-2"
-                                    :class="viewMode === 'table' && 'bg-accent text-accent-foreground'">
+                                    :class="viewMode === 'table' && 'bg-accent text-accent-foreground dark:bg-accent'">
                                     <List class="size-4" />
                                 </ToggleGroupItem>
                             </TooltipWrapper>
@@ -77,7 +77,7 @@
                             <ToggleGroupItem
                                 value="chart"
                                 class="px-2"
-                                :class="viewMode === 'chart' && 'bg-accent text-accent-foreground'">
+                                :class="viewMode === 'chart' && 'bg-accent text-accent-foreground dark:bg-accent'">
                                 <BarChart3 class="size-4" />
                             </ToggleGroupItem>
                         </TooltipWrapper>

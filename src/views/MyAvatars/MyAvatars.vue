@@ -10,7 +10,7 @@
                     <ToggleGroupItem
                         value="grid"
                         class="px-2"
-                        :class="viewMode === 'grid' && 'bg-accent text-accent-foreground'"
+                        :class="viewMode === 'grid' && 'bg-accent text-accent-foreground dark:bg-accent'"
                         :ariaLabel="t('view.my_avatars.grid_view')">
                         <LayoutGrid class="size-4" />
                     </ToggleGroupItem>
@@ -19,7 +19,7 @@
                     <ToggleGroupItem
                         value="table"
                         class="px-2"
-                        :class="viewMode === 'table' && 'bg-accent text-accent-foreground'"
+                        :class="viewMode === 'table' && 'bg-accent text-accent-foreground dark:bg-accent'"
                         :ariaLabel="t('view.my_avatars.table_view')">
                         <List class="size-4" />
                     </ToggleGroupItem>

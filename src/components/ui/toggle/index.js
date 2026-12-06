@@ -8,11 +8,12 @@ export const toggleVariants = cva(
         variants: {
             variant: {
                 default: 'bg-transparent',
-                outline: 'border border-input bg-transparent shadow-xs hover:bg-accent hover:text-accent-foreground'
+                outline:
+                    'border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:data-[state=on]:bg-accent'
             },
             size: {
                 default: 'h-9 px-2 min-w-9',
-                sm: 'h-8 px-1.5 min-w-8',
+                sm: 'h-8 px-2.5 min-w-8',
                 lg: 'h-10 px-2.5 min-w-10'
             }
         },
