@@ -57,6 +57,34 @@ export const useQuickSearchStore = defineStore('QuickSearch', () => {
             joinedGroupResults.value.length > 0
     );
 
+    const HISTORY_LIMIT = 10;
+    const history = ref([]);
+
+    const historyResults = computed(() =>
+        history.value.map((item) =>
+            item.type === 'friend' ? { ...item, ref: friendStore.friends.get(item.id)?.ref } : item
+        )
+    );
+
+    /**
+     * @param {{ id: string; type: string; name: string; imageUrl?: string }} item
+     */
+    function addToHistory(item) {
+        const entry = { id: item.id, type: item.type, name: item.name, imageUrl: item.imageUrl || '' };
+        history.value = [entry, ...history.value.filter((h) => h.id !== item.id)].slice(0, HISTORY_LIMIT);
+    }
+
+    /**
+     * @param {string} id
+     */
+    function removeFromHistory(id) {
+        history.value = history.value.filter((h) => h.id !== id);
+    }
+
+    function clearHistory() {
+        history.value = [];
+    }
+
     const currentUserId = computed(() => userStore.currentUser?.id);
 
     // Send index update to worker when data changes
@@ -198,6 +226,7 @@ export const useQuickSearchStore = defineStore('QuickSearch', () => {
     function selectResult(item) {
         if (!item) return;
 
+        addToHistory(item);
         close();
 
         switch (item.type) {
@@ -227,10 +256,13 @@ export const useQuickSearchStore = defineStore('QuickSearch', () => {
         ownGroupResults,
         joinedGroupResults,
         hasResults,
+        historyResults,
 
         open,
         close,
         setQuery,
-        selectResult
+        selectResult,
+        removeFromHistory,
+        clearHistory
     };
 });

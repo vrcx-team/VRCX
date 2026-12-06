@@ -44,7 +44,7 @@ const userProfile = {
     },
 
     setUserProfile(profile) {
-        sqliteService.executeNonQuery(
+        return sqliteService.executeNonQuery(
             `INSERT OR REPLACE INTO ${dbVars.userPrefix}_user_profile (user_id, bio, bio_links, updated_at) VALUES (@user_id, @bio, @bio_links, @updated_at)`,
             {
                 '@user_id': profile.id,

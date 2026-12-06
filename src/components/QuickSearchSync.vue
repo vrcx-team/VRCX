@@ -14,12 +14,24 @@
      * characters, diacritics, and locale-aware matching).
      */
     import { nextTick, watch } from 'vue';
+    import { injectListboxRootContext } from 'reka-ui';
     import { useCommand } from '@/components/ui/command';
 
     import { useQuickSearchStore } from '../stores/quickSearch';
 
     const { filterState, allItems, allGroups } = useCommand();
+    const { highlightedElement } = injectListboxRootContext();
     const quickSearchStore = useQuickSearchStore();
+
+    // Listbox highlights the first enabled item on mount; with history shown
+    // that first highlight is always the automatic one, so undo it
+    if (quickSearchStore.historyResults.length > 0) {
+        const stop = watch(highlightedElement, (el) => {
+            if (!el) return;
+            stop();
+            highlightedElement.value = null;
+        });
+    }
 
     function overrideFilter() {
         for (const id of allItems.value.keys()) {
