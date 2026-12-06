@@ -144,6 +144,19 @@ namespace VRCX
             return EncodePng(cropped);
         }
 
+        public static byte[] CreateThumbnail(byte[] imageData, int maxSize)
+        {
+            using var image = Decode(imageData);
+            var scale = Math.Min(1, maxSize / (double)Math.Max(image.Width, image.Height));
+            var width = Math.Max(1, (int)Math.Round(image.Width * scale));
+            var height = Math.Max(1, (int)Math.Round(image.Height * scale));
+            if (width == image.Width && height == image.Height)
+                return EncodeJpeg(image);
+
+            using var resized = Resize(image, width, height);
+            return EncodeJpeg(resized);
+        }
+
         private static SKCodec CreateCodec(byte[] imageData)
         {
             return SKCodec.Create(new SKMemoryStream(imageData))
@@ -177,6 +190,13 @@ namespace VRCX
         private static byte[] EncodePng(SKBitmap image)
         {
             using var data = image.Encode(SKEncodedImageFormat.Png, 100)
+                             ?? throw new Exception("Failed to encode image.");
+            return data.ToArray();
+        }
+
+        private static byte[] EncodeJpeg(SKBitmap image)
+        {
+            using var data = image.Encode(SKEncodedImageFormat.Jpeg, 80)
                              ?? throw new Exception("Failed to encode image.");
             return data.ToArray();
         }

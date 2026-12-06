@@ -2568,6 +2568,14 @@
             "col_match": "Match",
             "col_author": "Author",
             "back_to_results": "Back to {count} results",
+            "view_detail": "Detail view",
+            "view_grid": "Grid view",
+            "view_table": "Table view",
+            "category_photos": "Photos",
+            "category_prints": "Prints",
+            "category_stickers": "Stickers",
+            "category_emoji": "Emoji",
+            "no_images": "No images found",
             "result_count": "{count} results"
         },
         "set_world_tags": {
