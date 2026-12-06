@@ -27,6 +27,7 @@
             </Button>
             <div class="flex-1" />
             <InputGroupSearch
+                size="sm"
                 v-model="screenshotMetadataDialog.search"
                 :placeholder="t('dialog.screenshot_metadata.search_placeholder')"
                 style="width: 200px"

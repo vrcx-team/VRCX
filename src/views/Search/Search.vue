@@ -14,7 +14,7 @@
                     <TabsTrigger value="marketplace">{{ t('view.search.marketplace.header') }}</TabsTrigger>
                 </TabsList>
                 <div class="flex min-w-0 flex-1 items-center">
-                    <InputGroupField
+                    <InputGroupSearch
                         :model-value="searchText"
                         :placeholder="searchPlaceholder"
                         style="flex: 1"
@@ -373,7 +373,7 @@
     import { toast } from 'vue-sonner';
     import { Button } from '@/components/ui/button';
     import { Checkbox } from '@/components/ui/checkbox';
-    import { InputGroupField } from '@/components/ui/input-group';
+    import { InputGroupSearch } from '@/components/ui/input-group';
 
     import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
     import { storeToRefs } from 'pinia';

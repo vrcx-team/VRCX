@@ -27,7 +27,7 @@
 
                 <div class="flex items-center">
                     <TooltipWrapper :content="t('view.charts.instance_activity.refresh')" side="top">
-                        <Button class="rounded-full mr-1.5" size="icon" variant="ghost" @click="reloadData">
+                        <Button class="rounded-full mr-1.5" size="icon-sm" variant="ghost" @click="reloadData">
                             <RefreshCcw />
                         </Button>
                     </TooltipWrapper>
@@ -38,7 +38,7 @@
                                 <TooltipWrapper
                                     :content="t('view.charts.instance_activity.settings.header')"
                                     side="top">
-                                    <Button class="rounded-full mr-1.5" size="icon" variant="ghost">
+                                    <Button class="rounded-full mr-1.5" size="icon-sm" variant="ghost">
                                         <Settings />
                                     </Button>
                                 </TooltipWrapper>
@@ -118,6 +118,7 @@
                             <div>
                                 <Button
                                     variant="outline"
+                                    size="sm"
                                     class="w-50 justify-start text-left font-normal"
                                     :disabled="isLoading">
                                     <CalendarIcon class="mr-2 h-4 w-4" />

@@ -1,7 +1,12 @@
 <template>
     <div class="flex h-full flex-col overflow-hidden">
         <div class="flex shrink-0 items-center gap-2 border-b border-border px-0 pb-4">
-            <div class="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap">
+            <div
+                ref="filterScrollerRef"
+                class="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto scrollbar-none"
+                :style="filterFadeStyle"
+                @wheel="onFilterWheel"
+                @scroll="updateFilterFades">
                 <slot name="leading" />
 
                 <TooltipWrapper side="bottom" :content="t('view.feed.favorites_only_tooltip')">
@@ -71,7 +76,8 @@
                 </ToggleGroup>
             </div>
 
-            <InputGroupField
+            <InputGroupSearch
+                size="sm"
                 :model-value="sessionsSearch"
                 class="w-60 shrink-0"
                 :placeholder="t('view.game_log.search_placeholder')"
@@ -124,7 +130,7 @@
 
 <script setup>
     import { computed, nextTick, ref, watch } from 'vue';
-    import { useInfiniteScroll, useIntersectionObserver } from '@vueuse/core';
+    import { useInfiniteScroll, useIntersectionObserver, useResizeObserver } from '@vueuse/core';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
     import { fromDate, getLocalTimeZone, today } from '@internationalized/date';
@@ -134,7 +140,7 @@
     import { Badge } from '../../../components/ui/badge';
     import { Button } from '../../../components/ui/button';
     import DataTableEmpty from '../../../components/ui/data-table/DataTableEmpty.vue';
-    import { InputGroupField } from '../../../components/ui/input-group';
+    import { InputGroupSearch } from '../../../components/ui/input-group';
     import { Popover, PopoverContent, PopoverTrigger } from '../../../components/ui/popover';
     import { RangeCalendar } from '../../../components/ui/range-calendar';
     import { Skeleton } from '../../../components/ui/skeleton';
@@ -168,6 +174,39 @@
     const shouldAutoFillSearchResults = computed(
         () => !!String(sessionsSearch.value ?? '').trim() && !hasDateFilter.value
     );
+
+    const filterScrollerRef = ref(null);
+    const canScrollLeft = ref(false);
+    const canScrollRight = ref(false);
+
+    const filterFadeStyle = computed(() => {
+        if (!canScrollLeft.value && !canScrollRight.value) {
+            return null;
+        }
+        const left = canScrollLeft.value ? 'transparent, black 2rem' : 'black';
+        const right = canScrollRight.value ? 'black calc(100% - 2rem), transparent' : 'black';
+        return { maskImage: `linear-gradient(to right, ${left}, ${right})` };
+    });
+
+    function updateFilterFades() {
+        const el = filterScrollerRef.value;
+        if (!el) {
+            return;
+        }
+        canScrollLeft.value = el.scrollLeft > 0;
+        canScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+    }
+
+    function onFilterWheel(event) {
+        const el = filterScrollerRef.value;
+        if (!el || el.scrollWidth <= el.clientWidth || Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+            return;
+        }
+        event.preventDefault();
+        el.scrollLeft += event.deltaY;
+    }
+
+    useResizeObserver(filterScrollerRef, updateFilterFades);
 
     const scrollContainerRef = ref(null);
     const sentinelRef = ref(null);

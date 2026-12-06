@@ -93,7 +93,7 @@
                             multiple
                             :model-value="Array.isArray(gameLogTable.filter) ? gameLogTable.filter : []"
                             @update:modelValue="handleGameLogFilterChange">
-                            <SelectTrigger class="w-full" style="flex: 1">
+                            <SelectTrigger size="sm" class="w-full" style="flex: 1">
                                 <SelectValue :placeholder="t('view.game_log.filter_placeholder')" />
                             </SelectTrigger>
                             <SelectContent>
@@ -116,7 +116,8 @@
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
-                        <InputGroupField
+                        <InputGroupSearch
+                            size="sm"
                             class="ml-2"
                             v-model="gameLogTable.search"
                             :placeholder="t('view.game_log.search_placeholder')"
@@ -142,7 +143,7 @@
 
     import { useAppearanceSettingsStore, useGameLogStore, useModalStore, useVrcxStore } from '../../stores';
     import { DataTableLayout } from '../../components/ui/data-table';
-    import { InputGroupField } from '../../components/ui/input-group';
+    import { InputGroupSearch } from '../../components/ui/input-group';
     import { TooltipWrapper } from '../../components/ui/tooltip';
     import { createColumns } from './columns.jsx';
     import { database } from '../../services/database';

@@ -9,7 +9,7 @@
                         : []
                 "
                 @update:modelValue="handleModerationFilterChange">
-                <SelectTrigger class="w-full" style="flex: 1">
+                <SelectTrigger size="sm" class="w-full" style="flex: 1">
                     <SelectValue :placeholder="t('view.moderation.filter_placeholder')" />
                 </SelectTrigger>
                 <SelectContent>
@@ -20,7 +20,8 @@
                     </SelectGroup>
                 </SelectContent>
             </Select>
-            <InputGroupField
+            <InputGroupSearch
+                size="sm"
                 v-model="playerModerationTable.filters[1].value"
                 :placeholder="t('view.moderation.search_placeholder')"
                 class="w-[150px] mx-2.5 flex-[0.4]" />
@@ -82,7 +83,7 @@
     } from '@/components/ui/dropdown-menu';
     import { computed } from 'vue';
     import { Button } from '@/components/ui/button';
-    import { InputGroupField } from '@/components/ui/input-group';
+    import { InputGroupSearch } from '@/components/ui/input-group';
     import { RefreshCw, Trash2 } from 'lucide-vue-next';
     import { Spinner } from '@/components/ui/spinner';
     import { storeToRefs } from 'pinia';

@@ -19,7 +19,7 @@
                     }}</SelectItem>
                 </SelectContent>
             </Select>
-            <InputGroupField
+            <InputGroupSearch
                 v-model="photonEventTableFilter"
                 :placeholder="t('view.player_list.photon.search_placeholder')"
                 clearable
@@ -66,7 +66,7 @@
     import { computed, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
     import { DataTableLayout } from '@/components/ui/data-table';
-    import { InputGroupField } from '@/components/ui/input-group';
+    import { InputGroupSearch } from '@/components/ui/input-group';
     import { TabsUnderline } from '@/components/ui/tabs';
     import { localeIncludes } from '@/shared/utils';
     import { storeToRefs } from 'pinia';

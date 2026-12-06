@@ -36,7 +36,7 @@
                                 multiple
                                 :model-value="Array.isArray(friendsListSearchFilters) ? friendsListSearchFilters : []"
                                 @update:modelValue="handleFriendListFilterChange">
-                                <SelectTrigger class="mx-2 w-37.5">
+                                <SelectTrigger size="sm" class="mx-2 w-37.5">
                                     <SelectValue :placeholder="t('view.friend_list.filter_placeholder')" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -58,7 +58,8 @@
                                     </SelectGroup>
                                 </SelectContent>
                             </Select>
-                            <InputGroupField
+                            <InputGroupSearch
+                                size="sm"
                                 v-model="friendsListSearch"
                                 :placeholder="t('view.friend_list.search_placeholder')"
                                 clearable
@@ -68,7 +69,7 @@
                         </div>
                         <div class="flex items-center">
                             <div v-if="friendsListBulkUnfriendMode" class="inline-block mr-2">
-                                <Button variant="outline" @click="showBulkUnfriendSelectionConfirm">
+                                <Button variant="outline" size="sm" @click="showBulkUnfriendSelectionConfirm">
                                     {{ t('view.friend_list.bulk_unfriend_selection') }}
                                 </Button>
                                 <!-- el-button(size="small" @click="showBulkUnfriendAllConfirm") Bulk Unfriend All-->
@@ -85,7 +86,7 @@
                                     v-if="isMutualFetching"
                                     :content="t('view.friend_list.mutual_loading_hint')">
                                     <span>
-                                        <Button variant="outline" class="mr-2" disabled>
+                                        <Button variant="outline" size="sm" class="mr-2" disabled>
                                             <Loader2 class="h-4 w-4 animate-spin" />
                                             {{ t('view.friend_list.load_mutual_friends') }}
                                         </Button>
@@ -94,13 +95,14 @@
                                 <Button
                                     v-else
                                     variant="outline"
+                                    size="sm"
                                     class="mr-2"
                                     :disabled="isMutualOptOut"
                                     @click="loadMutualFriends">
                                     {{ t('view.friend_list.load_mutual_friends') }}
                                 </Button>
 
-                                <Button variant="outline" @click="friendsListLoadUsers">{{
+                                <Button variant="outline" size="sm" @click="friendsListLoadUsers">{{
                                     t('view.friend_list.load')
                                 }}</Button>
                             </div>
@@ -141,7 +143,7 @@
     import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
     import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
     import { Button } from '@/components/ui/button';
-    import { InputGroupField } from '@/components/ui/input-group';
+    import { InputGroupSearch } from '@/components/ui/input-group';
     import { Progress } from '@/components/ui/progress';
     import { Star } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';

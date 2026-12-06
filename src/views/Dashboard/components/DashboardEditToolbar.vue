@@ -3,7 +3,7 @@
         <Input
             :model-value="name"
             :placeholder="t('dashboard.toolbar.name_placeholder')"
-            class="mx-2 h-7 max-w-[200px] text-sm"
+            class="mx-2 h-8 max-w-[200px] text-sm"
             @update:model-value="emit('update:name', $event)" />
         <div class="flex gap-2">
             <Button variant="secondary" size="sm" @click="emit('cancel')">{{ t('dashboard.actions.cancel') }}</Button>

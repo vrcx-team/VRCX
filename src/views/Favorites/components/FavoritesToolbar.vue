@@ -33,6 +33,7 @@
         </div>
         <div class="flex items-center gap-2 flex-1">
             <InputGroupSearch
+                size="sm"
                 :model-value="searchQuery"
                 class="flex-1"
                 :placeholder="searchPlaceholder"

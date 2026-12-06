@@ -15,7 +15,7 @@
                             Array.isArray(friendLogTable.filters?.[0]?.value) ? friendLogTable.filters[0].value : []
                         "
                         @update:modelValue="handleFriendLogFilterChange">
-                        <SelectTrigger class="w-full" style="flex: 1">
+                        <SelectTrigger size="sm" class="w-full" style="flex: 1">
                             <SelectValue :placeholder="t('view.friend_log.filter_placeholder')" />
                         </SelectTrigger>
                         <SelectContent>
@@ -36,7 +36,8 @@
                             </SelectGroup>
                         </SelectContent>
                     </Select>
-                    <InputGroupField
+                    <InputGroupSearch
+                        size="sm"
                         class="ml-2"
                         v-model="friendLogTable.filters[1].value"
                         :placeholder="t('view.friend_log.search_placeholder')"
@@ -64,7 +65,7 @@
     } from '../../components/ui/select';
     import { useAppearanceSettingsStore, useFriendStore, useModalStore, useVrcxStore } from '../../stores';
     import { DataTableLayout } from '../../components/ui/data-table';
-    import { InputGroupField } from '../../components/ui/input-group';
+    import { InputGroupSearch } from '../../components/ui/input-group';
     import { createColumns } from './columns.jsx';
     import { database } from '../../services/database';
     import { removeFromArray } from '../../shared/utils';

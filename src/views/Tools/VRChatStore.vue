@@ -10,6 +10,7 @@
 
         <div class="shrink-0 my-2 flex items-center justify-end gap-2">
             <InputGroupSearch
+                size="sm"
                 v-model="searchText"
                 :placeholder="t('view.tools.marketplace.search_placeholder')"
                 style="width: 200px" />

@@ -17,7 +17,7 @@
                                 : []
                         "
                         @update:modelValue="handleNotificationFilterChange">
-                        <SelectTrigger class="max-w-1/2 min-w-50">
+                        <SelectTrigger size="sm" class="max-w-1/2 min-w-50">
                             <SelectValue :placeholder="t('view.notification.filter_placeholder')" />
                         </SelectTrigger>
                         <SelectContent>
@@ -58,15 +58,15 @@
                         </SelectContent>
                     </Select>
                     <div class="flex flex-row justify-end">
-                        <InputGroupField
+                        <InputGroupSearch
+                            size="sm"
                             v-model="notificationTable.filters[1].value"
                             :placeholder="t('view.notification.search_placeholder')"
                             clearable
                             class="flex-[0.4] my-0 mx-2 min-w-50" />
                         <TooltipWrapper side="bottom" :content="t('view.notification.refresh_tooltip')">
                             <Button
-                                class="rounded-full"
-                                variant="ghost"
+                                variant="outline"
                                 size="icon-sm"
                                 :disabled="isNotificationsLoading"
                                 style="flex: none"
@@ -93,7 +93,7 @@
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { computed, onMounted, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
-    import { InputGroupField } from '@/components/ui/input-group';
+    import { InputGroupSearch } from '@/components/ui/input-group';
     import { RefreshCw } from 'lucide-vue-next';
     import { Spinner } from '@/components/ui/spinner';
     import { storeToRefs } from 'pinia';
