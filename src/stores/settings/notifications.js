@@ -23,6 +23,9 @@ const audioMimeTypes = {
     '.weba': 'audio/webm'
 };
 
+// shortcut: VRChat's queue-ready hold time is unverified, raise if slots stay open longer
+const ALARM_REPEAT_MAX_MS = 60_000;
+
 /**
  * @param {number} volume - 0 to 1
  * @param {() => void} onEnded
@@ -87,8 +90,10 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
     const afkDesktopToast = ref(false);
     const notificationAlarmSound = ref('');
     const notificationAlarmVolume = ref(100);
+    const notificationAlarmRepeat = ref(false);
     let notificationAlarmAudio = null;
     let activeAlarmChime = null;
+    let alarmRepeatTimer = null;
     const isNotificationAlarmPlaying = ref(false);
     const notificationTTS = ref('Never');
     const notificationTTSNickName = ref(false);
@@ -208,6 +213,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             queueReadyAlarmConfig,
             notificationAlarmSoundConfig,
             notificationAlarmVolumeConfig,
+            notificationAlarmRepeatConfig,
             notificationTTSConfig,
             notificationTTSNickNameConfig,
             inventoryBundleNotificationsConfig,
@@ -229,6 +235,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
             configRepository.getBool('VRCX_queueReadyAlarm', false),
             configRepository.getString('VRCX_notificationAlarmSound', ''),
             configRepository.getInt('VRCX_notificationAlarmVolume', 100),
+            configRepository.getBool('VRCX_notificationAlarmRepeat', false),
             configRepository.getString('VRCX_notificationTTS', 'Never'),
             configRepository.getBool('VRCX_notificationTTSNickName', false),
             configRepository.getBool('VRCX_inventoryBundleNotifications', true),
@@ -250,6 +257,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         afkDesktopToast.value = afkDesktopToastConfig;
         notificationAlarmSound.value = notificationAlarmSoundConfig;
         notificationAlarmVolume.value = notificationAlarmVolumeConfig;
+        notificationAlarmRepeat.value = notificationAlarmRepeatConfig;
         notificationTTS.value = notificationTTSConfig;
         notificationTTSNickName.value = notificationTTSNickNameConfig;
         inventoryBundleNotifications.value = inventoryBundleNotificationsConfig;
@@ -346,29 +354,48 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
      */
     function startAlarmChime(volume) {
         const chime = playAlarmChime(volume, () => {
-            if (activeAlarmChime === chime) {
-                activeAlarmChime = null;
-                isNotificationAlarmPlaying.value = false;
+            if (activeAlarmChime !== chime) {
+                return;
             }
+            if (alarmRepeatTimer) {
+                // stopNotificationAlarm clears activeAlarmChime, which cancels the pending restart
+                setTimeout(() => {
+                    if (activeAlarmChime === chime) {
+                        startAlarmChime(notificationAlarmVolume.value / 100);
+                    }
+                }, 1000);
+                return;
+            }
+            activeAlarmChime = null;
+            isNotificationAlarmPlaying.value = false;
         });
         activeAlarmChime = chime;
         isNotificationAlarmPlaying.value = true;
     }
-    async function playNotificationAlarm() {
-        stopNotificationAlarm();
+    /**
+     * @param {{ repeat?: boolean }} [options] - Repeat: loop until the window is focused, if the setting is on
+     */
+    async function playNotificationAlarm({ repeat = false } = {}) {
         const path = notificationAlarmSound.value;
         if (path && !notificationAlarmAudio) {
             const audio = await loadAlarmAudio(path);
-            if (path === notificationAlarmSound.value) {
+            // an overlapping call may have loaded it first; keep that one so stop can still reach it
+            if (path === notificationAlarmSound.value && !notificationAlarmAudio) {
                 notificationAlarmAudio = audio;
             }
         }
+        stopNotificationAlarm();
         const volume = notificationAlarmVolume.value / 100;
+        if (repeat && notificationAlarmRepeat.value && !document.hasFocus()) {
+            alarmRepeatTimer = setTimeout(stopNotificationAlarm, ALARM_REPEAT_MAX_MS);
+            window.addEventListener('focus', stopNotificationAlarm);
+        }
         if (!path || !notificationAlarmAudio) {
             startAlarmChime(volume);
             return;
         }
         notificationAlarmAudio.volume = volume;
+        notificationAlarmAudio.loop = Boolean(alarmRepeatTimer);
         notificationAlarmAudio.onended = () => {
             isNotificationAlarmPlaying.value = false;
         };
@@ -376,6 +403,9 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         notificationAlarmAudio.play().catch(() => startAlarmChime(volume));
     }
     function stopNotificationAlarm() {
+        clearTimeout(alarmRepeatTimer);
+        alarmRepeatTimer = null;
+        window.removeEventListener('focus', stopNotificationAlarm);
         if (activeAlarmChime) {
             activeAlarmChime.ctx.close().catch(() => {});
             activeAlarmChime = null;
@@ -399,6 +429,10 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         if (activeAlarmChime) {
             activeAlarmChime.master.gain.value = volume;
         }
+    }
+    function setNotificationAlarmRepeat() {
+        notificationAlarmRepeat.value = !notificationAlarmRepeat.value;
+        configRepository.setBool('VRCX_notificationAlarmRepeat', notificationAlarmRepeat.value);
     }
     /**
      * @param {string} value
@@ -613,6 +647,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         afkDesktopToast,
         notificationAlarmSound,
         notificationAlarmVolume,
+        notificationAlarmRepeat,
         isNotificationAlarmPlaying,
         notificationTTS,
         notificationTTSNickName,
@@ -640,6 +675,7 @@ export const useNotificationsSettingsStore = defineStore('NotificationsSettings'
         playNotificationAlarm,
         stopNotificationAlarm,
         setNotificationAlarmVolume,
+        setNotificationAlarmRepeat,
         setNotificationTTS,
         setNotificationTTSNickName,
         setInventoryBundleNotifications,

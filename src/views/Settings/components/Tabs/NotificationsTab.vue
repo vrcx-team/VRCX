@@ -43,7 +43,7 @@
                         t('view.settings.notifications.notifications.notification_alarm_sound_stop')
                     }}</Button
                 >
-                <Button v-else size="sm" variant="outline" @click="playNotificationAlarm"
+                <Button v-else size="sm" variant="outline" @click="playNotificationAlarm()"
                     ><Play />{{
                         t('view.settings.notifications.notifications.notification_alarm_sound_preview')
                     }}</Button
@@ -54,6 +54,16 @@
                 <div class="w-75 max-w-full pt-1">
                     <Slider v-model="notificationAlarmVolumeValue" :min="0" :max="100" />
                 </div>
+            </SettingsItem>
+
+            <SettingsItem
+                :label="t('view.settings.notifications.notifications.notification_alarm_repeat')"
+                :description="t('view.settings.notifications.notifications.notification_alarm_repeat_description')"
+                toggle>
+                <Switch
+                    :model-value="notificationAlarmRepeat"
+                    :ariaLabel="t('view.settings.notifications.notifications.notification_alarm_repeat')"
+                    @update:modelValue="setNotificationAlarmRepeat" />
             </SettingsItem>
 
             <SettingsItem :label="t('view.settings.notifications.notifications.test_notification')">
@@ -261,6 +271,7 @@
         afkDesktopToast,
         notificationAlarmSound,
         notificationAlarmVolume,
+        notificationAlarmRepeat,
         isNotificationAlarmPlaying,
         notificationTTS,
         notificationTTSNickName,
@@ -279,6 +290,7 @@
         playNotificationAlarm,
         stopNotificationAlarm,
         setNotificationAlarmVolume,
+        setNotificationAlarmRepeat,
         setNotificationTTSNickName,
         setInventoryBundleNotifications,
         setFreeStoreItemNotifications,

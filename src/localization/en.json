@@ -1100,6 +1100,8 @@
                     "notification_alarm_sound_preview": "Preview",
                     "notification_alarm_sound_stop": "Stop",
                     "notification_alarm_volume": "Alarm Volume",
+                    "notification_alarm_repeat": "Repeat Alarm",
+                    "notification_alarm_repeat_description": "Keep playing the alarm until VRCX is focused (up to 1 minute). Preview plays once.",
                     "notification_alarm_sound_invalid": "Unsupported or invalid audio file (max 50 MB)",
                     "notification_alarm_description": "Play a chime and flash the taskbar icon for selected notifications, even while \"Do Not Disturb\" is enabled.",
                     "test_notification": "Send Test Notification",
