@@ -81,7 +81,14 @@ export const useVrcxStore = defineStore('Vrcx', () => {
     const searchLimit = ref(DEFAULT_SEARCH_LIMIT);
     const proxyServer = ref('');
     const appStartAt = Date.now();
-    const isBrowserFocused = ref(true);
+    const isBrowserFocused = ref(document.hasFocus());
+
+    window.addEventListener('focus', () => {
+        isBrowserFocused.value = true;
+    });
+    window.addEventListener('blur', () => {
+        isBrowserFocused.value = false;
+    });
 
     async function init() {
         try {
@@ -108,14 +115,6 @@ export const useVrcxStore = defineStore('Vrcx', () => {
                     window.electron.onWindowStateChange((event, newState) => {
                         state.windowState = newState.toString();
                         debounce(saveVRCXWindowOption, 300)();
-                    });
-
-                    window.electron.onBrowserFocus(() => {
-                        onBrowserFocus();
-                    });
-
-                    window.electron.onBrowserBlur(() => {
-                        onBrowserBlur();
                     });
                 } catch (err) {
                     console.error('Failed to register Linux IPC handlers:', err);
@@ -735,15 +734,6 @@ export const useVrcxStore = defineStore('Vrcx', () => {
         await configRepository.setString('VRCX_VRChatRegistryLastBackupDate', date.toJSON());
     }
 
-    // ran from Cef and Electron when browser is focused
-    function onBrowserFocus() {
-        isBrowserFocused.value = true;
-    }
-
-    function onBrowserBlur() {
-        isBrowserFocused.value = false;
-    }
-
     return {
         state,
 
@@ -774,8 +764,6 @@ export const useVrcxStore = defineStore('Vrcx', () => {
         backupVrcRegistry,
         updateDatabaseVersion,
         waitForDatabaseInit,
-        onBrowserFocus,
-        onBrowserBlur,
         isBrowserFocused
     };
 });

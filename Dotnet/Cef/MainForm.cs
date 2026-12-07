@@ -81,17 +81,6 @@ namespace VRCX
             {
                 logger.Debug(consoleMessageEventArgs.Message + " (" + consoleMessageEventArgs.Source + ":" + consoleMessageEventArgs.Line + ")");
             };
-            Browser.GotFocus += (_, _) =>
-            {
-                if (Browser != null && !Browser.IsLoading && Browser.CanExecuteJavascriptInMainFrame)
-                    Browser.ExecuteScriptAsync("window?.$pinia?.vrcx?.onBrowserFocus();");
-            };
-            Deactivate += (_, _) =>
-            {
-                if (Browser != null && !Browser.IsLoading && Browser.CanExecuteJavascriptInMainFrame)
-                    Browser.ExecuteScriptAsync("window?.$pinia?.vrcx?.onBrowserBlur();");
-            };
-
             JavascriptBindings.ApplyAppJavascriptBindings(Browser.JavascriptObjectRepository);
             Controls.Add(Browser);
         }

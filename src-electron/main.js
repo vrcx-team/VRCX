@@ -416,11 +416,6 @@ function createWindow() {
 
     mainWindow.on('focus', () => {
         mainWindow.flashFrame(false);
-        mainWindow.webContents.send('onBrowserFocus');
-    });
-
-    mainWindow.on('blur', () => {
-        mainWindow.webContents.send('onBrowserBlur');
     });
 }
 
