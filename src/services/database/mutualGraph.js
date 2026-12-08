@@ -32,10 +32,6 @@ const mutualGraph = {
         return snapshot;
     },
 
-    /**
-     * @param {Map<string, string[]>} entries
-     * @param {string[][]} groupRows [friendId, groupId, groupName]
-     */
     async saveMutualGraphSnapshot(entries, groupRows) {
         if (!dbVars.userPrefix) {
             return;

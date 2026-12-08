@@ -190,7 +190,7 @@
                     <div class="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground/70">
                         {{
                             mode === 'groups'
-                                ? t('view.charts.hot_worlds.sheet.friends_in_group')
+                                ? t('dialog.group.tags.friends')
                                 : t('view.charts.hot_worlds.sheet.friends_who_visited')
                         }}
                     </div>

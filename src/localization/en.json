@@ -690,8 +690,7 @@
                     "cooling": "cooling"
                 },
                 "sheet": {
-                    "friends_who_visited": "Friends who visited",
-                    "friends_in_group": "Friends in this group"
+                    "friends_who_visited": "Friends who visited"
                 },
                 "no_friend_data": "No friend visit data",
                 "friend_visits": "{count} visits"
