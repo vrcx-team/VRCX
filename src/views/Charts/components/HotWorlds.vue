@@ -28,10 +28,10 @@
                         :model-value="mode"
                         @update:modelValue="handleModeChange">
                         <ToggleGroupItem value="worlds">
-                            {{ t('view.charts.hot_worlds.mode.worlds') }}
+                            {{ t('dialog.user.worlds.header') }}
                         </ToggleGroupItem>
                         <ToggleGroupItem value="groups">
-                            {{ t('view.charts.hot_worlds.mode.groups') }}
+                            {{ t('dialog.user.groups.header') }}
                         </ToggleGroupItem>
                     </ToggleGroup>
                     <ToggleGroup

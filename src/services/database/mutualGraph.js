@@ -34,9 +34,9 @@ const mutualGraph = {
 
     /**
      * @param {Map<string, string[]>} entries
-     * @param {string[][]} [groupRows] [friendId, groupId, groupName]
+     * @param {string[][]} groupRows [friendId, groupId, groupName]
      */
-    async saveMutualGraphSnapshot(entries, groupRows = []) {
+    async saveMutualGraphSnapshot(entries, groupRows) {
         if (!dbVars.userPrefix) {
             return;
         }
@@ -53,14 +53,12 @@ const mutualGraph = {
                 `DELETE FROM ${friendTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1)`
             );
             await sqliteService.executeNonQuery(`DELETE FROM ${dbVars.userPrefix}_mutual_graph_groups`);
-            if (groupRows.length > 0) {
-                // One JSON param: ~100k rows cross the bridge as a single string, no escaping or variable limit
-                await sqliteService.executeNonQuery(
-                    `INSERT OR IGNORE INTO ${dbVars.userPrefix}_mutual_graph_groups (friend_id, group_id, group_name)
-                    SELECT value->>0, value->>1, value->>2 FROM json_each(@rows)`,
-                    { '@rows': JSON.stringify(groupRows) }
-                );
-            }
+            // One JSON param: ~100k rows cross the bridge as a single string, no escaping or variable limit
+            await sqliteService.executeNonQuery(
+                `INSERT OR IGNORE INTO ${dbVars.userPrefix}_mutual_graph_groups (friend_id, group_id, group_name)
+                SELECT value->>0, value->>1, value->>2 FROM json_each(@rows)`,
+                { '@rows': JSON.stringify(groupRows) }
+            );
             if (pairs.size === 0) {
                 await sqliteService.executeNonQuery('COMMIT');
                 return;
@@ -200,7 +198,7 @@ const mutualGraph = {
         }
     },
 
-    async getPopularGroups(limit = 20) {
+    async getPopularGroups() {
         const results = [];
         if (!dbVars.userPrefix) {
             return results;
@@ -214,8 +212,7 @@ const mutualGraph = {
             JOIN ${dbVars.userPrefix}_friend_log_current f ON f.user_id = g.friend_id
             GROUP BY g.group_id
             ORDER BY friends DESC
-            LIMIT @limit`,
-            { '@limit': limit }
+            LIMIT 20`
         );
         return results;
     },

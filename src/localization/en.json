@@ -666,10 +666,6 @@
                 "header": "Hot Worlds",
                 "refresh": "Refresh",
                 "sorted_by": "Sorted by unique friends",
-                "mode": {
-                    "worlds": "Worlds",
-                    "groups": "Groups"
-                },
                 "tips": {
                     "description": "Shows which worlds your friends have been visiting the most. Ranked by the number of unique friends who visited. Trend compares the first half vs second half of the selected period.",
                     "groups": "Ranks the public groups your current friends are in. Data comes from the Mutual Friends fetch; run it again to refresh."

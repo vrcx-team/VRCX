@@ -273,10 +273,6 @@ export const useChartsStore = defineStore('Charts', () => {
                         if (g?.groupId) groupRows.push([friend.id, g.groupId, g.name]);
                     }
                 } catch (err) {
-                    if (isCancelled()) {
-                        cancelled = true;
-                        break;
-                    }
                     console.warn('[MutualNetworkGraph] Skipping friend groups due to fetch error', friend.id, err);
                 }
 

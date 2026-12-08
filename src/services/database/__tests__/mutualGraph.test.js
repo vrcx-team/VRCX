@@ -45,6 +45,5 @@ describe('mutualGraph groups', () => {
         expect(await mutualGraph.getPopularGroups()).toEqual([
             { groupId: 'grp_1', groupName: 'Group One', uniqueFriends: 7 }
         ]);
-        expect(mocks.execute.mock.calls[0][2]).toEqual({ '@limit': 20 });
     });
 });
