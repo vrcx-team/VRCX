@@ -226,7 +226,7 @@ const mutualGraph = {
             FROM ${dbVars.userPrefix}_mutual_graph_groups g
             JOIN ${dbVars.userPrefix}_friend_log_current f ON f.user_id = g.friend_id
             WHERE g.group_id = @groupId
-            ORDER BY f.display_name`,
+            ORDER BY f.display_name COLLATE NOCASE`,
             { '@groupId': groupId }
         );
         return results;

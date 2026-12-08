@@ -224,7 +224,7 @@
 <script setup>
     defineOptions({ name: 'ChartsHotWorlds' });
 
-    import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+    import { computed, onActivated, onBeforeUnmount, onMounted, ref } from 'vue';
     import { Info, MapPin, RefreshCcw, TrendingDown, TrendingUp, Users } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
@@ -371,6 +371,11 @@
         }
         setContainerHeight();
         loadData();
+    });
+
+    // KeepAlive caches this view; reload so a Mutual Friends fetch made elsewhere shows up
+    onActivated(() => {
+        if (mode.value === 'groups') loadData();
     });
 
     onBeforeUnmount(() => {
