@@ -14,6 +14,62 @@
                 }}</Button>
             </SettingsItem>
 
+            <SettingsItem :label="t('view.settings.notifications.notifications.test_notification')">
+                <Button size="sm" variant="outline" @click="testNotification"
+                    ><Play />{{ t('view.settings.notifications.notifications.test_notification') }}</Button
+                >
+            </SettingsItem>
+        </SettingsGroup>
+
+        <SettingsGroup :title="t('view.settings.notifications.notifications.desktop_notifications.header')">
+            <SettingsItem :label="t('view.settings.notifications.notifications.desktop_notifications.when_to_display')">
+                <Select :model-value="desktopToast" @update:model-value="setDesktopToast">
+                    <SelectTrigger size="sm">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Never">{{
+                            t('view.settings.notifications.notifications.conditions.never')
+                        }}</SelectItem>
+                        <SelectItem value="Desktop Mode">{{
+                            t('view.settings.notifications.notifications.conditions.desktop')
+                        }}</SelectItem>
+                        <SelectItem value="Inside VR">{{
+                            t('view.settings.notifications.notifications.conditions.inside_vr')
+                        }}</SelectItem>
+                        <SelectItem value="Outside VR">{{
+                            t('view.settings.notifications.notifications.conditions.outside_vr')
+                        }}</SelectItem>
+                        <SelectItem value="Game Running">{{
+                            t('view.settings.notifications.notifications.conditions.inside_vrchat')
+                        }}</SelectItem>
+                        <SelectItem value="Game Closed">{{
+                            t('view.settings.notifications.notifications.conditions.outside_vrchat')
+                        }}</SelectItem>
+                        <SelectItem value="Always">{{
+                            t('view.settings.notifications.notifications.conditions.always')
+                        }}</SelectItem>
+                    </SelectContent>
+                </Select>
+            </SettingsItem>
+
+            <SettingsItem
+                :label="
+                    t('view.settings.notifications.notifications.desktop_notifications.desktop_notification_while_afk')
+                "
+                toggle>
+                <Switch
+                    :model-value="afkDesktopToast"
+                    :ariaLabel="
+                        t(
+                            'view.settings.notifications.notifications.desktop_notifications.desktop_notification_while_afk'
+                        )
+                    "
+                    @update:modelValue="setAfkDesktopToast" />
+            </SettingsItem>
+        </SettingsGroup>
+
+        <SettingsGroup :title="t('view.settings.notifications.notifications.notification_alarm')">
             <SettingsItem
                 :label="t('view.settings.notifications.notifications.notification_alarm')"
                 :description="t('view.settings.notifications.notifications.notification_alarm_description')">
@@ -64,104 +120,6 @@
                     :model-value="notificationAlarmRepeat"
                     :ariaLabel="t('view.settings.notifications.notifications.notification_alarm_repeat')"
                     @update:modelValue="setNotificationAlarmRepeat" />
-            </SettingsItem>
-
-            <SettingsItem :label="t('view.settings.notifications.notifications.test_notification')">
-                <Button size="sm" variant="outline" @click="testNotification"
-                    ><Play />{{ t('view.settings.notifications.notifications.test_notification') }}</Button
-                >
-            </SettingsItem>
-        </SettingsGroup>
-
-        <SettingsGroup :title="t('view.settings.notifications.notifications.inventory_notifications.header')">
-            <SettingsItem
-                :label="
-                    t(
-                        'view.settings.notifications.notifications.inventory_notifications.inventory_bundle_notifications'
-                    )
-                "
-                :description="
-                    t(
-                        'view.settings.notifications.notifications.inventory_notifications.inventory_bundle_notifications_description'
-                    )
-                "
-                toggle>
-                <Switch
-                    :model-value="inventoryBundleNotifications"
-                    :ariaLabel="
-                        t(
-                            'view.settings.notifications.notifications.inventory_notifications.inventory_bundle_notifications'
-                        )
-                    "
-                    @update:modelValue="setInventoryBundleNotifications" />
-            </SettingsItem>
-
-            <SettingsItem
-                :label="
-                    t('view.settings.notifications.notifications.inventory_notifications.free_store_item_notifications')
-                "
-                :description="
-                    t(
-                        'view.settings.notifications.notifications.inventory_notifications.free_store_item_notifications_description'
-                    )
-                "
-                toggle>
-                <Switch
-                    :model-value="freeStoreItemNotifications"
-                    :ariaLabel="
-                        t(
-                            'view.settings.notifications.notifications.inventory_notifications.free_store_item_notifications'
-                        )
-                    "
-                    @update:modelValue="setFreeStoreItemNotifications" />
-            </SettingsItem>
-        </SettingsGroup>
-
-        <SettingsGroup :title="t('view.settings.notifications.notifications.desktop_notifications.header')">
-            <SettingsItem :label="t('view.settings.notifications.notifications.desktop_notifications.when_to_display')">
-                <Select :model-value="desktopToast" @update:model-value="setDesktopToast">
-                    <SelectTrigger size="sm">
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="Never">{{
-                            t('view.settings.notifications.notifications.conditions.never')
-                        }}</SelectItem>
-                        <SelectItem value="Desktop Mode">{{
-                            t('view.settings.notifications.notifications.conditions.desktop')
-                        }}</SelectItem>
-                        <SelectItem value="Inside VR">{{
-                            t('view.settings.notifications.notifications.conditions.inside_vr')
-                        }}</SelectItem>
-                        <SelectItem value="Outside VR">{{
-                            t('view.settings.notifications.notifications.conditions.outside_vr')
-                        }}</SelectItem>
-                        <SelectItem value="Game Running">{{
-                            t('view.settings.notifications.notifications.conditions.inside_vrchat')
-                        }}</SelectItem>
-                        <SelectItem value="Game Closed">{{
-                            t('view.settings.notifications.notifications.conditions.outside_vrchat')
-                        }}</SelectItem>
-                        <SelectItem value="Always">{{
-                            t('view.settings.notifications.notifications.conditions.always')
-                        }}</SelectItem>
-                    </SelectContent>
-                </Select>
-            </SettingsItem>
-
-            <SettingsItem
-                :label="
-                    t('view.settings.notifications.notifications.desktop_notifications.desktop_notification_while_afk')
-                "
-                toggle>
-                <Switch
-                    :model-value="afkDesktopToast"
-                    :ariaLabel="
-                        t(
-                            'view.settings.notifications.notifications.desktop_notifications.desktop_notification_while_afk'
-                        )
-                    "
-                    @update:modelValue="setAfkDesktopToast" />
             </SettingsItem>
         </SettingsGroup>
 
@@ -239,6 +197,50 @@
                     t('view.settings.notifications.notifications.text_to_speech.play')
                 }}</Button>
             </div>
+        </SettingsGroup>
+
+        <SettingsGroup :title="t('view.settings.notifications.notifications.inventory_notifications.header')">
+            <SettingsItem
+                :label="
+                    t(
+                        'view.settings.notifications.notifications.inventory_notifications.inventory_bundle_notifications'
+                    )
+                "
+                :description="
+                    t(
+                        'view.settings.notifications.notifications.inventory_notifications.inventory_bundle_notifications_description'
+                    )
+                "
+                toggle>
+                <Switch
+                    :model-value="inventoryBundleNotifications"
+                    :ariaLabel="
+                        t(
+                            'view.settings.notifications.notifications.inventory_notifications.inventory_bundle_notifications'
+                        )
+                    "
+                    @update:modelValue="setInventoryBundleNotifications" />
+            </SettingsItem>
+
+            <SettingsItem
+                :label="
+                    t('view.settings.notifications.notifications.inventory_notifications.free_store_item_notifications')
+                "
+                :description="
+                    t(
+                        'view.settings.notifications.notifications.inventory_notifications.free_store_item_notifications_description'
+                    )
+                "
+                toggle>
+                <Switch
+                    :model-value="freeStoreItemNotifications"
+                    :ariaLabel="
+                        t(
+                            'view.settings.notifications.notifications.inventory_notifications.free_store_item_notifications'
+                        )
+                    "
+                    @update:modelValue="setFreeStoreItemNotifications" />
+            </SettingsItem>
         </SettingsGroup>
 
         <FeedFiltersDialog v-model:feedFiltersDialogMode="feedFiltersDialogMode" />
