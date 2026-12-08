@@ -666,8 +666,13 @@
                 "header": "Hot Worlds",
                 "refresh": "Refresh",
                 "sorted_by": "Sorted by unique friends",
+                "mode": {
+                    "worlds": "Worlds",
+                    "groups": "Groups"
+                },
                 "tips": {
-                    "description": "Shows which worlds your friends have been visiting the most. Ranked by the number of unique friends who visited. Trend compares the first half vs second half of the selected period."
+                    "description": "Shows which worlds your friends have been visiting the most. Ranked by the number of unique friends who visited. Trend compares the first half vs second half of the selected period.",
+                    "groups": "Ranks the public groups your current friends are in. Data comes from the Mutual Friends fetch; run it again to refresh."
                 },
                 "period": {
                     "days_7": "Last 7d",
@@ -689,7 +694,8 @@
                     "cooling": "cooling"
                 },
                 "sheet": {
-                    "friends_who_visited": "Friends who visited"
+                    "friends_who_visited": "Friends who visited",
+                    "friends_in_group": "Friends in this group"
                 },
                 "no_friend_data": "No friend visit data",
                 "friend_visits": "{count} visits"

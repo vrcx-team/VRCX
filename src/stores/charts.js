@@ -8,13 +8,19 @@ import { createRateLimiter, executeWithBackoff } from '../shared/utils';
 import { database } from '../services/database';
 import { useFriendStore } from './friend';
 import { useUserStore } from './user';
-import { userRequest } from '../api';
+import { groupRequest, userRequest } from '../api';
 
 function createDefaultFetchState() {
     return {
         processedFriends: 0
     };
 }
+
+const RETRY_429 = {
+    maxRetries: 4,
+    baseDelay: 500,
+    shouldRetry: (err) => err?.status === 429 || (err?.message || '').includes('429')
+};
 
 const EMPTY_USER_ID = 'usr_00000000-0000-0000-0000-000000000000';
 
@@ -133,21 +139,14 @@ export const useChartsStore = defineStore('Charts', () => {
             if (rateLimiter) await rateLimiter.wait();
             if (isCancelled()) break;
 
-            const args = await executeWithBackoff(
-                () => {
-                    if (isCancelled()) throw new Error('cancelled');
-                    return userRequest.getMutualFriends({
-                        userId,
-                        offset,
-                        n: 100
-                    });
-                },
-                {
-                    maxRetries: 4,
-                    baseDelay: 500,
-                    shouldRetry: (err) => err?.status === 429 || (err?.message || '').includes('429')
-                }
-            ).catch((err) => {
+            const args = await executeWithBackoff(() => {
+                if (isCancelled()) throw new Error('cancelled');
+                return userRequest.getMutualFriends({
+                    userId,
+                    offset,
+                    n: 100
+                });
+            }, RETRY_429).catch((err) => {
                 if ((err?.message || '') === 'cancelled') return null;
                 throw err;
             });
@@ -222,6 +221,7 @@ export const useChartsStore = defineStore('Charts', () => {
         const friendSnapshot = Array.from(friendStore.friends.values());
         const mutualMap = new Map();
         const metaEntries = new Map();
+        const groupRows = [];
 
         let cancelled = false;
 
@@ -256,7 +256,28 @@ export const useChartsStore = defineStore('Charts', () => {
                         metaEntries.set(friend.id, { optedOut: true });
                     }
                     console.warn('[MutualNetworkGraph] Skipping friend due to fetch error', friend.id, err);
-                    continue;
+                }
+
+                await rateLimiter.wait();
+                if (isCancelled()) {
+                    cancelled = true;
+                    break;
+                }
+                try {
+                    const args = await executeWithBackoff(
+                        () => groupRequest.getGroups({ userId: friend.id }),
+                        RETRY_429
+                    );
+                    for (const g of args.json) {
+                        // g.id is the gmem_ membership id, not the group
+                        if (g?.groupId) groupRows.push([friend.id, g.groupId, g.name]);
+                    }
+                } catch (err) {
+                    if (isCancelled()) {
+                        cancelled = true;
+                        break;
+                    }
+                    console.warn('[MutualNetworkGraph] Skipping friend groups due to fetch error', friend.id, err);
                 }
 
                 mutualGraphFetchState.processedFriends = index + 1;
@@ -298,7 +319,7 @@ export const useChartsStore = defineStore('Charts', () => {
 
                     entries.set(normalizedFriendId, ids);
                 });
-                await database.saveMutualGraphSnapshot(entries);
+                await database.saveMutualGraphSnapshot(entries, groupRows);
             } catch (persistErr) {
                 console.error('[MutualNetworkGraph] Failed to cache data', persistErr);
             }
