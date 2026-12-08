@@ -359,7 +359,7 @@ public partial class Merger(SQLiteConnection dbConn, string oldDBName, string ne
             // Skip notes and mutual friends since they aren't time based
             // Skip activity tables, they're only used for cache data
             if (table.EndsWith("_friend_log_current") || table.EndsWith("_notes") ||
-                table.EndsWith("_mutual_graph_friends") || table.EndsWith("_mutual_graph_links") || table.EndsWith("_mutual_graph_meta") ||
+                table.Contains("_mutual_graph_") ||
                 table.Contains("_activity_"))
             {
                 continue;
