@@ -1,6 +1,7 @@
 import { computed, reactive, ref } from 'vue';
 
 import { miscRequest } from '../../../api';
+import { replaceBioSymbols } from '../../../shared/utils';
 import { useFriendStore } from '../../../stores';
 
 /**
@@ -83,6 +84,16 @@ export function useExploreInstances() {
                 nextCursor: append ? entry.nextCursor : undefined
             });
             const results = json?.results ?? [];
+            if (isInstanceShelf(entry)) {
+                for (const instance of results) {
+                    instance.displayName = replaceBioSymbols(instance.displayName);
+                    instance.description = replaceBioSymbols(instance.description);
+                    if (instance.world) {
+                        instance.world.name = replaceBioSymbols(instance.world.name);
+                        instance.world.description = replaceBioSymbols(instance.world.description);
+                    }
+                }
+            }
             entry.items = append ? [...entry.items, ...results] : results;
             entry.nextCursor = json?.nextCursor ?? null;
         } catch (error) {
