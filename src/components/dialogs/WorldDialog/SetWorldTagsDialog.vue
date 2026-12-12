@@ -77,6 +77,29 @@
                 <Checkbox v-model="setWorldTagsDialog.propMovement" />
                 <span>{{ t('dialog.new_instance.content_prop_movement') }}</span>
             </label>
+            <div class="mt-2 text-xs">{{ t('dialog.set_world_tags.ai_tags') }}<br /></div>
+            <label class="inline-flex items-center gap-2">
+                <Checkbox v-model="setWorldTagsDialog.aiAssets" />
+                <span>{{ t('dialog.set_world_tags.ai_assets') }}</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+                <Checkbox v-model="setWorldTagsDialog.aiCode" />
+                <span>{{ t('dialog.set_world_tags.ai_code') }}</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+                <Checkbox v-model="setWorldTagsDialog.aiOther" />
+                <span>{{ t('dialog.set_world_tags.ai_other') }}</span>
+            </label>
+            <label class="inline-flex items-center gap-2">
+                <Checkbox v-model="setWorldTagsDialog.aiNone" />
+                <span>{{ t('dialog.set_world_tags.ai_none') }}</span>
+            </label>
+            <div class="mt-2 text-xs">{{ t('dialog.set_world_tags.ai_disclosure') }}<br /></div>
+            <InputGroupTextareaField
+                v-model="setWorldTagsDialog.aiDisclosure"
+                :rows="2"
+                placeholder=""
+                input-class="resize-none mt-2" />
 
             <DialogFooter>
                 <div class="flex gap-2">
@@ -103,7 +126,7 @@
 
     import { showWorldDialog } from '../../../coordinators/worldCoordinator';
     import { worldRequest } from '../../../api';
-    import { removeFromArray } from '../../../shared/utils';
+    import { removeFromArray, replaceBioSymbols } from '../../../shared/utils';
 
     const props = defineProps({
         oldTags: {
@@ -113,6 +136,10 @@
         oldDisabledPropAbilities: {
             type: /** @type {import('vue').PropType<string[]>} */ (Array),
             default: () => []
+        },
+        oldAiDisclosure: {
+            type: String,
+            default: ''
         },
         isSetWorldTagsDialogVisible: {
             type: Boolean,
@@ -150,7 +177,12 @@
         drones: true,
         props: true,
         thirdPerson: true,
-        propMovement: true
+        propMovement: true,
+        aiAssets: false,
+        aiCode: false,
+        aiOther: false,
+        aiNone: false,
+        aiDisclosure: ''
     });
 
     const isVisible = computed({
@@ -182,6 +214,10 @@
         D.contentViolence = false;
         D.contentAdult = false;
         D.contentSex = false;
+        D.aiAssets = false;
+        D.aiCode = false;
+        D.aiOther = false;
+        D.aiNone = false;
         const authorTags = [];
         const contentTags = [];
         props.oldTags.forEach((tag) => {
@@ -206,6 +242,18 @@
                     break;
                 case 'content_sex':
                     D.contentSex = true;
+                    break;
+                case 'ai_assets':
+                    D.aiAssets = true;
+                    break;
+                case 'ai_code':
+                    D.aiCode = true;
+                    break;
+                case 'ai_other':
+                    D.aiOther = true;
+                    break;
+                case 'ai_none':
+                    D.aiNone = true;
                     break;
                 case 'debug_allowed':
                     D.debugAllowed = true;
@@ -242,6 +290,7 @@
         D.propMovement = !props.oldDisabledPropAbilities.includes('player_movement');
         D.authorTags = authorTags.toString();
         D.contentTags = contentTags.toString();
+        D.aiDisclosure = replaceBioSymbols(props.oldAiDisclosure);
     }
 
     function saveSetWorldTagsDialog() {
@@ -285,6 +334,18 @@
         if (D.contentSex) {
             tags.unshift('content_sex');
         }
+        if (D.aiAssets) {
+            tags.unshift('ai_assets');
+        }
+        if (D.aiCode) {
+            tags.unshift('ai_code');
+        }
+        if (D.aiOther) {
+            tags.unshift('ai_other');
+        }
+        if (D.aiNone) {
+            tags.unshift('ai_none');
+        }
         if (D.debugAllowed) {
             tags.unshift('debug_allowed');
         }
@@ -321,19 +382,22 @@
         } else if (!D.propMovement && !disabledPlayerMovement) {
             disabledPropAbilities.unshift('player_movement');
         }
-        worldRequest
-            .saveWorld({
-                id: props.worldId,
-                tags,
-                disabledPropAbilities
-            })
-            .then((args) => {
-                toast.success('Tags updated');
-                emit('update:isSetWorldTagsDialogVisible', false);
-                if (props.isWorldDialogVisible) {
-                    showWorldDialog(args.json.id);
-                }
-                return args;
-            });
+        const params = {
+            id: props.worldId,
+            tags,
+            disabledPropAbilities
+        };
+        const aiDisclosure = replaceBioSymbols(D.aiDisclosure);
+        if (aiDisclosure !== replaceBioSymbols(props.oldAiDisclosure)) {
+            params.aiDisclosure = aiDisclosure;
+        }
+        worldRequest.saveWorld(params).then((args) => {
+            toast.success('Tags updated');
+            emit('update:isSetWorldTagsDialogVisible', false);
+            if (props.isWorldDialogVisible) {
+                showWorldDialog(args.json.id);
+            }
+            return args;
+        });
     }
 </script>

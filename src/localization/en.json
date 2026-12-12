@@ -2593,6 +2593,12 @@
             "content_adult": "Adult",
             "content_sex": "Sexual",
             "default_content_settings": "Default Content Settings",
+            "ai_tags": "AI Tags",
+            "ai_assets": "AI Assets",
+            "ai_code": "AI Code",
+            "ai_other": "AI Other",
+            "ai_none": "No AI",
+            "ai_disclosure": "AI Disclosure",
             "cancel": "Cancel",
             "save": "Save"
         },

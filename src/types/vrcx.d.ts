@@ -87,6 +87,7 @@ export interface VrcxInstance extends Json<Instance> {
 }
 
 export interface VrcxWorld extends Json<World> {
+    aiDisclosure: string;
     $isLabs: boolean;
 }
 

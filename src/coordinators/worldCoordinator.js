@@ -172,7 +172,7 @@ export function applyWorld(json) {
     const instanceStore = useInstanceStore();
     const userStore = useUserStore();
 
-    sanitizeEntityJson(json, ['name', 'description']);
+    sanitizeEntityJson(json, ['name', 'description', 'aiDisclosure']);
     let ref = worldStore.cachedWorlds.get(json.id);
     if (typeof ref === 'undefined') {
         ref = createDefaultWorldRef(json);

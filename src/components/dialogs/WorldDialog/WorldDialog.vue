@@ -378,6 +378,7 @@
                 v-model:is-set-world-tags-dialog-visible="isSetWorldTagsDialogVisible"
                 :old-tags="worldDialog.ref?.tags"
                 :old-disabled-prop-abilities="worldDialog.ref?.disabledPropAbilities"
+                :old-ai-disclosure="worldDialog.ref?.aiDisclosure"
                 :world-id="worldDialog.id"
                 :is-world-dialog-visible="worldDialog.visible" />
             <NewInstanceDialog

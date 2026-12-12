@@ -9,6 +9,7 @@ export function createDefaultWorldRef(json) {
         id: '',
         name: '',
         description: '',
+        aiDisclosure: '',
         defaultContentSettings: {},
         disabledPropAbilities: [],
         supportedPlatforms: [],
