@@ -402,6 +402,17 @@
                     }}</span>
                 </div>
                 <div
+                    v-if="currentUser.ageVerified"
+                    class="flex justify-between items-center text-xs cursor-pointer hover:text-foreground"
+                    @click="toggleAgeVerificationVisibility">
+                    <span class="text-muted-foreground">{{ t('dialog.user.info.display_age_verification') }}</span>
+                    <span class="text-muted-foreground">{{
+                        currentUser.ageVerificationStatus !== 'hidden'
+                            ? t('dialog.user.info.avatar_cloning_allow')
+                            : t('dialog.user.info.avatar_cloning_deny')
+                    }}</span>
+                </div>
+                <div
                     class="flex justify-between items-center text-xs cursor-pointer hover:text-foreground"
                     @click="toggleReducedProfileAnimations">
                     <span class="text-muted-foreground">{{ t('dialog.user.info.reduced_profile_animations') }}</span>
@@ -571,6 +582,7 @@
     const {
         toggleSharedConnectionsOptOut,
         toggleDiscordFriendsOptOut,
+        toggleAgeVerificationVisibility,
         toggleAvatarCopying,
         toggleAllowBooping,
         toggleReducedProfileAnimations

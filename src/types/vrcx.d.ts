@@ -1,4 +1,15 @@
-import type { CurrentUser, Favorite, GetInfoPushContent, Group, Instance, Notification, User, World } from 'vrchat';
+import type {
+    AgeVerificationStatus,
+    CurrentUser,
+    Favorite,
+    GetInfoPushContent,
+    Group,
+    Instance,
+    Notification,
+    UpdateUserRequest,
+    User,
+    World
+} from 'vrchat';
 
 // cursed line to convert Date and bigint to expected types
 export type Json<T> = T extends Date
@@ -69,6 +80,10 @@ export interface VrcxCurrentUser extends Json<CurrentUser> {
     $languages?: string[];
     $locationTag?: string;
     $travelingToLocation?: string;
+}
+
+export interface SaveCurrentUserParams extends UpdateUserRequest {
+    ageVerificationStatus?: AgeVerificationStatus;
 }
 
 export interface VrcxGroup extends Json<Group> {
