@@ -1,6 +1,6 @@
 <template>
     <Sidebar side="left" variant="sidebar" collapsible="icon">
-        <SidebarHeader v-if="showNewDashboardButton" class="px-2 py-2">
+        <SidebarHeader v-if="showNewDashboardButton" class="px-1 py-2">
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton
@@ -18,8 +18,8 @@
 
         <ContextMenu>
             <ContextMenuTrigger as-child>
-                <SidebarContent class="pt-2" style="container-type: inline-size">
-                    <SidebarGroup>
+                <SidebarContent style="container-type: inline-size">
+                    <SidebarGroup class="px-1">
                         <SidebarGroupContent>
                             <SidebarMenu v-if="navLayoutReady">
                                 <template v-for="item in menuItems" :key="item.index">

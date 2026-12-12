@@ -4,7 +4,7 @@
             <SidebarProvider
                 :open="sidebarOpen"
                 :width="navWidth"
-                :width-icon="48"
+                :width-icon="44"
                 class="relative flex-1 h-full min-w-0 min-h-0"
                 @update:open="handleSidebarOpenChange">
                 <NavMenu />

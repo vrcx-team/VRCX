@@ -1,5 +1,5 @@
 <template>
-    <SidebarFooter class="px-2 py-3">
+    <SidebarFooter class="px-1 py-3">
         <SidebarMenu>
             <SidebarMenuItem>
                 <DropdownMenu>
