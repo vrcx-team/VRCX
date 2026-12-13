@@ -81,6 +81,7 @@ function mountComponent() {
                     template:
                         '<textarea data-testid="textarea" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)"></textarea>'
                 },
+                NumberField: { props: ['modelValue'], template: '<input data-testid="profile" :value="modelValue" />' },
                 Badge: { template: '<span><slot /></span>' }
             }
         }
@@ -223,6 +224,18 @@ describe('LaunchOptionsDialog.vue', () => {
             expect(mocks.toast.success).toHaveBeenCalled();
         });
 
+        test('saves empty launch arguments when none were ever saved', async () => {
+            mocks.configRepository.getString.mockResolvedValue(null);
+
+            const wrapper = mountComponent();
+            await flushPromises();
+
+            const saveBtn = wrapper.findAll('button').find((b) => b.text().includes('dialog.launch_options.save'));
+            await saveBtn.trigger('click');
+
+            expect(mocks.configRepository.setString).toHaveBeenCalledWith('launchArguments', '');
+        });
+
         test('closes dialog after successful save', async () => {
             const wrapper = mountComponent();
             await flushPromises();
@@ -231,6 +244,28 @@ describe('LaunchOptionsDialog.vue', () => {
             await saveBtn.trigger('click');
 
             expect(isLaunchOptionsDialogVisible.value).toBe(false);
+        });
+    });
+
+    describe('profile', () => {
+        test('reads, replaces and removes --profile in launch arguments', async () => {
+            mocks.configRepository.getString.mockImplementation((key) => {
+                if (key === 'launchArguments') return Promise.resolve('--fps=144 --profile=1');
+                return Promise.resolve('');
+            });
+
+            const wrapper = mountComponent();
+            await flushPromises();
+
+            const profile = wrapper.findComponent('[data-testid="profile"]');
+            const textarea = wrapper.find('[data-testid="textarea"]');
+            expect(profile.element.value).toBe('1');
+
+            await profile.setValue(2);
+            expect(textarea.element.value).toBe('--fps=144 --profile=2');
+
+            await profile.setValue(undefined);
+            expect(textarea.element.value).toBe('--fps=144');
         });
     });
 
