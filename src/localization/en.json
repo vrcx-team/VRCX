@@ -2281,6 +2281,7 @@
             "header": "VRChat Launch Options",
             "description": "These options are for advanced users only.",
             "example": "(to change max fps: --fps=<N> e.g.)",
+            "profile": "VRChat Profile",
             "last_launch_arguments": "Last VRChat Launch Arguments",
             "path_override": "VRChat Path Override",
             "vrchat_docs": "VRChat Docs",
