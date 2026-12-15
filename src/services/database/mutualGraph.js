@@ -32,7 +32,7 @@ const mutualGraph = {
         return snapshot;
     },
 
-    async saveMutualGraphSnapshot(entries) {
+    async saveMutualGraphSnapshot(entries, groupRows) {
         if (!dbVars.userPrefix) {
             return;
         }
@@ -47,6 +47,13 @@ const mutualGraph = {
             );
             await sqliteService.executeNonQuery(
                 `DELETE FROM ${friendTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1)`
+            );
+            await sqliteService.executeNonQuery(`DELETE FROM ${dbVars.userPrefix}_mutual_graph_groups`);
+            // One JSON param: ~100k rows cross the bridge as a single string, no escaping or variable limit
+            await sqliteService.executeNonQuery(
+                `INSERT OR IGNORE INTO ${dbVars.userPrefix}_mutual_graph_groups (friend_id, group_id, group_name)
+                SELECT value->>0, value->>1, value->>2 FROM json_each(@rows)`,
+                { '@rows': JSON.stringify(groupRows) }
             );
             if (pairs.size === 0) {
                 await sqliteService.executeNonQuery('COMMIT');
@@ -185,6 +192,44 @@ const mutualGraph = {
                 `INSERT OR REPLACE INTO ${metaTable} (friend_id, last_fetched_at, opted_out) VALUES ${values}`
             );
         }
+    },
+
+    async getPopularGroups() {
+        const results = [];
+        if (!dbVars.userPrefix) {
+            return results;
+        }
+        await sqliteService.execute(
+            (dbRow) => {
+                results.push({ groupId: dbRow[0], groupName: dbRow[1], uniqueFriends: dbRow[2] });
+            },
+            `SELECT g.group_id, MAX(g.group_name), COUNT(*) AS friends
+            FROM ${dbVars.userPrefix}_mutual_graph_groups g
+            JOIN ${dbVars.userPrefix}_friend_log_current f ON f.user_id = g.friend_id
+            GROUP BY g.group_id
+            ORDER BY friends DESC
+            LIMIT 20`
+        );
+        return results;
+    },
+
+    async getPopularGroupFriends(groupId) {
+        const results = [];
+        if (!dbVars.userPrefix) {
+            return results;
+        }
+        await sqliteService.execute(
+            (dbRow) => {
+                results.push({ userId: dbRow[0], displayName: dbRow[1] });
+            },
+            `SELECT f.user_id, f.display_name
+            FROM ${dbVars.userPrefix}_mutual_graph_groups g
+            JOIN ${dbVars.userPrefix}_friend_log_current f ON f.user_id = g.friend_id
+            WHERE g.group_id = @groupId
+            ORDER BY f.display_name COLLATE NOCASE`,
+            { '@groupId': groupId }
+        );
+        return results;
     },
 
     async getMutualGraphMeta() {
