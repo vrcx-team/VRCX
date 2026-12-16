@@ -51,7 +51,7 @@
             "label": "build (linux)",
             "group": {
                 "kind": "build",
-                "isDefault": true
+                "isDefault": false
             },
             "detail": "Run the required sequence of build steps to build the project",
             "dependsOn": ["dotnet: build Electron", "npm: install", "npm: prod", "npm: build-electron"],
@@ -67,6 +67,17 @@
             "detail": "Run the required sequence of build steps to build the project",
             "dependsOn": ["dotnet: build CEF", "npm: install", "npm: prod"],
             "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            "label": "debug (windows)",
+            "group": {
+                "kind": "build",
+                "isDefault": false
+            },
+            "detail": "Run the required sequence of build steps to debug the project locally, using Vite to watch and serve pages.",
+            "dependsOrder": "sequence",
+            "dependsOn": ["npm: install", "Start Vite Server", "dotnet: build CEF"],
             "problemMatcher": []
         },
         {
@@ -86,7 +97,7 @@
                 "--runtime",
                 "win-x64"
             ],
-            "problemMatcher": []
+            "problemMatcher": "$msCompile"
         },
         {
             "label": "dotnet: build Electron",
@@ -105,7 +116,29 @@
                 "--runtime",
                 "linux-x64"
             ],
-            "problemMatcher": []
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "Start Vite Server",
+            "type": "shell",
+            "command": "npm run dev",
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "vite",
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "VITE v.* ready in",
+                    "endsPattern": "Local:\\s+http://localhost:9000/"
+                }
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated"
+            },
+            "runOptions": { "instanceLimit": 1 }
         }
     ]
 }

@@ -317,7 +317,7 @@ export async function lookupAvatars(type, search) {
                     }
                 });
             } else if (response.status === 403) {
-                const msg = `Unable to access database provider ${avatarProviderStore.avatarRemoteDatabaseProvider}\nYou may be blocked because of of a VPN or similar.`;
+                const msg = `Unable to access avatar database provider ${avatarProviderStore.avatarRemoteDatabaseProvider}\nYou may be blocked because of of a VPN or similar.`;
                 console.error(msg);
                 toast.error(msg);
             } else {

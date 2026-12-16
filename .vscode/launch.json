@@ -10,15 +10,30 @@
             "request": "attach"
         },
         {
-            "name": "C#: Cef/Electron Debug",
+            "name": "C#: Cef Debug",
+            "type": "coreclr",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Cef/VRCX.exe",
+            "cwd": "${workspaceFolder}/build/Cef/",
+            "args": ["--debug"],
+            "preLaunchTask": "debug (windows)"
+        },
+        {
+            "name": "Nodejs: Debug Cef (attach)",
+            "type": "chrome",
+            "request": "attach",
+            "port": 8089,
+            "timeout": 30000,
+            "webRoot": "${workspaceFolder}/build/html/",
+            "outFiles": ["${workspaceFolder}/src/**/*.(m|c|)js", "!**/node_modules/**"],
+            "sourceMaps": true
+        },
+        {
+            "name": "C#: Electron Debug",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/Dotnet/VRCX-Cef.csproj",
-            "linux": {
-                "projectPath": "${workspaceFolder}/Dotnet/VRCX-Electron.csproj",
-                "preLaunchTask": "dotnet: build Electron"
-            },
-            "preLaunchTask": "dotnet: build CEF"
+            "projectPath": "${workspaceFolder}/Dotnet/VRCX-Electron.csproj",
+            "preLaunchTask": "dotnet: build Electron"
         },
         {
             "name": "Debug Electron (Main Process)",
@@ -67,8 +82,12 @@
     ],
     "compounds": [
         {
-            "name": "VRCX App",
-            "configurations": ["C#: Cef/Electron Debug", "Debug Electron (Main Process)"]
+            "name": "VRCX Windows App",
+            "configurations": ["C#: Cef Debug", "Nodejs: Debug Cef (attach)"]
+        },
+        {
+            "name": "VRCX Linux App",
+            "configurations": ["Debug Electron (Main Process)", ".NET Core Attach"]
         }
     ]
 }
