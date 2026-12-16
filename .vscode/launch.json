@@ -24,9 +24,8 @@
             "request": "attach",
             "port": 8089,
             "timeout": 30000,
-            "webRoot": "${workspaceFolder}/build/html/",
-            "outFiles": ["${workspaceFolder}/src/**/*.(m|c|)js", "!**/node_modules/**"],
-            "sourceMaps": true
+            "webRoot": "${workspaceFolder}/src/",
+            "resolveSourceMapLocations": ["${workspaceFolder}/**", "!**/node_modules/**"]
         },
         {
             "name": "C#: Electron Debug",
