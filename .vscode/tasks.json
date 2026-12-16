@@ -48,13 +48,24 @@
             "problemMatcher": []
         },
         {
-            "label": "build",
+            "label": "build (linux)",
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
             "detail": "Run the required sequence of build steps to build the project",
             "dependsOn": ["dotnet: build Electron", "npm: install", "npm: prod", "npm: build-electron"],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        },
+        {
+            "label": "build (windows)",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Run the required sequence of build steps to build the project",
+            "dependsOn": ["dotnet: build CEF", "npm: install", "npm: prod"],
             "dependsOrder": "sequence",
             "problemMatcher": []
         },

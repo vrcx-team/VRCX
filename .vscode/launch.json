@@ -15,9 +15,10 @@
             "request": "launch",
             "projectPath": "${workspaceFolder}/Dotnet/VRCX-Cef.csproj",
             "linux": {
-                "projectPath": "${workspaceFolder}/Dotnet/VRCX-Electron.csproj"
+                "projectPath": "${workspaceFolder}/Dotnet/VRCX-Electron.csproj",
+                "preLaunchTask": "dotnet: build Electron"
             },
-            "preLaunchTask": "dotnet: build"
+            "preLaunchTask": "dotnet: build CEF"
         },
         {
             "name": "Debug Electron (Main Process)",
