@@ -221,30 +221,38 @@ export const useGroupStore = defineStore('Group', () => {
      */
     async function getAllGroupPosts(params) {
         const n = 100;
-        const posts = [];
-        let offset = 0;
-        let total = Infinity;
-        let pages = 0;
-        do {
-            const args = await groupRequest.getGroupPosts({
-                groupId: params.groupId,
-                n,
-                offset
-            });
-            const pagePosts = args.json?.posts ?? [];
-            total = Number(args.json?.total ?? pagePosts.length);
-            posts.push(...pagePosts);
-            offset += n;
-            pages += 1;
-            if (pagePosts.length === 0) {
-                break;
-            }
-        } while (offset < total && pages < 50);
+        const maxPages = 50;
+        const D = groupDialog.value;
+        const fetchPage = (page) =>
+            groupRequest
+                .getGroupPosts({
+                    groupId: params.groupId,
+                    n,
+                    offset: page * n
+                })
+                .then((args) => args.json?.posts ?? []);
+        const firstArgs = await groupRequest.getGroupPosts({
+            groupId: params.groupId,
+            n,
+            offset: 0
+        });
+        const firstPage = firstArgs.json?.posts ?? [];
+        const total = Number(firstArgs.json?.total ?? firstPage.length);
+        // Show the announcement as soon as the first page arrives instead of after every page
+        if (D.id === params.groupId && firstPage.length) {
+            const announcement = { ...firstPage[0] };
+            announcement.title = replaceBioSymbols(announcement.title);
+            announcement.text = replaceBioSymbols(announcement.text);
+            D.announcement = announcement;
+        }
+        // The total is known now, so fetch the remaining pages in parallel
+        const pageCount = firstPage.length ? Math.min(Math.ceil(total / n), maxPages) : 1;
+        const restPages = await Promise.all(Array.from({ length: pageCount - 1 }, (_, i) => fetchPage(i + 1)));
+        const posts = [firstPage, ...restPages].flat();
         const returnArgs = {
             posts,
             params
         };
-        const D = groupDialog.value;
         if (D.id === params.groupId) {
             for (const post of posts) {
                 post.title = replaceBioSymbols(post.title);
