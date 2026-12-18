@@ -86,7 +86,10 @@
             </WorldActionMenuItems>
         </ContextMenuContent>
     </ContextMenu>
-    <NewInstanceDialog :new-instance-dialog-location-tag="newInstanceDialogLocationTag" :last-location="lastLocation" />
+    <NewInstanceDialog
+        v-if="newInstanceDialogMounted"
+        :new-instance-dialog-location-tag="newInstanceDialogLocationTag"
+        :last-location="lastLocation" />
 </template>
 
 <script setup>
@@ -137,6 +140,8 @@
     const { canOpenInstanceInGame } = useInviteStore();
 
     const newInstanceDialogLocationTag = ref('');
+    // Mounted on first use: every card mounting its own dialog read 14 config keys per card on page load
+    const newInstanceDialogMounted = ref(false);
 
     const isSelected = computed({
         get: () => props.selected,
@@ -180,6 +185,7 @@
     }
 
     function handleNewInstance() {
+        newInstanceDialogMounted.value = true;
         newInstanceDialogLocationTag.value = '';
         nextTick(() => (newInstanceDialogLocationTag.value = props.favorite.id));
     }
