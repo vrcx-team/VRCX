@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 
 import { database } from '../../../services/database';
 import { getWorldName } from '../../../shared/utils';
+import { localDatesOfTimestamps } from './localDatesOfTimestamps';
 
 export function useInstanceActivityData() {
     const activityData = ref([]);
@@ -13,14 +14,7 @@ export function useInstanceActivityData() {
 
     async function getAllDateOfActivity() {
         const utcDateStrings = (await database.getDateOfInstanceActivity()) || [];
-        const uniqueDates = new Set();
-
-        for (const utcString of utcDateStrings) {
-            const formattedDate = dayjs.utc(utcString).tz().format('YYYY-MM-DD');
-            uniqueDates.add(formattedDate);
-        }
-
-        allDateOfActivity.value = reactive(uniqueDates);
+        allDateOfActivity.value = reactive(localDatesOfTimestamps(utcDateStrings));
     }
 
     async function getWorldNameData() {
