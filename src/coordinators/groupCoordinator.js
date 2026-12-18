@@ -306,10 +306,21 @@ export function showGroupDialog(groupId, options = {}) {
     D.members = [];
     D.memberFilter = FILTER_EVERYONE;
     D.calendar = [];
+    // Show the cached group right away; the request below refreshes it
+    const cachedRef = groupStore.cachedGroups.get(groupId);
+    if (cachedRef) {
+        D.ref = cachedRef;
+        D.inGroup = cachedRef.membershipStatus === 'member';
+        uiStore.setDialogCrumbLabel('group', groupId, cachedRef.name || groupId);
+        D.loading = false;
+    }
     const loadGroupRequest = groupRequest.getGroup({
         groupId,
         includeRoles: true
     });
+    // Posts and calendar only need the group id, so load them alongside the group
+    groupStore.getAllGroupPosts({ groupId }).catch((err) => console.error('Failed to load group posts', err));
+    getGroupDialogCalendar(groupId);
 
     loadGroupRequest
         .catch((err) => {
@@ -347,7 +358,7 @@ export function showGroupDialog(groupId, options = {}) {
                     }
                 });
                 instanceStore.applyGroupDialogInstances();
-                getGroupDialogGroup(groupId, ref);
+                getGroupDialogGroup(groupId, ref, { postsAndCalendarLoaded: true });
             }
         });
 }
@@ -596,7 +607,7 @@ export function getGroupDialogCalendar(groupId) {
  * @param {object} [existingRef]
  * @returns {Promise<object>}
  */
-export function getGroupDialogGroup(groupId, existingRef) {
+export function getGroupDialogGroup(groupId, existingRef, { postsAndCalendarLoaded = false } = {}) {
     const groupStore = useGroupStore();
     const instanceStore = useInstanceStore();
     const D = groupStore.groupDialog;
@@ -629,9 +640,11 @@ export function getGroupDialogGroup(groupId, existingRef) {
                         D.memberRoles.push(role);
                     }
                 }
-                groupStore.getAllGroupPosts({
-                    groupId
-                });
+                if (!postsAndCalendarLoaded) {
+                    groupStore.getAllGroupPosts({
+                        groupId
+                    });
+                }
                 D.isGetGroupDialogGroupLoading = true;
                 const canManageInstances = hasGroupPermission(ref, 'group-instance-manage');
                 (canManageInstances
@@ -653,7 +666,9 @@ export function getGroupDialogGroup(groupId, existingRef) {
                             });
                     }
                 });
-                getGroupDialogCalendar(groupId);
+                if (!postsAndCalendarLoaded) {
+                    getGroupDialogCalendar(groupId);
+                }
             }
             nextTick(() => (D.isGetGroupDialogGroupLoading = false));
             return result.args || result;

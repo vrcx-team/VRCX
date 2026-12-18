@@ -147,6 +147,11 @@ async function refreshStaleUserProfile(userId) {
     if (pendingProfileRefresh.has(userId)) {
         return;
     }
+    // Skip if this session already fetched the profile recently (e.g. the user dialog just did)
+    const cachedProfile = useUserStore().cachedProfiles.get(userId);
+    if (cachedProfile?.$lastFetch && Date.now() - cachedProfile.$lastFetch < PROFILE_REFRESH_INTERVAL) {
+        return;
+    }
     pendingProfileRefresh.add(userId);
     try {
         const existing = await database.getUserProfile(userId);
@@ -379,7 +384,12 @@ export function showUserDialog(userId) {
         return;
     }
     D.id = userId;
-    D.ref = {};
+    // Show what we already know (e.g. friends) right away; the fetch below refreshes it
+    const cachedRef = userStore.cachedUsers.get(userId);
+    D.ref = cachedRef ?? {};
+    if (cachedRef?.displayName) {
+        uiStore.setDialogCrumbLabel('user', userId, cachedRef.displayName);
+    }
     D.publicProfileRef = {};
     D.memo = '';
     D.note = '';
@@ -444,6 +454,15 @@ export function showUserDialog(userId) {
     }
     updateUserDialogProfile();
     AppApi.SendIpc('ShowUserDialog', userId);
+    // Only needs the user id, so fetch it in parallel with the user instead of after it
+    queryRequest
+        .fetch('representedGroup', { userId })
+        .then((args1) => {
+            if (D.id === userId) {
+                handleGroupRepresented(args1);
+            }
+        })
+        .catch((err) => console.error('Failed to fetch represented group', err));
     queryRequest
         .fetch('user', {
             userId
@@ -566,9 +585,6 @@ export function showUserDialog(userId) {
                         }
                     });
                 }
-                queryRequest.fetch('representedGroup', { userId }).then((args1) => {
-                    handleGroupRepresented(args1);
-                });
                 D.visible = true;
                 userStore.applyUserDialogLocation(true);
             }
@@ -582,8 +598,14 @@ export function updateUserDialogProfile() {
     const D = userStore.userDialog;
     const appearanceSettingsStore = useAppearanceSettingsStore();
     D.publicProfileRef = userStore.cachedProfiles.get(D.id);
+    // Mark the request in flight so refreshStaleUserProfile doesn't fetch the same profile again
+    const userId = D.id;
+    const ownsPendingMarker = !pendingProfileRefresh.has(userId);
+    if (ownsPendingMarker) {
+        pendingProfileRefresh.add(userId);
+    }
     userRequest
-        .getPublicProfile({ userId: D.id })
+        .getPublicProfile({ userId })
         .then((args1) => {
             if (args1.params.userId !== D.id) {
                 return;
@@ -612,6 +634,11 @@ export function updateUserDialogProfile() {
         .catch((err) => {
             console.error('Failed to fetch public profile', err);
             D.publicProfileRef = {};
+        })
+        .finally(() => {
+            if (ownsPendingMarker) {
+                pendingProfileRefresh.delete(userId);
+            }
         });
 }
 

@@ -110,9 +110,36 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
             D.timeSpent = ref.timeSpent;
         }
     });
+    // Show the cached world right away; the request below refreshes it
+    const cachedRef = worldStore.cachedWorlds.get(L.worldId);
+    if (cachedRef) {
+        D.ref = cachedRef;
+        uiStore.setDialogCrumbLabel('world', D.id, cachedRef.name || D.id);
+        nextTick(() => (D.loading = false));
+    }
+    const worldId = L.worldId;
     const loadWorldRequest = worldRequest.getWorld({
-        worldId: L.worldId
+        worldId
     });
+    // Rating and persistent data only need the world id, so load them alongside the world
+    queryRequest
+        .fetch('worldPersistData', { worldId })
+        .then((args) => {
+            if (args.params.worldId === worldStore.worldDialog.id && worldStore.worldDialog.visible) {
+                worldStore.worldDialog.hasPersistData = args.json !== false;
+            }
+        })
+        .catch((err) => console.error('Failed to load world persist data:', err));
+    worldRequest
+        .getWorldRating({ worldId })
+        .then((args) => {
+            if (args.params.worldId === D.id) {
+                D.rating = args.json?.value ?? null;
+            }
+        })
+        .catch((err) => {
+            console.error('Failed to load world rating:', err);
+        });
     loadWorldRequest
         .catch((err) => {
             nextTick(() => (D.loading = false));
@@ -139,25 +166,6 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
                 D.isQuest = isQuest;
                 D.isIos = isIos;
                 worldStore.updateVRChatWorldCache();
-                queryRequest
-                    .fetch('worldPersistData', {
-                        worldId: D.id
-                    })
-                    .then((args) => {
-                        if (args.params.worldId === worldStore.worldDialog.id && worldStore.worldDialog.visible) {
-                            worldStore.worldDialog.hasPersistData = args.json !== false;
-                        }
-                    });
-                worldRequest
-                    .getWorldRating({ worldId: D.id })
-                    .then((args) => {
-                        if (args.params.worldId === D.id) {
-                            D.rating = args.json?.value ?? null;
-                        }
-                    })
-                    .catch((err) => {
-                        console.error('Failed to load world rating:', err);
-                    });
             }
         });
 }
