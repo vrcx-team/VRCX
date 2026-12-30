@@ -6,11 +6,17 @@
         <span v-else class="flex items-center mr-1 text-muted-foreground">{{
             t('dialog.user.info.unknown_avatar')
         }}</span>
-        <TooltipWrapper v-if="avatarTags" class="min-w-0 flex-1">
+        <TooltipWrapper v-if="contentTags" class="min-w-0 flex-1">
             <template #content>
-                <span class="block max-w-80 truncate">{{ avatarTags }}</span>
+                <span class="block max-w-80">{{ contentTags }}</span>
             </template>
-            <span class="block truncate text-xs text-muted-foreground">{{ avatarTags }}</span>
+            <span class="block truncate text-xs text-muted-foreground">{{ contentTags }}</span>
+        </TooltipWrapper>
+        <TooltipWrapper v-if="authorTags" class="min-w-0 flex-1">
+            <template #content>
+                <span class="block max-w-80">{{ authorTags }}</span>
+            </template>
+            <span class="block truncate text-xs text-muted-foreground">{{ authorTags }}</span>
         </TooltipWrapper>
     </div>
 </template>
@@ -35,14 +41,16 @@
 
     const avatarName = ref('');
     const avatarType = ref('');
-    const avatarTags = ref('');
+    const contentTags = ref('');
+    const authorTags = ref('');
     let ownerId = '';
 
     const parse = async () => {
         ownerId = '';
         avatarName.value = '';
         avatarType.value = '';
-        avatarTags.value = '';
+        contentTags.value = '';
+        authorTags.value = '';
 
         if (!props.imageurl) {
             avatarName.value = '';
@@ -70,7 +78,15 @@
         }
 
         if (Array.isArray(props.avatartags)) {
-            avatarTags.value = props.avatartags.map((tag) => String(tag).replace('content_', '')).join(', ');
+            contentTags.value = props.avatartags.filter((tag) => tag.startsWith('content_')).map((tag) => {
+                if (tag === 'content_horror') return t('dialog.avatar.tags.content_horror');
+                else if (tag === 'content_gore') return t('dialog.avatar.tags.content_gore');
+                else if (tag === 'content_violence') return t('dialog.avatar.tags.content_violence');
+                else if (tag === 'content_adult') return t('dialog.avatar.tags.content_adult');
+                else if (tag === 'content_sex') return t('dialog.avatar.tags.content_sex');
+                return String(tag).replace('content_', '');
+            }).join(', ');
+            authorTags.value = props.avatartags.filter((tag) => tag.startsWith('author_tag_')).map((tag) => String(tag).replace('author_tag_', '')).join(', ');
         }
     };
 
