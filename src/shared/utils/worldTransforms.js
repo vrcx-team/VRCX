@@ -36,6 +36,7 @@ export function createDefaultWorldRef(json) {
         privateOccupants: 0,
         occupants: 0,
         instances: [],
+        instanceNames: {},
         featured: false,
         organization: '',
         previewYoutubeId: '',

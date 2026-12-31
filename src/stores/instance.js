@@ -840,6 +840,7 @@ export const useInstanceStore = defineStore('Instance', () => {
             rooms.push(instance);
         }
         for (const room of rooms) {
+            room.ref.displayName = replaceBioSymbols(D.ref.instanceNames?.[room.id]);
             ref = cachedInstances.get(room.tag);
             if (typeof ref !== 'undefined') {
                 Object.assign(room.ref, ref);
