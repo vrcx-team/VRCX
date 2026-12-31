@@ -9,7 +9,7 @@ export const toggleVariants = cva(
             variant: {
                 default: 'bg-transparent',
                 outline:
-                    'border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:hover:bg-input/50 dark:data-[state=on]:bg-accent'
+                    'border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-transparent dark:hover:bg-input/50 dark:data-[state=on]:bg-accent'
             },
             size: {
                 default: 'h-9 px-2 min-w-9',
