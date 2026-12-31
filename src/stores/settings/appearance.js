@@ -724,7 +724,7 @@ export const useAppearanceSettingsStore = defineStore(
          * @param value
          */
         function normalizeTableDensity(value) {
-            if (value === 'compact' || value === 'comfortable' || value === 'standard') {
+            if (['standard', 'comfortable', 'compact', 'extra-compact'].includes(value)) {
                 return value;
             }
             return 'standard';
@@ -901,9 +901,12 @@ export const useAppearanceSettingsStore = defineStore(
          */
         function applyTableDensity(density) {
             const classList = document.documentElement.classList;
-            classList.remove('is-compact-table', 'is-comfortable-table');
-            if (density === 'compact') {
+            classList.remove('is-extra-compact-table', 'is-compact-table', 'is-comfortable-table');
+            if (density === 'compact' || density === 'extra-compact') {
                 classList.add('is-compact-table');
+            }
+            if (density === 'extra-compact') {
+                classList.add('is-extra-compact-table');
             }
             if (density === 'comfortable') {
                 classList.add('is-comfortable-table');

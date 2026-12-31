@@ -139,6 +139,14 @@
                                     @select="emit('table-density-select', 'compact')">
                                     <span>{{ t('view.settings.appearance.appearance.table_density_compact') }}</span>
                                 </DropdownMenuCheckboxItem>
+                                <DropdownMenuCheckboxItem
+                                    :model-value="tableDensity === 'extra-compact'"
+                                    indicator-position="right"
+                                    @select="emit('table-density-select', 'extra-compact')">
+                                    <span>{{
+                                        t('view.settings.appearance.appearance.table_density_extra_compact')
+                                    }}</span>
+                                </DropdownMenuCheckboxItem>
                             </DropdownMenuSubContent>
                         </DropdownMenuSub>
                         <DropdownMenuItem @click="emit('open-custom-nav')">

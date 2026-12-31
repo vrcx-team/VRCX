@@ -235,7 +235,9 @@
                                     </TableCell>
                                 </TableRow>
                                 <TableRow v-if="row.getIsExpanded() && (expandedRenderer || $slots.expanded)">
-                                    <TableCell :colspan="row.getVisibleCells().length">
+                                    <TableCell
+                                        class="[.is-extra-compact-table_&]:py-1!"
+                                        :colspan="row.getVisibleCells().length">
                                         <template v-if="$slots.expanded">
                                             <slot name="expanded" :row="row"></slot>
                                         </template>

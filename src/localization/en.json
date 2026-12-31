@@ -1015,6 +1015,7 @@
                     "table_density_standard": "Standard",
                     "table_density_comfortable": "Comfortable",
                     "table_density_compact": "Compact",
+                    "table_density_extra_compact": "Extra Compact",
                     "table_entries_settings": "Table Entries Settings",
                     "table_entries_settings_description": "Control how many items are loaded for lists and searches.",
                     "vrc_profile_backgrounds": "VRChat Profile Backgrounds",
