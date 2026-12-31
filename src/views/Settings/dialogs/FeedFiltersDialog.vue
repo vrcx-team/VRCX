@@ -108,6 +108,7 @@
 
     const modes = {
         noty: { options: notyFeedFiltersOptions, titleKey: 'dialog.shared_feed_filters.notification' },
+        desktop: { options: notyFeedFiltersOptions, titleKey: 'dialog.shared_feed_filters.desktop' },
         wrist: { options: wristFeedFiltersOptions, titleKey: 'dialog.shared_feed_filters.wrist' },
         alarm: { options: notyFeedFiltersOptions, titleKey: 'dialog.shared_feed_filters.alarm' }
     };

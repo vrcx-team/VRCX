@@ -787,22 +787,34 @@ export const useNotificationStore = defineStore('Notification', () => {
     function queueNotificationNoty(noty) {
         noty.isFriend = friendStore.friends.has(noty.senderUserId);
         noty.isFavorite = friendStore.localFavoriteFriends.has(noty.senderUserId);
-        playFilteredNoty(
-            noty,
-            (filter) => filter === 'On' || filter === 'Friends' || (filter === 'VIP' && noty.isFavorite)
+        playFilteredNoty(noty);
+    }
+
+    /**
+     * @param {object} noty
+     * @param {string | undefined} filter
+     * @returns {boolean}
+     */
+    function matchesFilter(noty, filter) {
+        return (
+            filter === 'On' ||
+            filter === 'Everyone' ||
+            (filter === 'Friends' && noty.isFriend) ||
+            (filter === 'VIP' && noty.isFavorite)
         );
     }
 
     /**
      * @param {object} noty
-     * @param {(filter: string | undefined) => boolean} isMatch
      */
-    function playFilteredNoty(noty, isMatch) {
-        const { noty: notyFilter, alarm: alarmFilter } = notificationsSettingsStore.sharedFeedFilters;
-        if (isMatch(notyFilter[noty.type])) {
-            playNoty(noty);
+    function playFilteredNoty(noty) {
+        const filters = notificationsSettingsStore.sharedFeedFilters;
+        const overlay = matchesFilter(noty, filters.noty[noty.type]);
+        const desktop = matchesFilter(noty, filters.desktop?.[noty.type]);
+        if (overlay || desktop) {
+            playNoty(noty, { overlay, desktop });
         }
-        if (isMatch(alarmFilter?.[noty.type])) {
+        if (matchesFilter(noty, filters.alarm?.[noty.type])) {
             playNotyAlarm(noty);
         }
     }
@@ -828,8 +840,9 @@ export const useNotificationStore = defineStore('Notification', () => {
 
     /**
      * @param noty
+     * @param {{ overlay: boolean; desktop: boolean }} targets
      */
-    function playNoty(noty) {
+    function playNoty(noty, { overlay, desktop }) {
         if (userStore.currentUser.status === 'busy' || !watchState.isFriendsLoaded) {
             return;
         }
@@ -876,10 +889,11 @@ export const useNotificationStore = defineStore('Notification', () => {
                 !gameStore.isGameNoVR
         };
 
-        const playNotificationTTS = notiConditions[notificationsSettingsStore.notificationTTS]?.();
-        const playDesktopToast = notiConditions[notificationsSettingsStore.desktopToast]?.() || notiConditions['AFK']();
+        const playNotificationTTS = overlay && notiConditions[notificationsSettingsStore.notificationTTS]?.();
+        const playDesktopToast =
+            desktop && (notiConditions[notificationsSettingsStore.desktopToast]?.() || notiConditions['AFK']());
 
-        const playOverlayToast = notiConditions[notificationsSettingsStore.overlayToast]?.();
+        const playOverlayToast = overlay && notiConditions[notificationsSettingsStore.overlayToast]?.();
         const playOverlayNotification = notificationsSettingsStore.overlayNotifications && playOverlayToast;
         const playXSNotification = notificationsSettingsStore.xsNotifications && playOverlayToast;
         const playOvrtHudNotifications = notificationsSettingsStore.ovrtHudNotifications && playOverlayToast;
@@ -1059,14 +1073,7 @@ export const useNotificationStore = defineStore('Notification', () => {
                 noty.isFavorite = friendStore.localFavoriteFriends.has(ref.id);
             }
         }
-        playFilteredNoty(
-            noty,
-            (filter) =>
-                filter === 'On' ||
-                filter === 'Everyone' ||
-                (filter === 'Friends' && noty.isFriend) ||
-                (filter === 'VIP' && noty.isFavorite)
-        );
+        playFilteredNoty(noty);
     }
 
     /**
@@ -1083,13 +1090,7 @@ export const useNotificationStore = defineStore('Notification', () => {
         }
         noty.isFriend = friendStore.friends.has(noty.userId);
         noty.isFavorite = friendStore.localFavoriteFriends.has(noty.userId);
-        playFilteredNoty(
-            noty,
-            (filter) =>
-                filter === 'Everyone' ||
-                (filter === 'Friends' && noty.isFriend) ||
-                (filter === 'VIP' && noty.isFavorite)
-        );
+        playFilteredNoty(noty);
     }
 
     /**
@@ -1101,10 +1102,7 @@ export const useNotificationStore = defineStore('Notification', () => {
         }
         noty.isFriend = friendStore.friends.has(noty.userId);
         noty.isFavorite = friendStore.localFavoriteFriends.has(noty.userId);
-        playFilteredNoty(
-            noty,
-            (filter) => filter === 'On' || filter === 'Friends' || (filter === 'VIP' && noty.isFavorite)
-        );
+        playFilteredNoty(noty);
     }
 
     /**
@@ -1117,7 +1115,7 @@ export const useNotificationStore = defineStore('Notification', () => {
             noty.isFriend = friendStore.friends.has(noty.userId);
             noty.isFavorite = friendStore.localFavoriteFriends.has(noty.userId);
         }
-        playFilteredNoty(noty, (filter) => filter === 'On');
+        playFilteredNoty(noty);
     }
 
     async function initNotifications() {
@@ -1276,11 +1274,14 @@ export const useNotificationStore = defineStore('Notification', () => {
     }
 
     function testNotification() {
-        playNoty({
-            type: 'Event',
-            created_at: new Date().toJSON(),
-            data: t('view.settings.notifications.notifications.test_message')
-        });
+        playNoty(
+            {
+                type: 'Event',
+                created_at: new Date().toJSON(),
+                data: t('view.settings.notifications.notifications.test_message')
+            },
+            { overlay: true, desktop: true }
+        );
     }
 
     /**

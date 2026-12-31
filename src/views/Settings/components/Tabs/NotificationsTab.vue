@@ -22,6 +22,16 @@
         </SettingsGroup>
 
         <SettingsGroup :title="t('view.settings.notifications.notifications.desktop_notifications.header')">
+            <SettingsItem
+                :label="t('view.settings.notifications.notifications.desktop_notifications.desktop_filter')"
+                :description="
+                    t('view.settings.notifications.notifications.desktop_notifications.desktop_filter_description')
+                ">
+                <Button size="sm" variant="outline" @click="showDesktopFeedFiltersDialog">{{
+                    t('view.settings.notifications.notifications.desktop_notifications.desktop_filter')
+                }}</Button>
+            </SettingsItem>
+
             <SettingsItem :label="t('view.settings.notifications.notifications.desktop_notifications.when_to_display')">
                 <Select :model-value="desktopToast" @update:model-value="setDesktopToast">
                     <SelectTrigger size="sm">
@@ -56,6 +66,11 @@
             <SettingsItem
                 :label="
                     t('view.settings.notifications.notifications.desktop_notifications.desktop_notification_while_afk')
+                "
+                :description="
+                    t(
+                        'view.settings.notifications.notifications.desktop_notifications.desktop_notification_while_afk_description'
+                    )
                 "
                 toggle>
                 <Switch
@@ -333,6 +348,10 @@
 
     function showNotyFeedFiltersDialog() {
         feedFiltersDialogMode.value = 'noty';
+    }
+
+    function showDesktopFeedFiltersDialog() {
+        feedFiltersDialogMode.value = 'desktop';
     }
 
     function showAlarmFeedFiltersDialog() {

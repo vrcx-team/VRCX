@@ -1090,8 +1090,8 @@
                 "notifications": {
                     "header": "Notifications",
                     "busy_warning": "Notifications are disabled while your status is set to Do Not Disturb.",
-                    "notification_filter": "Notification Filters",
-                    "notification_filter_description": "Choose which events show desktop, overlay and text-to-speech notifications",
+                    "notification_filter": "VR Notification Filters",
+                    "notification_filter_description": "Choose which events show VR notifications",
                     "notification_alarm": "Notification Alarm",
                     "notification_alarm_sound": "Alarm Sound",
                     "notification_alarm_sound_default": "Default chime",
@@ -1140,7 +1140,10 @@
                         "header": "Desktop Notifications",
                         "when_to_display": "Show Desktop Notifications",
                         "when_to_display_vr": "Show VR Notifications",
-                        "desktop_notification_while_afk": "Show Notifications While AFK"
+                        "desktop_filter": "Desktop Notification Filters",
+                        "desktop_filter_description": "Choose which events show desktop notifications",
+                        "desktop_notification_while_afk": "Show Notifications While AFK",
+                        "desktop_notification_while_afk_description": "Also show desktop notifications when you take your headset off while VRChat is running in VR"
                     },
                     "text_to_speech": {
                         "header": "Text-To-Speech",
@@ -2711,7 +2714,8 @@
             "ok": "OK"
         },
         "shared_feed_filters": {
-            "notification": "Notification Filters",
+            "notification": "VR Notification Filters",
+            "desktop": "Desktop Notification Filters",
             "wrist": "Wrist Feed Filters",
             "alarm": "Notification Alarm",
             "on": "On",
