@@ -314,6 +314,30 @@
                                         {{ tag.replace('content_', '') }}
                                     </span>
                                 </Badge>
+                                <TooltipWrapper
+                                    v-else-if="tag.startsWith('ai_')"
+                                    side="top"
+                                    :content="worldDialog.ref.aiDisclosure"
+                                    :disabled="!worldDialog.ref.aiDisclosure"
+                                    content-class="max-w-xs break-words">
+                                    <Badge variant="outline">
+                                        <span v-if="tag === 'ai_assets'">
+                                            {{ t('dialog.world.tags.ai_assets') }}
+                                        </span>
+                                        <span v-else-if="tag === 'ai_code'">
+                                            {{ t('dialog.world.tags.ai_code') }}
+                                        </span>
+                                        <span v-else-if="tag === 'ai_other'">
+                                            {{ t('dialog.world.tags.ai_other') }}
+                                        </span>
+                                        <span v-else-if="tag === 'ai_none'">
+                                            {{ t('dialog.world.tags.ai_none') }}
+                                        </span>
+                                        <span v-else>
+                                            {{ tag.replace('ai_', '') }}
+                                        </span>
+                                    </Badge>
+                                </TooltipWrapper>
                             </template>
                         </div>
                     </div>

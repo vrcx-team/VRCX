@@ -23,11 +23,31 @@ export function useSearchWorld() {
     const { cachedConfig } = storeToRefs(useAuthStore());
 
     const searchWorldOption = ref('');
-    const searchWorldLabs = ref(false);
+    const searchWorldIncludeTags = ref([]);
+    const searchWorldExcludeTags = ref([]);
     const searchWorldParams = ref(createDefaultSearchWorldParams());
     const searchWorldCategoryIndex = ref(null);
     const searchWorldResults = ref([]);
     const isSearchWorldLoading = ref(false);
+    let searchWorldTagsChanged = false;
+
+    /**
+     * @param {string[]} tags
+     */
+    function setSearchWorldIncludeTags(tags) {
+        searchWorldTagsChanged = true;
+        searchWorldIncludeTags.value = tags;
+        searchWorldExcludeTags.value = searchWorldExcludeTags.value.filter((tag) => !tags.includes(tag));
+    }
+
+    /**
+     * @param {string[]} tags
+     */
+    function setSearchWorldExcludeTags(tags) {
+        searchWorldTagsChanged = true;
+        searchWorldExcludeTags.value = tags;
+        searchWorldIncludeTags.value = searchWorldIncludeTags.value.filter((tag) => !tags.includes(tag));
+    }
 
     /**
      * @param ref
@@ -83,15 +103,18 @@ export function useSearchWorld() {
             params.user = 'me';
             params.releaseStatus = 'all';
         }
-        if (ref.tag) {
-            params.tag = ref.tag;
+        const categoryTags = ref.tag ? ref.tag.split(',') : [];
+        const includeTags = new Set([...categoryTags, ...searchWorldIncludeTags.value]);
+        if (includeTags.size) {
+            params.tag = Array.from(includeTags).join(',');
         }
-        if (!searchWorldLabs.value) {
-            if (params.tag) {
-                params.tag += ',system_approved';
-            } else {
-                params.tag = 'system_approved';
-            }
+        const excludeTags = searchWorldExcludeTags.value.filter((tag) => !includeTags.has(tag));
+        // labs worlds are hidden unless explicitly included
+        if (ref.sortHeading !== 'labs' && !includeTags.has('system_labs')) {
+            excludeTags.push('system_labs');
+        }
+        if (excludeTags.length) {
+            params.notag = excludeTags.join(',');
         }
         // TODO: option.platform
         searchWorldParams.value = params;
@@ -105,6 +128,17 @@ export function useSearchWorld() {
         searchWorldCategoryIndex.value = index;
         const row = cachedConfig.value?.dynamicWorldRows?.find((r) => r.index === index);
         searchWorld(row || {});
+    }
+
+    /**
+     * @param {boolean} isOpen
+     */
+    function handleSearchWorldTagsOpenChange(isOpen) {
+        if (isOpen || !searchWorldTagsChanged) {
+            return;
+        }
+        searchWorldTagsChanged = false;
+        handleSearchWorldCategorySelect(searchWorldCategoryIndex.value);
     }
 
     /**
@@ -144,7 +178,10 @@ export function useSearchWorld() {
 
     return {
         searchWorldOption,
-        searchWorldLabs,
+        searchWorldIncludeTags,
+        searchWorldExcludeTags,
+        setSearchWorldIncludeTags,
+        setSearchWorldExcludeTags,
         searchWorldParams,
         searchWorldCategoryIndex,
         searchWorldResults,
@@ -152,6 +189,7 @@ export function useSearchWorld() {
         searchWorld,
         moreSearchWorld,
         handleSearchWorldCategorySelect,
+        handleSearchWorldTagsOpenChange,
         clearWorldSearch
     };
 }

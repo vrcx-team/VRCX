@@ -102,10 +102,46 @@
             <TabsContent value="world" class="flex flex-col min-h-0 flex-1">
                 <div class="flex flex-col min-h-0" style="flex: 9">
                     <div class="inline-flex justify-end mb-4 w-full shrink-0 gap-2">
-                        <label class="inline-flex items-center gap-2">
-                            <Checkbox v-model="searchWorldLabs" />
-                            <span>{{ t('view.search.world.community_lab') }}</span>
-                        </label>
+                        <Select
+                            multiple
+                            :model-value="searchWorldIncludeTags"
+                            @update:modelValue="setSearchWorldIncludeTags"
+                            @update:open="handleSearchWorldTagsOpenChange">
+                            <SelectTrigger size="sm">
+                                <span>{{ t('view.search.world.include_tags') }}</span>
+                                <Badge v-if="searchWorldIncludeTags.length" variant="secondary">
+                                    {{ searchWorldIncludeTags.length }}
+                                </Badge>
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectGroup v-for="group in worldSearchTagGroups" :key="group.labelKey">
+                                    <SelectLabel>{{ t(group.labelKey) }}</SelectLabel>
+                                    <SelectItem v-for="tag in group.tags" :key="tag.value" :value="tag.value">
+                                        {{ t(tag.labelKey) }}
+                                    </SelectItem>
+                                </SelectGroup>
+                            </SelectContent>
+                        </Select>
+                        <Select
+                            multiple
+                            :model-value="searchWorldExcludeTags"
+                            @update:modelValue="setSearchWorldExcludeTags"
+                            @update:open="handleSearchWorldTagsOpenChange">
+                            <SelectTrigger size="sm">
+                                <span>{{ t('view.search.world.exclude_tags') }}</span>
+                                <Badge v-if="searchWorldExcludeTags.length" variant="secondary">
+                                    {{ searchWorldExcludeTags.length }}
+                                </Badge>
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectGroup v-for="group in worldSearchExcludeTagGroups" :key="group.labelKey">
+                                    <SelectLabel>{{ t(group.labelKey) }}</SelectLabel>
+                                    <SelectItem v-for="tag in group.tags" :key="tag.value" :value="tag.value">
+                                        {{ t(tag.labelKey) }}
+                                    </SelectItem>
+                                </SelectGroup>
+                            </SelectContent>
+                        </Select>
                         <Select
                             :model-value="searchWorldCategoryIndex"
                             @update:modelValue="handleSearchWorldCategorySelect"
@@ -350,7 +386,15 @@
 </template>
 
 <script setup>
-    import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+    import {
+        Select,
+        SelectContent,
+        SelectGroup,
+        SelectItem,
+        SelectLabel,
+        SelectTrigger,
+        SelectValue
+    } from '@/components/ui/select';
     import { Settings, Trash2, User, Users } from 'lucide-vue-next';
     import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
     import IconFrame from '@/components/IconFrame.vue';
@@ -371,6 +415,7 @@
     import { computed, onUnmounted, ref, watch } from 'vue';
     import { useMagicKeys, whenever } from '@vueuse/core';
     import { toast } from 'vue-sonner';
+    import { Badge } from '@/components/ui/badge';
     import { Button } from '@/components/ui/button';
     import { Checkbox } from '@/components/ui/checkbox';
     import { InputGroupSearch } from '@/components/ui/input-group';
@@ -381,6 +426,7 @@
 
     import { useAppearanceSettingsStore, useAuthStore, useAvatarProviderStore, useSearchStore } from '../../stores';
     import { commaNumber, convertFileUrlToImageUrl, languageClass, replaceBioSymbols } from '../../shared/utils';
+    import { worldSearchExcludeTagGroups, worldSearchTagGroups } from '../../shared/constants';
     import { useUserDisplay } from '../../composables/useUserDisplay';
     import { showAvatarDialog } from '../../coordinators/avatarCoordinator';
     import { showGroupDialog } from '../../coordinators/groupCoordinator';
@@ -450,7 +496,10 @@
     } = useSearchAvatar();
 
     const {
-        searchWorldLabs,
+        searchWorldIncludeTags,
+        searchWorldExcludeTags,
+        setSearchWorldIncludeTags,
+        setSearchWorldExcludeTags,
         searchWorldParams,
         searchWorldCategoryIndex,
         searchWorldResults,
@@ -458,6 +507,7 @@
         searchWorld,
         moreSearchWorld,
         handleSearchWorldCategorySelect,
+        handleSearchWorldTagsOpenChange,
         clearWorldSearch
     } = useSearchWorld();
 

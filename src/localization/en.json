@@ -363,7 +363,14 @@
             "world": {
                 "header": "World",
                 "category": "Search by category",
-                "community_lab": "Include community labs"
+                "include_tags": "Include tags",
+                "exclude_tags": "Exclude tags",
+                "system_tags": "System Tags",
+                "community_labs": "Community Labs",
+                "monetized": "Monetized",
+                "updated_recently": "Updated Recently",
+                "created_recently": "Created Recently",
+                "published_recently": "Published Recently"
             },
             "avatar": {
                 "header": "Avatar",
@@ -1710,7 +1717,11 @@
                 "content_gore": "Gore",
                 "content_violence": "Violence",
                 "content_adult": "Adult",
-                "content_sex": "Sexual"
+                "content_sex": "Sexual",
+                "ai_assets": "AI Assets",
+                "ai_code": "AI Code",
+                "ai_other": "AI Other",
+                "ai_none": "No AI"
             },
             "actions": {
                 "delete_cache_tooltip": "Delete world from cache",
