@@ -86,10 +86,10 @@
 
         <SettingsGroup :title="t('view.settings.notifications.notifications.notification_alarm')">
             <SettingsItem
-                :label="t('view.settings.notifications.notifications.notification_alarm')"
+                :label="t('view.settings.notifications.notifications.notification_alarm_filter')"
                 :description="t('view.settings.notifications.notifications.notification_alarm_description')">
                 <Button size="sm" variant="outline" @click="showAlarmFeedFiltersDialog">{{
-                    t('view.settings.notifications.notifications.notification_alarm')
+                    t('view.settings.notifications.notifications.notification_alarm_filter')
                 }}</Button>
             </SettingsItem>
 

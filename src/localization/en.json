@@ -1096,11 +1096,12 @@
             },
             "notifications": {
                 "notifications": {
-                    "header": "Notifications",
+                    "header": "VR Notifications",
                     "busy_warning": "Notifications are disabled while your status is set to Do Not Disturb.",
                     "notification_filter": "VR Notification Filters",
                     "notification_filter_description": "Choose which events show VR notifications",
                     "notification_alarm": "Notification Alarm",
+                    "notification_alarm_filter": "Notification Alarm Filters",
                     "notification_alarm_sound": "Alarm Sound",
                     "notification_alarm_sound_default": "Default chime",
                     "notification_alarm_sound_browse": "Browse",
@@ -1111,7 +1112,7 @@
                     "notification_alarm_repeat": "Repeat Alarm",
                     "notification_alarm_repeat_description": "Keep playing the alarm until VRCX is focused (up to 1 minute). Preview plays once.",
                     "notification_alarm_sound_invalid": "Unsupported or invalid audio file (max 50 MB)",
-                    "notification_alarm_description": "Play a chime and flash the taskbar icon for selected notifications, even while \"Do Not Disturb\" is enabled.",
+                    "notification_alarm_description": "Choose which events play a chime and flash the taskbar icon, even while \"Do Not Disturb\" is enabled.",
                     "test_notification": "Send Test Notification",
                     "test_message": "Test notification.",
                     "inventory_notifications": {
@@ -2729,7 +2730,7 @@
             "notification": "VR Notification Filters",
             "desktop": "Desktop Notification Filters",
             "wrist": "Wrist Feed Filters",
-            "alarm": "Notification Alarm",
+            "alarm": "Notification Alarm Filters",
             "on": "On",
             "off": "Off",
             "favorite": "Favorites",
