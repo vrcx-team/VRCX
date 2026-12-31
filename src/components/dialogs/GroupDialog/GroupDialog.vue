@@ -364,6 +364,12 @@
                                             {{ t('dialog.group.actions.block') }}
                                         </DropdownMenuItem>
                                     </template>
+                                    <DropdownMenuItem
+                                        v-if="groupDialog.ref.ownerId !== currentUser.id"
+                                        @click="groupDialogCommand('Report Group')">
+                                        <Flag class="size-4" />
+                                        {{ t('dialog.group.actions.report_group') }}
+                                    </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>
@@ -656,6 +662,7 @@
         CheckCircle,
         Copy,
         Eye,
+        Flag,
         Info,
         Image,
         LineChart,
@@ -701,7 +708,14 @@
         timeAgo,
         timeToText
     } from '../../../shared/utils';
-    import { useGalleryStore, useGroupStore, useInstanceStore, useModalStore, useUserStore } from '../../../stores';
+    import {
+        useGalleryStore,
+        useGroupStore,
+        useInstanceStore,
+        useModalStore,
+        useModerationStore,
+        useUserStore
+    } from '../../../stores';
     import {
         getGroupDialogGroup,
         isSoleGroupOwner,
@@ -747,6 +761,7 @@
     const { groupEventRevision } = storeToRefs(useGroupStore());
 
     const { showFullscreenImageDialog } = useGalleryStore();
+    const { showModerationReportDialog } = useModerationStore();
     const instanceStore = useInstanceStore();
 
     function showPreviousInstancesListDialog(groupRef) {
@@ -777,6 +792,7 @@
         },
         showGroupTransferDialog,
         showGroupPostEditDialog,
+        showModerationReportDialog,
         groupRequest
     });
     const groupTransferDialog = reactive({

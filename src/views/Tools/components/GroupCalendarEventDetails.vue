@@ -22,6 +22,10 @@
                 {{ t('dialog.group_calendar.event_card.download_ics') }}
             </Button>
         </div>
+        <Button class="col-span-2" variant="outline" size="sm" @click="reportEvent(event)">
+            <Flag />
+            {{ t('dialog.group_calendar.event_card.report_event') }}
+        </Button>
         <div class="flex min-w-0 flex-col gap-1">
             <div>
                 {{ t('dialog.group_calendar.event_card.category') }}
@@ -62,7 +66,7 @@
 </template>
 
 <script setup>
-    import { Calendar, Download } from 'lucide-vue-next';
+    import { Calendar, Download, Flag } from 'lucide-vue-next';
     import { Button } from '@/components/ui/button';
     import dayjs from 'dayjs';
     import { toast } from 'vue-sonner';
@@ -70,8 +74,10 @@
 
     import { AppDebug } from '../../../services/appConfig';
     import { formatDateFilter } from '../../../shared/utils';
+    import { useModerationStore } from '../../../stores';
 
     const { t } = useI18n();
+    const { showModerationReportDialog } = useModerationStore();
 
     defineProps({
         event: {
@@ -127,6 +133,17 @@
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(link.href);
+    }
+
+    /**
+     * @param event
+     */
+    function reportEvent(event) {
+        showModerationReportDialog({
+            type: 'event',
+            contentId: event.id,
+            contentName: event.title
+        });
     }
 
     const formatTimeRange = (startsAt, endsAt) =>

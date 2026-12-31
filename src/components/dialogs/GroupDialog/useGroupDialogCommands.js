@@ -21,6 +21,7 @@ import { copyToClipboard } from '../../../shared/utils';
  * @param deps.showInviteGroupDialog
  * @param deps.showGroupTransferDialog
  * @param deps.showGroupPostEditDialog
+ * @param deps.showModerationReportDialog
  * @param deps.groupRequest
  * @returns {object} Command composable API
  */
@@ -42,6 +43,7 @@ export function useGroupDialogCommands(
         showInviteGroupDialog,
         showGroupTransferDialog,
         showGroupPostEditDialog,
+        showModerationReportDialog,
         groupRequest
     }
 ) {
@@ -83,6 +85,13 @@ export function useGroupDialogCommands(
             },
             'Previous Instances': () => {
                 showPreviousInstancesListDialog(D().ref);
+            },
+            'Report Group': () => {
+                showModerationReportDialog({
+                    type: 'group',
+                    contentId: D().id,
+                    contentName: D().ref.name
+                });
             },
             'Leave Group': () => {
                 leaveGroupPrompt(D().id);

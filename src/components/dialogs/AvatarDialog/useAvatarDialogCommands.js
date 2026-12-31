@@ -28,6 +28,7 @@ import { readFileAsBase64, withUploadTimeout } from '../../../shared/utils/image
  * @param deps.applyAvatar
  * @param deps.sortUserDialogAvatars
  * @param deps.uiStore
+ * @param deps.showModerationReportDialog
  * @returns {object} Command composable API
  */
 export function useAvatarDialogCommands(
@@ -44,7 +45,8 @@ export function useAvatarDialogCommands(
         applyAvatarModeration,
         applyAvatar,
         sortUserDialogAvatars,
-        uiStore
+        uiStore,
+        showModerationReportDialog
     }
 ) {
     // --- Image crop dialog state ---
@@ -228,6 +230,13 @@ export function useAvatarDialogCommands(
             },
             'Add Favorite': () => {
                 showFavoriteDialog('avatar', D().id);
+            },
+            'Report Avatar': () => {
+                showModerationReportDialog({
+                    type: 'avatar',
+                    contentId: D().id,
+                    contentName: D().ref.name
+                });
             },
 
             // --- Delegated to component ---

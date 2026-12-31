@@ -1,6 +1,6 @@
 <template>
     <div class="flex items-center gap-2.5 text-muted-foreground">
-        <TooltipWrapper v-if="isValidInstance" side="top" :disabled="!hasInstanceDetails">
+        <TooltipWrapper v-if="isValidInstance" side="top" :disabled="!hasInstanceDetails && !canReport">
             <template #content>
                 <div class="flex flex-col flex-wrap gap-x-6 gap-y-2">
                     <div v-if="instanceDescription" class="flex flex-col gap-1">
@@ -54,6 +54,16 @@
                         {{ t('dialog.user.info.instance_disabled_content') }}
                         {{ disabledContentSettings }}
                     </span>
+
+                    <Button
+                        v-if="canReport"
+                        size="sm"
+                        variant="secondary"
+                        class="h-6 w-fit gap-1 px-2 text-xs has-[>svg]:px-2"
+                        @click="reportInstance">
+                        <Flag class="size-3" />
+                        {{ t('dialog.user.info.report_instance') }}
+                    </Button>
                 </div>
             </template>
             <div
@@ -179,6 +189,7 @@
 <script lang="ts" setup>
     import {
         CalendarDays,
+        Flag,
         IdCard,
         Loader2,
         MapPin,
@@ -192,14 +203,15 @@
     import type { HypeTrain } from 'vrchat';
     import type { Json } from '../types/vrcx';
     import { computed, ref, watch } from 'vue';
+    import { Button } from '@/components/ui/button';
     import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
     import { useIntervalFn } from '@vueuse/core';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
     import { cn } from '@/lib/utils';
 
-    import { useGroupStore, useInstanceStore, useLocationStore, useUserStore } from '../stores';
-    import { formatSeconds, languageClass } from '../shared/utils';
+    import { useGroupStore, useInstanceStore, useLocationStore, useModerationStore, useUserStore } from '../stores';
+    import { formatSeconds, languageClass, parseLocation } from '../shared/utils';
     import { queryRequest } from '../api';
     import GroupCalendarEventDetails from '../views/Tools/components/GroupCalendarEventDetails.vue';
     import InstanceClosedWarning from './InstanceClosedWarning.vue';
@@ -223,6 +235,7 @@
 
     const userStore = useUserStore();
     const groupStore = useGroupStore();
+    const { showModerationReportDialog } = useModerationStore();
 
     const instanceStore = useInstanceStore();
     const { cachedInstances } = instanceStore;
@@ -307,6 +320,18 @@
             disabledContentSettings.value
         );
     });
+
+    const canReport = computed(
+        () => parseLocation(props.location).isRealInstance && instanceData.value?.ownerId !== userStore.currentUser.id
+    );
+
+    function reportInstance() {
+        showModerationReportDialog({
+            type: 'instance',
+            contentId: props.location,
+            contentName: instanceData.value.displayName || instanceData.value.world?.name
+        });
+    }
 
     const currentHypeTrain = computed<Json<HypeTrain> | null>(() => instanceData.value?.hypeTrain?.current ?? null);
     const hypeTrainStartEpoch = computed(() => {

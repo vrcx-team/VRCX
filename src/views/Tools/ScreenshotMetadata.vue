@@ -364,6 +364,10 @@
                             <Upload />
                             {{ t('dialog.screenshot_metadata.upload') }}
                         </Button>
+                        <Button v-if="canReport" size="sm" variant="outline" @click="reportImage">
+                            <Flag />
+                            {{ t(`dialog.screenshot_metadata.report_${reportTarget.type}`) }}
+                        </Button>
                         <Button
                             v-if="!screenshotMetadataDialog.metadata.error"
                             size="sm"
@@ -404,7 +408,14 @@
     import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
     import { useMagicKeys, whenever } from '@vueuse/core';
     import { onMounted, onUnmounted, reactive, ref, computed, watch } from 'vue';
-    import { useAdvancedSettingsStore, useFriendStore, useGalleryStore, useUserStore, useVrcxStore } from '@/stores';
+    import {
+        useAdvancedSettingsStore,
+        useFriendStore,
+        useGalleryStore,
+        useModerationStore,
+        useUserStore,
+        useVrcxStore
+    } from '@/stores';
     import {
         ArrowLeft,
         ArrowRight,
@@ -414,6 +425,7 @@
         ChevronsLeft,
         ChevronsRight,
         Copy,
+        Flag,
         FolderOpen,
         FolderSearch,
         ImageIcon,
@@ -431,12 +443,13 @@
     import { InputGroupSearch } from '@/components/ui/input-group';
     import { Kbd } from '@/components/ui/kbd';
 
-    import { formatDateFilter } from '@/shared/utils';
+    import { extractFileId, formatDateFilter } from '@/shared/utils';
+    import { database } from '@/services/database';
     import { storeToRefs } from 'pinia';
     import { toast } from 'vue-sonner';
     import { useI18n } from 'vue-i18n';
     import { useRouter } from 'vue-router';
-    import { vrcPlusImageRequest } from '@/api';
+    import { queryRequest, vrcPlusImageRequest } from '@/api';
     import { lookupUser } from '@/coordinators/userCoordinator';
 
     const router = useRouter();
@@ -447,7 +460,8 @@
     const { showFullscreenImageDialog, handleGalleryImageAdd } = useGalleryStore();
     const advancedSettingsStore = useAdvancedSettingsStore();
     const { currentlyDroppingFile } = storeToRefs(useVrcxStore());
-    const { isLocalUserVrcPlusSupporter } = storeToRefs(useUserStore());
+    const { showModerationReportDialog } = useModerationStore();
+    const { currentUser, isLocalUserVrcPlusSupporter } = storeToRefs(useUserStore());
     const { fullscreenImageDialog } = storeToRefs(useGalleryStore());
     const { friends, localFavoriteFriends } = storeToRefs(useFriendStore());
 
@@ -483,6 +497,33 @@
     const currentCategory = computed(() => {
         const folders = screenshotMetadataDialog.metadata.filePath?.split(/[\\/]/).slice(-3, -1) ?? [];
         return folders.find((folder) => IMAGE_CATEGORIES.includes(folder)) ?? 'Photos';
+    });
+
+    // Matches the file names VRCX gives saved prints, stickers and emoji
+    const SAVED_IMAGE_REGEX =
+        /^(?<name>.*?)(?:_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?:\.\d+)?)?_(?<id>(?<prefix>prnt|inv)_[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?<emoji>_.*animationStyle)?/i;
+
+    const reportTarget = computed(() => {
+        const groups = screenshotMetadataDialog.metadata.fileName?.match(SAVED_IMAGE_REGEX)?.groups;
+        if (!groups) {
+            return null;
+        }
+        const inventoryType = groups.emoji ? 'emoji' : 'sticker';
+        return {
+            type: groups.prefix === 'prnt' ? 'print' : inventoryType,
+            contentId: groups.id,
+            displayName: groups.name
+        };
+    });
+
+    const canReport = computed(() => {
+        if (!reportTarget.value) {
+            return false;
+        }
+        if (reportTarget.value.type === 'print') {
+            return screenshotMetadataDialog.metadata.author?.id !== currentUser.value.id;
+        }
+        return reportTarget.value.displayName !== currentUser.value.displayName;
     });
 
     async function switchCategory(category) {
@@ -812,6 +853,32 @@
             getAndDisplayScreenshot(D.metadata.filePath, true);
         });
     }
+    async function reportImage() {
+        const { type, contentId, displayName } = reportTarget.value;
+        const { note } = screenshotMetadataDialog.metadata;
+        const details = type === 'print' ? undefined : await getInventoryReportDetails(contentId, displayName);
+        showModerationReportDialog({ type, contentId, contentName: note || displayName, details });
+    }
+
+    /**
+     * @param {string} inventoryId
+     * @param {string} displayName
+     */
+    async function getInventoryReportDetails(inventoryId, displayName) {
+        try {
+            const userId = await database.getUserIdFromDisplayName(displayName);
+            if (!userId) {
+                return undefined;
+            }
+            const { json } = await queryRequest.fetch('userInventoryItem', { inventoryId, userId });
+            const fileId = json.metadata?.fileId || extractFileId(json.metadata?.imageUrl ?? json.imageUrl);
+            return { holderId: json.holderId, ...(fileId && { fileId }) };
+        } catch (err) {
+            console.error('Failed to load inventory item for report:', err);
+            return undefined;
+        }
+    }
+
     function uploadScreenshotToGallery() {
         const D = screenshotMetadataDialog;
         if (D.metadata.fileSizeBytes > 10000000) {

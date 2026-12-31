@@ -245,6 +245,12 @@
                                         {{ t('dialog.avatar.actions.block') }}
                                     </DropdownMenuItem>
                                     <DropdownMenuItem
+                                        v-if="avatarDialog.ref.authorId !== currentUser.id"
+                                        @click="avatarDialogCommand('Report Avatar')">
+                                        <Flag class="size-4" />
+                                        {{ t('dialog.avatar.actions.report_avatar') }}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
                                         v-if="/quest/.test(avatarDialog.ref.tags)"
                                         @click="avatarDialogCommand('Select Fallback Avatar')">
                                         <Check class="size-4" />
@@ -672,6 +678,7 @@
         Copy,
         Download,
         Ellipsis,
+        Flag,
         Image,
         Info,
         Monitor,
@@ -704,6 +711,7 @@
         useGalleryStore,
         useGameStore,
         useModalStore,
+        useModerationStore,
         useToolsStore,
         useUiStore,
         useUserStore
@@ -758,6 +766,7 @@
     const { showFavoriteDialog } = useFavoriteStore();
     const { isGameRunning } = storeToRefs(useGameStore());
     const { showFullscreenImageDialog } = useGalleryStore();
+    const { showModerationReportDialog } = useModerationStore();
     const authStore = useAuthStore();
     const modalStore = useModalStore();
     const uiStore = useUiStore();
@@ -786,7 +795,8 @@
         applyAvatarModeration,
         applyAvatar,
         sortUserDialogAvatars,
-        uiStore
+        uiStore,
+        showModerationReportDialog
     });
 
     const isAvatarOwner = computed(() => avatarDialog.value.ref.authorId === currentUser.value.id);

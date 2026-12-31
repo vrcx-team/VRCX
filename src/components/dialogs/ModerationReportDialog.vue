@@ -138,7 +138,7 @@
         () => moderationReportDialog.value.visible,
         (visible) => {
             if (visible) {
-                category.value = '';
+                category.value = categoryOptions.value.length === 1 ? categoryOptions.value[0].value : '';
                 reason.value = '';
                 description.value = '';
             }

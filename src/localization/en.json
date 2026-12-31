@@ -1596,6 +1596,7 @@
                 "instance_age_restricted": "Restricted",
                 "instance_age_restricted_tooltip": "In an age-restricted instance",
                 "close_instance": "Close Instance",
+                "report_instance": "Report Instance",
                 "rename_instance": "Rename Instance",
                 "instance_age_gated": "Age Gated",
                 "instance_role_restricted": "Role Restricted",
@@ -1783,6 +1784,7 @@
                 "publish_to_labs": "Publish To Labs. You can only publish once per week (7 days).",
                 "unpublish": "Unpublish",
                 "delete_persistent_data": "Delete Persistent Data",
+                "report_world": "Report World",
                 "delete": "Delete"
             },
             "instances": {
@@ -1867,6 +1869,7 @@
                 "select_fallback": "Select Fallback Avatar",
                 "block": "Block Avatar",
                 "unblock": "Unblock Avatar",
+                "report_avatar": "Report Avatar",
                 "make_public": "Make Public",
                 "make_private": "Make Private",
                 "rename": "Rename",
@@ -2088,6 +2091,7 @@
                 "leave": "Leave Group",
                 "block": "Block Group",
                 "unblock": "Unblock Group",
+                "report_group": "Report Group",
                 "unsubscribe_event": "Unsubscribe From Event Announcements",
                 "subscribe_event": "Subscribe To Event Announcements"
             },
@@ -2584,6 +2588,9 @@
             "copy_image": "Copy Image",
             "open_folder": "Open Folder",
             "delete_metadata": "Delete Metadata",
+            "report_print": "Report Print",
+            "report_sticker": "Report Sticker",
+            "report_emoji": "Report Emoji",
             "upload": "Upload",
             "search_placeholder": "Search",
             "search_type_placeholder": "Search Type",
@@ -2894,6 +2901,7 @@
                 "description": "Description",
                 "export_to_calendar": "Export to Calendar",
                 "download_ics": "Download .ics",
+                "report_event": "Report Event",
                 "copied_event_link": "Calendar event URL copied to clipboard",
                 "repeating_event_tooltip": "Repeating Event"
             },

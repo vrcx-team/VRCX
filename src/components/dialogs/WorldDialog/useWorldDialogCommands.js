@@ -25,6 +25,7 @@ import { removeWorldFromCache } from '../../../coordinators/worldCoordinator';
  * @param {Function} deps.newInstanceSelfInvite - Function for new instance self invite
  * @param {Function} deps.showPreviousInstancesListDialog - Function to show previous instances
  * @param {Function} deps.showFullscreenImageDialog - Function to show fullscreen image
+ * @param {Function} deps.showModerationReportDialog - Function to show the report dialog
  * @returns {object} Commands composable API
  */
 export function useWorldDialogCommands(
@@ -39,7 +40,8 @@ export function useWorldDialogCommands(
         showFavoriteDialog,
         newInstanceSelfInvite,
         showPreviousInstancesListDialog: openPreviousInstancesListDialog,
-        showFullscreenImageDialog
+        showFullscreenImageDialog,
+        showModerationReportDialog
     }
 ) {
     const worldAllowedDomainsDialog = ref({
@@ -367,6 +369,13 @@ export function useWorldDialogCommands(
             },
             'Add Favorite': () => {
                 showFavoriteDialog('world', D().id);
+            },
+            'Report World': () => {
+                showModerationReportDialog({
+                    type: 'world',
+                    contentId: D().id,
+                    contentName: D().ref.name
+                });
             },
             'Download Unity Package': () => {
                 openExternalLink(replaceVrcPackageUrl(D().ref.unityPackageUrl));

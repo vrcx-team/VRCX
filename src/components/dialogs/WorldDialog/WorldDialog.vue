@@ -145,6 +145,10 @@
                                                 <Upload class="size-4" />
                                                 {{ t('dialog.world.actions.delete_persistent_data') }}
                                             </DropdownMenuItem>
+                                            <DropdownMenuItem @click="worldDialogCommand('Report World')">
+                                                <Flag class="size-4" />
+                                                {{ t('dialog.world.actions.report_world') }}
+                                            </DropdownMenuItem>
                                         </template>
                                         <template v-else>
                                             <DropdownMenuItem @click="worldDialogCommand('Rename')">
@@ -465,6 +469,7 @@
         useInviteStore,
         useLocationStore,
         useModalStore,
+        useModerationStore,
         useUserStore,
         useWorldStore
     } from '../../../stores';
@@ -506,6 +511,7 @@
     const { showPreviousInstancesListDialog: openPreviousInstancesListDialog } = useInstanceStore();
     const { isGameRunning } = storeToRefs(useGameStore());
     const { showFullscreenImageDialog } = useGalleryStore();
+    const { showModerationReportDialog } = useModerationStore();
     const modalStore = useModalStore();
 
     const { t } = useI18n();
@@ -532,7 +538,8 @@
         showFavoriteDialog,
         newInstanceSelfInvite,
         showPreviousInstancesListDialog: openPreviousInstancesListDialog,
-        showFullscreenImageDialog
+        showFullscreenImageDialog,
+        showModerationReportDialog
     });
 
     registerCallbacks({
