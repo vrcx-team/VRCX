@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue';
 import { miscRequest } from '../../../api';
 import { replaceBioSymbols } from '../../../shared/utils';
 import { useFriendStore } from '../../../stores';
+import { useUserDisplay } from '../../../composables/useUserDisplay';
 
 /**
  * Loads the VRChat explore content shelves and their contents.
@@ -16,17 +17,22 @@ export function useExploreInstances() {
     const instanceShelves = computed(() => shelves.value.filter(isInstanceShelf));
     const eventShelves = computed(() => shelves.value.filter((entry) => !isInstanceShelf(entry)));
     const friendStore = useFriendStore();
+    const { userImage } = useUserDisplay();
 
-    const friendNamesByLocation = computed(() => {
+    const friendsByLocation = computed(() => {
         const map = new Map();
         for (const ctx of friendStore.friends.values()) {
             const location = ctx.ref?.location;
             if (!location?.startsWith('wrld_')) {
                 continue;
             }
-            const names = map.get(location) ?? [];
-            names.push(ctx.ref.displayName || ctx.name);
-            map.set(location, names);
+            const friends = map.get(location) ?? [];
+            friends.push({
+                id: ctx.id,
+                displayName: ctx.ref.displayName || ctx.name,
+                iconUrl: userImage(ctx.ref, true)
+            });
+            map.set(location, friends);
         }
         return map;
     });
@@ -83,11 +89,15 @@ export function useExploreInstances() {
                 n: append ? entry.shelf.data.contentSource.pagination?.pageSize : undefined,
                 nextCursor: append ? entry.nextCursor : undefined
             });
+            /** @type {any[]} */
             const results = json?.results ?? [];
             if (isInstanceShelf(entry)) {
                 for (const instance of results) {
                     instance.displayName = replaceBioSymbols(instance.displayName);
                     instance.description = replaceBioSymbols(instance.description);
+                    for (const friend of instance.friendOccupants ?? []) {
+                        friend.displayName = replaceBioSymbols(friend.displayName);
+                    }
                     if (instance.world) {
                         instance.world.name = replaceBioSymbols(instance.world.name);
                         instance.world.description = replaceBioSymbols(instance.world.description);
@@ -119,7 +129,7 @@ export function useExploreInstances() {
         hasLoaded,
         activeShelfId,
         activeShelf,
-        friendNamesByLocation,
+        friendsByLocation,
         loadShelves,
         selectShelf,
         loadShelfContent,

@@ -96,7 +96,7 @@
                         v-for="instance in activeShelf.items"
                         :key="instance.id"
                         :instance="instance"
-                        :friend-names="friendNamesByLocation.get(instance.location)" />
+                        :friends-in-location="friendsByLocation.get(instance.location)" />
                 </div>
 
                 <div v-if="activeShelf.nextCursor" class="mt-3 flex justify-center">
@@ -139,7 +139,7 @@
         hasLoaded,
         activeShelfId,
         activeShelf,
-        friendNamesByLocation,
+        friendsByLocation,
         loadShelves,
         selectShelf,
         loadShelfContent,

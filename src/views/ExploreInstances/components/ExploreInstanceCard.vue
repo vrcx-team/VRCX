@@ -22,7 +22,7 @@
                     class="text-sm"
                     :location="instance.location"
                     :instance="instance"
-                    :friendcount="friendCount || undefined" />
+                    :friendcount="friends.length || undefined" />
             </div>
             <div class="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
                 <TooltipWrapper v-if="category" side="top" :content="category.name">
@@ -50,13 +50,13 @@
             <div v-if="instance.displayName" class="truncate text-xs" :title="instance.displayName">
                 {{ instance.displayName }}
             </div>
-            <Popover v-if="userIcons.length" v-model:open="isUserIconsOpen">
+            <Popover v-if="userIcons.length || friends.length" v-model:open="isUserIconsOpen">
                 <PopoverTrigger as-child>
                     <div class="w-fit pt-0.5">
-                        <TooltipWrapper side="top" :disabled="!friendNames.length || isUserIconsOpen">
+                        <TooltipWrapper side="top" :disabled="!friends.length || isUserIconsOpen">
                             <template #content>
                                 <div class="flex flex-col">
-                                    <span v-for="(name, index) in friendNames" :key="index">{{ name }}</span>
+                                    <span v-for="friend in friends" :key="friend.id">{{ friend.displayName }}</span>
                                 </div>
                             </template>
                             <div class="flex cursor-pointer items-center">
@@ -77,7 +77,7 @@
                 </PopoverTrigger>
                 <PopoverContent side="top" class="w-auto max-w-130 p-3">
                     <div class="flex flex-col gap-3">
-                        <div class="flex flex-wrap gap-2">
+                        <div v-if="visibleIcons.length" class="flex flex-wrap gap-2">
                             <img
                                 v-for="(icon, index) in visibleIcons"
                                 :key="index"
@@ -85,9 +85,21 @@
                                 class="size-24 cursor-pointer rounded-full object-cover hover:opacity-80"
                                 @click="openUserIcon(icon)" />
                         </div>
-                        <div v-if="friendNames.length" class="flex flex-col text-sm">
+                        <div v-if="friends.length" class="flex flex-col text-sm">
                             <span class="font-medium">{{ t('dialog.user.info.instance_friends_tooltip') }}</span>
-                            <span v-for="(name, index) in friendNames" :key="index">{{ name }}</span>
+                            <div
+                                v-for="friend in friends"
+                                :key="friend.id"
+                                class="flex min-w-0 cursor-pointer items-center gap-2 rounded-md p-1 hover:bg-accent"
+                                @click="openFriend(friend.id)">
+                                <Avatar class="size-6">
+                                    <AvatarImage :src="friend.iconUrl" class="object-cover" />
+                                    <AvatarFallback>
+                                        <User class="size-3 text-muted-foreground" />
+                                    </AvatarFallback>
+                                </Avatar>
+                                <span class="truncate">{{ friend.displayName }}</span>
+                            </div>
                         </div>
                     </div>
                 </PopoverContent>
@@ -103,10 +115,11 @@
 
 <script setup>
     import { computed, ref } from 'vue';
-    import { Image } from 'lucide-vue-next';
+    import { Image, User } from 'lucide-vue-next';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
+    import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
     import { Badge } from '@/components/ui/badge';
     import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
     import { TooltipWrapper } from '@/components/ui/tooltip';
@@ -127,8 +140,8 @@
             type: Object,
             required: true
         },
-        friendNames: {
-            type: Array,
+        friendsInLocation: {
+            type: /** @type {import('vue').PropType<any[]>} */ (Array),
             default: () => []
         }
     });
@@ -143,6 +156,11 @@
         showFullscreenImageDialog(icon);
     }
 
+    function openFriend(userId) {
+        isUserIconsOpen.value = false;
+        showUserDialog(userId);
+    }
+
     const parsedLocation = computed(() => parseLocation(props.instance.location));
     const region = computed(() => resolveRegion(parsedLocation.value));
     const regionTitle = computed(() => (regionLocaleKeyMap[region.value] ? t(regionLocaleKeyMap[region.value]) : ''));
@@ -152,7 +170,13 @@
 
     const isGroupOwner = computed(() => props.instance.ownerId?.startsWith('grp_'));
     const isUserOwner = computed(() => !isGroupOwner.value && props.instance.ownerId);
-    const friendCount = computed(() => Math.max(props.friendNames.length, props.instance.friendOccupants?.length ?? 0));
+    const friends = computed(() => {
+        const friendById = new Map(props.friendsInLocation.map((friend) => [friend.id, friend]));
+        for (const friend of props.instance.friendOccupants ?? []) {
+            friendById.set(friend.id, friend);
+        }
+        return Array.from(friendById.values());
+    });
 
     const category = computed(() => {
         const match = instanceCategories.value.find((item) => item.id === props.instance.categoryId);
