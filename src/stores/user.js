@@ -13,7 +13,7 @@ import {
     replaceBioSymbols
 } from '../shared/utils';
 import { getAllUserMemos } from '../coordinators/memoCoordinator';
-import { queryRequest, userRequest, cosmeticsRequest, marketplaceRequest } from '../api';
+import { queryRequest, userRequest, cosmeticsRequest, marketplaceRequest, miscRequest } from '../api';
 import { AppDebug } from '../services/appConfig';
 import { database } from '../services/database';
 import { processBulk } from '../services/request';
@@ -666,23 +666,65 @@ export const useUserStore = defineStore('User', () => {
         userDialog.value.licensedAvatars = array.sort(getUserDialogAvatarComparator());
     }
 
+    /**
+     * @param {string} userId
+     * @param {string} note
+     */
+    function applyUserNote(userId, note) {
+        if (note) {
+            state.notes.set(userId, note);
+        } else {
+            state.notes.delete(userId);
+        }
+        if (userDialog.value.id === userId) {
+            userDialog.value.note = note;
+        }
+        const user = cachedUsers.get(userId);
+        if (!user) {
+            return;
+        }
+        user.note = note;
+        const friendCtx = friendStore.friends.get(userId);
+        if (friendCtx) {
+            syncFriendSearchIndex(friendCtx);
+        }
+    }
+
+    /**
+     * @param {string} userId
+     * @param {string} note
+     * @param {string} [displayName]
+     */
+    async function saveUserNote(userId, note, displayName) {
+        const args = await miscRequest.saveNote({ targetUserId: userId, note });
+        const json = /** @type {import('@/types/vrcx').Json<import('vrchat').UserNote>} */ (args.json);
+        let savedNote = replaceBioSymbols(json?.note);
+        if (savedNote !== replaceBioSymbols(note)) {
+            // response is cached sadge :<
+            const { ref } = await userRequest.getUser({ userId });
+            savedNote = ref.note || '';
+        }
+        applyUserNote(userId, savedNote);
+        if (!savedNote) {
+            await database.deleteUserNote(userId);
+            return;
+        }
+        await database.addUserNote({
+            userId,
+            displayName: cachedUsers.get(userId)?.displayName || displayName || userId,
+            note: savedNote,
+            createdAt: json?.createdAt || new Date().toJSON()
+        });
+    }
+
     async function initUserNotes() {
         state.lastNoteCheck = new Date();
         state.lastDbNoteDate = null;
         state.notes.clear();
         try {
-            const users = cachedUsers;
             const dbNotes = await database.getAllUserNotes();
             for (const note of dbNotes) {
-                state.notes.set(note.userId, note.note);
-                const user = users.get(note.userId);
-                if (user) {
-                    user.note = note.note;
-                    const friendCtx = friendStore.friends.get(note.userId);
-                    if (friendCtx) {
-                        syncFriendSearchIndex(friendCtx);
-                    }
-                }
+                applyUserNote(note.userId, note.note);
                 if (!state.lastDbNoteDate || state.lastDbNoteDate < note.createdAt) {
                     state.lastDbNoteDate = note.createdAt;
                 }
@@ -693,20 +735,28 @@ export const useUserStore = defineStore('User', () => {
         }
     }
 
-    async function getLatestUserNotes() {
+    /**
+     * @param {object} [options]
+     * @param {boolean} [options.fullSync] Fetch every note and remove local notes that no longer exist
+     * @returns {Promise<boolean>} Whether all wanted notes were fetched
+     */
+    async function getLatestUserNotes({ fullSync = false } = {}) {
         state.lastNoteCheck = new Date();
+        const currentUserId = currentUser.value.id;
+        const previousNoteDate = state.lastDbNoteDate;
+        const previousUserIds = Array.from(state.notes.keys());
         const params = {
             offset: 0,
-            n: 10
+            n: fullSync ? 100 : 10
         };
         const newNotes = new Map();
         let done = false;
+        let isComplete = false;
         try {
             for (let i = 0; i < 100; i++) {
-                params.offset = i * params.n;
                 const args = await userRequest.getUserNotes(params);
                 for (const note of args.json) {
-                    if (state.lastDbNoteDate && state.lastDbNoteDate > note.createdAt) {
+                    if (!fullSync && previousNoteDate && previousNoteDate > note.createdAt) {
                         done = true;
                     }
                     if (!state.lastDbNoteDate || state.lastDbNoteDate < note.createdAt) {
@@ -716,8 +766,10 @@ export const useUserStore = defineStore('User', () => {
                     newNotes.set(note.targetUserId, note);
                 }
                 if (done || args.json.length === 0) {
+                    isComplete = true;
                     break;
                 }
+                params.offset += params.n;
                 params.n = 100;
                 await new Promise((resolve) => {
                     setTimeout(resolve, 1000);
@@ -726,9 +778,16 @@ export const useUserStore = defineStore('User', () => {
         } catch (error) {
             console.error('Error fetching user notes:', error);
         }
-        const users = cachedUsers;
+        if (!watchState.isLoggedIn || currentUser.value.id !== currentUserId) {
+            return false;
+        }
 
         for (const note of newNotes.values()) {
+            applyUserNote(note.targetUserId, note.note);
+            if (!note.note) {
+                await database.deleteUserNote(note.targetUserId);
+                continue;
+            }
             const newNote = {
                 userId: note.targetUserId,
                 displayName: note.targetUser?.displayName || note.targetUserId,
@@ -736,16 +795,17 @@ export const useUserStore = defineStore('User', () => {
                 createdAt: note.createdAt
             };
             await database.addUserNote(newNote);
-            state.notes.set(note.targetUserId, note.note);
-            const user = users.get(note.targetUserId);
-            if (user) {
-                user.note = note.note;
-                const friendCtx = friendStore.friends.get(note.targetUserId);
-                if (friendCtx) {
-                    syncFriendSearchIndex(friendCtx);
+        }
+
+        if (fullSync && isComplete) {
+            for (const userId of previousUserIds) {
+                if (!newNotes.has(userId)) {
+                    applyUserNote(userId, '');
+                    await database.deleteUserNote(userId);
                 }
             }
         }
+        return isComplete;
     }
 
     /**
@@ -1091,6 +1151,8 @@ export const useUserStore = defineStore('User', () => {
         sortUserDialogAvatars,
         sortUserDialogLicensedAvatars,
         initUserNotes,
+        getLatestUserNotes,
+        saveUserNote,
         showSendBoopDialog,
         showEditProfileDialog,
         setUserDialogMemo,

@@ -722,8 +722,6 @@
             },
             "export": {
                 "header": "Export",
-                "export_notes": "Export User Memos",
-                "export_notes_description": "Export VRCX user memos to VRChat notes",
                 "discord_names": "Discord Names",
                 "export_friend_list": "Export Friends List",
                 "export_own_avatars": "Export Own Avatars"
@@ -774,6 +772,8 @@
             },
             "other": {
                 "header": "Other",
+                "notes_memos": "Notes & Memos",
+                "notes_memos_description": "View, edit and copy between VRChat notes and VRCX memos",
                 "edit_invite_message": "Edit Invite Messages",
                 "edit_invite_message_description": "Edit invite and invite response messages",
                 "moderation_reports": "My Reports",
@@ -784,6 +784,38 @@
                 "set_avatar_tags_description": "Bulk edit content tags on your own avatars",
                 "info_push": "Info Push",
                 "info_push_description": "Browse VRChat info push announcements and content"
+            },
+            "notes_memos": {
+                "search_placeholder": "Search name, note or memo",
+                "refresh_tooltip": "Refresh notes from VRChat",
+                "sync_failed": "Failed to refresh notes from VRChat",
+                "copy_memos_to_notes": "Copy memos to notes ({count})",
+                "copy_notes_to_memos": "Copy notes to memos ({count})",
+                "confirm_overwrite": "Copy {count} user(s)? {overwrite} existing text(s) will be overwritten.",
+                "confirm_skipped_unsaved": "{count} selected row(s) with unsaved edits will be skipped.",
+                "confirm_note_limits": "VRChat notes are limited to 256 characters, can't contain new lines and are run through a word filter. Each note takes about 5 seconds to save.",
+                "copy_complete": "Copied {count} user(s)",
+                "progress": "Saving notes: {current}/{total}",
+                "cancel": "Cancel",
+                "errors": "Errors:",
+                "clear_errors": "Clear Errors",
+                "filter": {
+                    "all": "All",
+                    "different": "Different",
+                    "note_only": "Note only",
+                    "memo_only": "Memo only",
+                    "synced": "In sync"
+                },
+                "table": {
+                    "name": "Name",
+                    "note": "VRChat Note",
+                    "memo": "VRCX Memo",
+                    "select_all": "Select all",
+                    "note_to_memo": "Copy note into memo",
+                    "memo_to_note": "Copy memo into note",
+                    "save": "Save",
+                    "revert": "Revert"
+                }
             }
         },
         "profile": {
@@ -2443,23 +2475,6 @@
             "header": "Discord Names",
             "description": "Click load missing entries in the Friends List tab to search entire friends list"
         },
-        "note_export": {
-            "header": "Note Export",
-            "description1": "This process will export all of your VRCX memos and import them into VRChat notes.",
-            "description2": "Be warned of the following limitations:",
-            "description3": "- API endpoint has a rate limit that requires a large delay between requests.",
-            "description4": "- Character limit of 256 per note.",
-            "description5": "- Swear words filter (no fun allowed).",
-            "description6": "- No new lines (they will replaced with a space).",
-            "description7": "- This will overwrite any existing VRChat notes for these users.",
-            "description8": "- Any edits made here wont affect VRCX memos but will affect VRChat notes once exported.",
-            "refresh": "Refresh",
-            "export": "Export",
-            "cancel": "Cancel",
-            "progress": "Progress:",
-            "errors": "Errors:",
-            "clear_errors": "Clear Errors"
-        },
         "gallery_icons": {
             "recommended_image_size": "Recommended image size",
             "gallery": "Photos",
@@ -3607,8 +3622,6 @@
             "name": "Name",
             "author": "Author",
             "status": "Status",
-            "note": "Note",
-            "skip_export": "Skip Export",
             "action": "Action"
         },
         "previous_instances": {

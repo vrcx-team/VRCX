@@ -207,16 +207,6 @@ const toolDefinitions = [
         action: { type: 'dialog', dialogKey: 'export-discord-names' }
     },
     {
-        key: 'export-notes',
-        category: 'user',
-        iconKey: 'file-text',
-        navIcon: 'ri-file-list-3-line',
-        titleKey: 'view.tools.export.export_notes',
-        descriptionKey: 'view.tools.export.export_notes_description',
-        navEligible: true,
-        action: { type: 'dialog', dialogKey: 'note-export' }
-    },
-    {
         key: 'export-friend-list',
         category: 'user',
         iconKey: 'users',
@@ -255,6 +245,16 @@ const toolDefinitions = [
         descriptionKey: 'view.tools.other.purchase_history_description',
         navEligible: true,
         action: { type: 'dialog', dialogKey: 'purchase-history' }
+    },
+    {
+        key: 'export-notes',
+        category: 'other',
+        iconKey: 'file-text',
+        navIcon: 'ri-sticky-note-line',
+        titleKey: 'view.tools.other.notes_memos',
+        descriptionKey: 'view.tools.other.notes_memos_description',
+        navEligible: true,
+        action: { type: 'route', routeName: 'notes-memos' }
     },
     {
         key: 'edit-invite-message',

@@ -35,6 +35,14 @@ const memos = {
         return memos;
     },
 
+    async getMemoDisplayNames() {
+        const displayNames = new Map();
+        await sqliteService.execute((dbRow) => {
+            displayNames.set(dbRow[0], dbRow[1]);
+        }, 'SELECT user_id, display_name, MAX(created_at) FROM gamelog_join_leave WHERE user_id IN (SELECT user_id FROM memos) GROUP BY user_id');
+        return displayNames;
+    },
+
     async setUserMemo(entry) {
         await sqliteService.executeNonQuery(
             `INSERT OR REPLACE INTO memos (user_id, edited_at, memo) VALUES (@user_id, @edited_at, @memo)`,
@@ -129,7 +137,7 @@ const memos = {
     // user notes
 
     async addUserNote(note) {
-        sqliteService.executeNonQuery(
+        await sqliteService.executeNonQuery(
             `INSERT OR REPLACE INTO ${dbVars.userPrefix}_notes (user_id, display_name, note, created_at) VALUES (@user_id, @display_name, @note, @created_at)`,
             {
                 '@user_id': note.userId,
@@ -155,7 +163,7 @@ const memos = {
     },
 
     async deleteUserNote(userId) {
-        sqliteService.executeNonQuery(`DELETE FROM ${dbVars.userPrefix}_notes WHERE user_id = @userId`, {
+        await sqliteService.executeNonQuery(`DELETE FROM ${dbVars.userPrefix}_notes WHERE user_id = @userId`, {
             '@userId': userId
         });
     }

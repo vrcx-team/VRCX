@@ -3,7 +3,6 @@
     <BlockedGroupsDialog :isBlockedGroupsDialogVisible="blockedGroups" @close="closeDialog('blockedGroups')" />
     <GroupInvitesDialog :isGroupInvitesDialogVisible="groupInvites" @close="closeDialog('groupInvites')" />
     <GroupModerationDialog :visible="groupModeration" @close="closeDialog('groupModeration')" />
-    <NoteExportDialog :isNoteExportDialogVisible="noteExport" @close="closeDialog('noteExport')" />
     <ExportDiscordNamesDialog v-model:discordNamesDialogVisible="exportDiscordNames" :friends="friends" />
     <ExportFriendsListDialog v-model:isExportFriendsListDialogVisible="exportFriendsList" :friends="friends" />
     <ExportAvatarsListDialog v-model:isExportAvatarsListDialogVisible="exportAvatarsList" />
@@ -43,7 +42,6 @@
     import InfoPushDialog from '../dialogs/InfoPushDialog.vue';
     import ModerationReportsDialog from '../dialogs/ModerationReportsDialog.vue';
     import PurchaseHistoryDialog from '../dialogs/PurchaseHistoryDialog.vue';
-    import NoteExportDialog from '../dialogs/NoteExportDialog.vue';
     import SetAvatarTagsDialog from '../../../components/dialogs/AvatarDialog/SetAvatarTagsDialog.vue';
 
     const { friends } = storeToRefs(useFriendStore());
@@ -61,7 +59,6 @@
         infoPush,
         moderationReports,
         purchaseHistory,
-        noteExport,
         setAvatarTags,
         setAvatarTagsAvatarId
     } = storeToRefs(toolsStore);
