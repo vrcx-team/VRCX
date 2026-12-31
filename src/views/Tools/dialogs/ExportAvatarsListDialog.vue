@@ -28,6 +28,7 @@
     import { useAvatarStore, useUserStore } from '../../../stores';
     import { applyAvatar, removeAvatarFromCache } from '../../../coordinators/avatarCoordinator';
     import { avatarRequest } from '../../../api';
+    import { compareByUpdatedAt } from '../../../shared/utils';
     import { processBulk } from '../../../services/request';
     import { Switch } from '../../../components/ui/switch';
 
@@ -96,7 +97,7 @@
         const params = {
             n: 50,
             offset: 0,
-            sort: 'updated',
+            sort: 'created',
             order: 'descending',
             releaseStatus: 'all',
             user: 'me'
@@ -113,7 +114,7 @@
                 }
             },
             done: () => {
-                avatars.value = Array.from(map.values());
+                avatars.value = Array.from(map.values()).sort(compareByUpdatedAt);
                 loading.value = false;
             }
         });

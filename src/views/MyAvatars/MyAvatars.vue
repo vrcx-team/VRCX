@@ -353,6 +353,7 @@
     import { Slider } from '../../components/ui/slider';
     import { TooltipWrapper } from '../../components/ui/tooltip';
     import { avatarRequest } from '../../api';
+    import { compareByUpdatedAt } from '../../shared/utils';
     import { database } from '../../services/database';
     import { getColumns } from './columns';
     import { getPlatformInfo } from '../../shared/utils/avatar';
@@ -826,7 +827,7 @@
         const params = {
             n: 50,
             offset: 0,
-            sort: 'updated',
+            sort: 'created',
             order: 'descending',
             releaseStatus: 'all',
             user: 'me'
@@ -843,7 +844,7 @@
                 }
             },
             done: async () => {
-                const list = Array.from(map.values());
+                const list = Array.from(map.values()).sort(compareByUpdatedAt);
                 const currentAvatarId = currentUser.value.currentAvatar;
                 const swapTime = currentUser.value.$previousAvatarSwapTime;
                 const [tagsMap, avatarTimeSpentMap] = await Promise.all([

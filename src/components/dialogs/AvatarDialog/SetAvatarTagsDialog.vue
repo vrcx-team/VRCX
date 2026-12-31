@@ -260,7 +260,7 @@
             params: {
                 n: 50,
                 offset: 0,
-                sort: 'updated',
+                sort: 'created',
                 order: 'descending',
                 releaseStatus: 'all',
                 user: 'me'
