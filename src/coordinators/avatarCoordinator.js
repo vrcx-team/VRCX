@@ -290,10 +290,15 @@ export async function lookupAvatars(type, search) {
                     'VRCX-ID': vrcxUpdaterStore.vrcxId
                 }
             });
-            const json = JSON.parse(response.data);
-            logWebRequest('[EXTERNAL GET]', url, `(${response.status})`, json);
-            if (response.status === 200 && typeof json === 'object') {
-                json.forEach((avatar) => {
+            logWebRequest('[EXTERNAL GET]', url, `(${response.status})`, response.data);
+            if (response.status === 200) {
+                const json = JSON.parse(response.data);
+
+                if (!(typeof json === 'object')) {
+                    throw new Error(`Error: ${response.data}`);
+                }
+
+                json.forEach((/** @type {{ Id: any }} */ avatar) => {
                     if (!avatars.has(avatar.Id)) {
                         const ref = {
                             authorId: '',
@@ -311,6 +316,10 @@ export async function lookupAvatars(type, search) {
                         avatars.set(ref.id, ref);
                     }
                 });
+            } else if (response.status === 403) {
+                const msg = `Unable to access avatar database provider ${avatarProviderStore.avatarRemoteDatabaseProvider}\nYou may be blocked because of of a VPN or similar.`;
+                console.error(msg);
+                toast.error(msg);
             } else {
                 throw new Error(`Error: ${response.data}`);
             }
