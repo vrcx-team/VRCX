@@ -1,9 +1,9 @@
 import type {
     ApiConfig,
     CheckDeviceCodeRequest,
+    CondensedPermissions,
     DeviceCode,
     DeviceCodeStatus,
-    Permission,
     ResetPasswordRequest,
     Success,
     TwoFactorAuthCode,
@@ -108,7 +108,7 @@ const loginReq = {
         });
     },
 
-    getPermissions(): Promise<{ json: Json<Permission[]> }> {
+    getPermissions(): Promise<{ json: Json<CondensedPermissions> }> {
         return request('auth/permissions', {
             method: 'GET',
             params: { condensed: true }

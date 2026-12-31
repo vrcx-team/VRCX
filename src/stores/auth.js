@@ -890,7 +890,8 @@ export const useAuthStore = defineStore('Auth', () => {
     }
 
     async function getPermissions() {
-        const permissions = await authRequest.getPermissions();
+        const { json } = await authRequest.getPermissions();
+        const permissions = /** @type {Record<string, import('vrchat').PermissionData>} */ (json);
         if (permissions['permission-user-stickers']?.max) {
             cachedPermissions.value.maxUserStickers = permissions['permission-user-stickers'].max;
         }

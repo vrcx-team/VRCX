@@ -583,6 +583,12 @@ export const useGalleryStore = defineStore('Gallery', () => {
         if (!advancedSettingsStore.autoDeleteOldPrints) {
             return;
         }
+        try {
+            await authStore.getPermissions();
+        } catch (err) {
+            console.error('Skipping old print deletion, failed to load print limit:', err);
+            return;
+        }
         await refreshPrintTable();
         await refreshPrintFavorites();
         const printLimit = authStore.cachedPermissions.maxUserPrints - 2; // 2 reserved for new prints
