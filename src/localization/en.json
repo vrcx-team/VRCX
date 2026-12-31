@@ -358,7 +358,8 @@
             "clear_results_tooltip": "Clear Search Results",
             "user": {
                 "header": "User",
-                "sort_by_last_logged_in": "Sort by last logged in"
+                "sort_by_last_logged_in": "Sort by last logged in",
+                "fuzzy": "Fuzzy search"
             },
             "world": {
                 "header": "World",

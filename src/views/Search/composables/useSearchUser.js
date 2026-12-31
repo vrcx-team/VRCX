@@ -9,7 +9,8 @@ function createDefaultSearchUserParams() {
         offset: 0,
         search: '',
         customFields: 'displayName',
-        sort: 'relevance'
+        sort: 'relevance',
+        fuzzy: false
     };
 }
 
@@ -23,13 +24,15 @@ export function useSearchUser() {
 
     const searchUserParams = ref(createDefaultSearchUserParams());
     const searchUserSortByLastLoggedIn = ref(false);
+    const searchUserFuzzy = ref(false);
     const isSearchUserLoading = ref(false);
 
     async function searchUser() {
         searchUserParams.value = {
             ...createDefaultSearchUserParams(),
             search: searchText.value,
-            sort: searchUserSortByLastLoggedIn.value ? 'last_login' : 'relevance'
+            sort: searchUserSortByLastLoggedIn.value ? 'last_login' : 'relevance',
+            fuzzy: searchUserFuzzy.value
         };
         await handleMoreSearchUser();
     }
@@ -50,6 +53,7 @@ export function useSearchUser() {
     return {
         searchUserParams,
         searchUserSortByLastLoggedIn,
+        searchUserFuzzy,
         isSearchUserLoading,
         searchUser,
         handleMoreSearchUser,
