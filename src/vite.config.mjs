@@ -10,7 +10,7 @@ import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 
-import { languageCodes } from './localization/locales';
+import { languageCodes } from './localization/locales.mjs';
 
 /**
  * Vite plugin to remove legacy remixicon font files (eot, woff, ttf, svg)

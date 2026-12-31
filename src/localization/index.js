@@ -86,5 +86,5 @@ function resolveSystemLanguage(systemLanguage, codes) {
     return codes.find((code) => code.split('-')[0] === lang) ?? null;
 }
 
-export * from './locales';
+export * from './locales.mjs';
 export { getLanguageName, getLocalizedStrings, resolveSystemLanguage };
