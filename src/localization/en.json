@@ -2114,6 +2114,7 @@
                 "last_visited": "Last Visited",
                 "past_events": "Past Events",
                 "upcoming_events": "Upcoming Events",
+                "load_more_events": "Load more events",
                 "member_info": "Member Info",
                 "visibility": "Visibility",
                 "short_code": "Short Code"

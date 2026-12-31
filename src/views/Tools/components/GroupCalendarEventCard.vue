@@ -241,8 +241,8 @@
     }
 
     .event-card.group-dialog-grid-card {
-        flex: 0 0 320px;
-        max-width: 320px;
+        flex: 0 0 calc(50% - var(--spacing) * 2);
+        max-width: calc(50% - var(--spacing) * 2);
     }
 
     .event-card .banner {

@@ -306,6 +306,8 @@ export function showGroupDialog(groupId, options = {}) {
     D.members = [];
     D.memberFilter = FILTER_EVERYONE;
     D.calendar = [];
+    D.calendarNextCursor = null;
+    D.isCalendarLoadingMore = false;
     const loadGroupRequest = groupRequest.getGroup({
         groupId,
         includeRoles: true
@@ -570,25 +572,61 @@ export function showGroupRolesDialog(groupId) {
  * @param groupId
  */
 export function getGroupDialogCalendar(groupId) {
-    const groupStore = useGroupStore();
-    const D = groupStore.groupDialog;
+    const D = useGroupStore().groupDialog;
     queryRequest.fetch('groupCalendar', { groupId }).then((args) => {
         if (D.id === args.params.groupId) {
-            D.calendar = args.json.results;
-            for (const event of D.calendar) {
-                Object.assign(event, groupStore.applyGroupEvent(event));
-                // fetch again for isFollowing
-                queryRequest
-                    .fetch('groupCalendarEvent', {
-                        groupId,
-                        eventId: event.id
-                    })
-                    .then((args) => {
-                        Object.assign(event, groupStore.applyGroupEvent(args.json));
-                    });
-            }
+            D.calendar = [];
+            appendGroupDialogCalendar(groupId, args.json);
         }
     });
+}
+
+/**
+ * @param {string} groupId
+ */
+export async function loadMoreGroupDialogCalendar(groupId) {
+    const D = useGroupStore().groupDialog;
+    const nextCursor = D.calendarNextCursor;
+    if (!nextCursor || D.isCalendarLoadingMore) {
+        return;
+    }
+    D.isCalendarLoadingMore = true;
+    try {
+        const args = await groupRequest.getGroupCalendar(groupId, { nextCursor });
+        if (D.id === groupId && D.calendarNextCursor === nextCursor) {
+            appendGroupDialogCalendar(groupId, args.json);
+        }
+    } catch (err) {
+        console.error('Failed to load more group events:', err);
+    } finally {
+        if (D.id === groupId) {
+            D.isCalendarLoadingMore = false;
+        }
+    }
+}
+
+/**
+ * @param {string} groupId
+ * @param {import('@/types/vrcx').Json<import('vrchat').PaginatedCalendarEventList>} json
+ */
+function appendGroupDialogCalendar(groupId, json) {
+    const groupStore = useGroupStore();
+    const D = groupStore.groupDialog;
+    const offset = D.calendar.length;
+    D.calendar = [...D.calendar, ...(json.results ?? [])];
+    D.calendarNextCursor = json.hasNext === false ? null : (json.nextCursor ?? null);
+    for (const event of D.calendar.slice(offset)) {
+        Object.assign(event, groupStore.applyGroupEvent(event));
+        // fetch again for isFollowing
+        queryRequest
+            .fetch('groupCalendarEvent', {
+                groupId,
+                eventId: event.id
+            })
+            .then((args) => {
+                Object.assign(event, groupStore.applyGroupEvent(args.json));
+            });
+    }
 }
 
 /**

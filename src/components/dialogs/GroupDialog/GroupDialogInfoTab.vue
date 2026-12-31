@@ -138,13 +138,15 @@
         </div>
 
         <!-- Upcoming Events card -->
-        <div v-if="upcomingCalenderEvents.length" class="rounded-xl bg-(--profile-card) p-3">
+        <div
+            v-if="upcomingCalenderEvents.length || groupDialog.calendarNextCursor"
+            class="rounded-xl bg-(--profile-card) p-3">
             <div
                 class="text-[10px] font-bold uppercase tracking-wide text-muted-foreground mb-2 pb-2 border-b border-border">
                 {{ t('dialog.group.info.upcoming_events') }}
             </div>
             <div
-                v-if="upcomingCalenderEvents.length"
+                v-if="upcomingCalenderEvents.length || groupDialog.calendarNextCursor"
                 class="flex flex-wrap gap-4 overflow-y-auto overflow-x-hidden max-h-[360px] py-2.5 pr-2.5">
                 <GroupCalendarEventCard
                     v-for="value in upcomingCalenderEvents"
@@ -154,6 +156,16 @@
                     @update-following-calendar-data="updateFollowingCalendarData"
                     mode="grid"
                     card-class="group-dialog-grid-card" />
+                <Button
+                    v-if="groupDialog.calendarNextCursor"
+                    class="w-full"
+                    size="sm"
+                    variant="outline"
+                    :disabled="groupDialog.isCalendarLoadingMore"
+                    @click="loadMoreGroupDialogCalendar(groupDialog.id)">
+                    <Spinner v-if="groupDialog.isCalendarLoadingMore" />
+                    {{ t('dialog.group.info.load_more_events') }}
+                </Button>
             </div>
             <span v-else class="text-xs text-muted-foreground">—</span>
         </div>
@@ -195,11 +207,13 @@
 <script setup>
     import { Eye, Image, Pencil, Trash2 } from 'lucide-vue-next';
     import { Button } from '@/components/ui/button';
+    import { Spinner } from '@/components/ui/spinner';
     import { ref, watch } from 'vue';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
     import { formatDateFilter, hasGroupPermission } from '../../../shared/utils';
+    import { loadMoreGroupDialogCalendar } from '../../../coordinators/groupCoordinator';
     import { refreshInstancePlayerCount } from '../../../coordinators/instanceCoordinator';
     import { useGalleryStore, useGroupStore } from '../../../stores';
     import { useGroupCalendarEvents } from './useGroupCalendarEvents';

@@ -23,6 +23,8 @@ export const useGroupStore = defineStore('Group', () => {
         posts: [],
         postsFiltered: [],
         calendar: [],
+        calendarNextCursor: null,
+        isCalendarLoadingMore: false,
         members: [],
         memberSearch: '',
         memberSearchResults: [],
