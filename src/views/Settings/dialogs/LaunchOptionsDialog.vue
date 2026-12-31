@@ -20,6 +20,20 @@
                 placeholder="e.g. --fps=144 --enable-sdk-log-levels"
                 input-class="resize-none" />
 
+            <div class="text-sm">{{ t('dialog.launch_options.profile') }}</div>
+            <NumberField
+                v-model="profile"
+                :min="0"
+                :step="1"
+                :format-options="{ maximumFractionDigits: 0 }"
+                class="w-32">
+                <NumberFieldContent>
+                    <NumberFieldDecrement />
+                    <NumberFieldInput />
+                    <NumberFieldIncrement />
+                </NumberFieldContent>
+            </NumberField>
+
             <template v-if="lastLaunchArguments">
                 <div class="text-sm">
                     {{ t('dialog.launch_options.last_launch_arguments') }}
@@ -68,6 +82,13 @@
 
 <script setup>
     import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+    import {
+        NumberField,
+        NumberFieldContent,
+        NumberFieldDecrement,
+        NumberFieldIncrement,
+        NumberFieldInput
+    } from '@/components/ui/number-field';
     import { computed, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
     import { InputGroupTextareaField } from '@/components/ui/input-group';
@@ -91,6 +112,19 @@
         vrcLaunchPathOverride: ''
     });
 
+    const profile = computed({
+        get: () => {
+            const match = /(?:^|\s)--profile=(\d+)/.exec(launchOptionsDialog.value.launchArguments);
+            return match ? Number(match[1]) : undefined;
+        },
+        set: (value) => {
+            const rest = launchOptionsDialog.value.launchArguments.replace(/(^|\s)--profile=\S*/g, '').trim();
+            launchOptionsDialog.value.launchArguments = Number.isInteger(value)
+                ? `${rest} --profile=${value}`.trim()
+                : rest;
+        }
+    });
+
     const lastLaunchArguments = ref('');
 
     const isLinux = computed(() => LINUX);
@@ -104,7 +138,7 @@
     function init() {
         configRepository
             .getString('launchArguments')
-            .then((launchArguments) => (launchOptionsDialog.value.launchArguments = launchArguments));
+            .then((launchArguments) => (launchOptionsDialog.value.launchArguments = launchArguments ?? ''));
 
         configRepository.getString('vrcLaunchPathOverride').then((vrcLaunchPathOverride) => {
             if (vrcLaunchPathOverride === null || vrcLaunchPathOverride === 'null') {
