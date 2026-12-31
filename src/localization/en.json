@@ -1816,6 +1816,8 @@
                 "publication_date": "Publication Date",
                 "labs_publication_date": "Labs Publication Date",
                 "time_in_labs": "Time In Labs:",
+                "report_count": "Reports",
+                "report_score": "Report Score",
                 "version": "Version",
                 "platform": "Platform",
                 "last_visited": "Last Visited",

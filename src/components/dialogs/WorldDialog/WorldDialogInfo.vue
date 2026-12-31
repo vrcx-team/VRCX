@@ -169,6 +169,20 @@
                     <span class="text-muted-foreground shrink-0">{{ t('dialog.world.info.version') }}</span>
                     <span class="text-right text-muted-foreground" v-text="worldDialog.ref.version" />
                 </div>
+                <template v-if="worldDialog.feedback">
+                    <div class="flex items-start justify-between gap-2 text-xs">
+                        <span class="text-muted-foreground shrink-0">{{ t('dialog.world.info.report_count') }}</span>
+                        <span class="text-right text-muted-foreground">
+                            {{ commaNumber(worldDialog.feedback.reportCount) }}
+                        </span>
+                    </div>
+                    <div class="flex items-start justify-between gap-2 text-xs">
+                        <span class="text-muted-foreground shrink-0">{{ t('dialog.world.info.report_score') }}</span>
+                        <span class="text-right text-muted-foreground">
+                            {{ worldDialog.feedback.reportScore }}
+                        </span>
+                    </div>
+                </template>
                 <TooltipWrapper side="right" :content="worldDialogPlatform" :disabled="!worldDialogPlatform">
                     <div class="flex items-start justify-between gap-2 text-xs">
                         <span class="text-muted-foreground shrink-0">{{ t('dialog.world.info.platform') }}</span>

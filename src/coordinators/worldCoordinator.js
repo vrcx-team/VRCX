@@ -83,6 +83,7 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
     D.isIos = false;
     D.hasPersistData = false;
     D.rating = null;
+    D.feedback = null;
     D.listings = [];
     D.memo = '';
     const LL = parseLocation(locationStore.lastLocation.location);
@@ -158,6 +159,18 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
                     .catch((err) => {
                         console.error('Failed to load world rating:', err);
                     });
+                if (args.ref.authorId === useUserStore().currentUser.id) {
+                    worldRequest
+                        .getWorldFeedback({ worldId: D.id, versionId: args.ref.version })
+                        .then((args) => {
+                            if (args.params.worldId === D.id) {
+                                D.feedback = args.json;
+                            }
+                        })
+                        .catch((err) => {
+                            console.error('Failed to load world feedback:', err);
+                        });
+                }
             }
         });
 }

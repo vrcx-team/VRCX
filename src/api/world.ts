@@ -3,6 +3,7 @@ import type {
     DeleteWorldRating,
     File,
     GetWorld,
+    GetWorldFeedback,
     GetWorldRating,
     LimitedWorld,
     PublishWorld,
@@ -11,6 +12,7 @@ import type {
     UnpublishWorld,
     UpdateWorldRequest,
     World,
+    WorldFeedback,
     WorldRating
 } from 'vrchat';
 import type { Json } from '../types/vrcx';
@@ -143,6 +145,19 @@ const worldReq = {
                 params
             };
             return args;
+        });
+    },
+
+    getWorldFeedback(
+        params: GetWorldFeedback['path']
+    ): Promise<{ json: Json<WorldFeedback>; params: GetWorldFeedback['path'] }> {
+        return request(`worlds/${params.worldId}/${params.versionId}/feedback`, {
+            method: 'GET'
+        }).then((json) => {
+            return {
+                json,
+                params
+            };
         });
     },
 

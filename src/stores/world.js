@@ -32,6 +32,7 @@ export const useWorldStore = defineStore('World', () => {
         isIos: false,
         hasPersistData: false,
         rating: null,
+        feedback: null,
         listings: []
     });
 
