@@ -41,7 +41,7 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
         nextGetLogCheck: 0,
         nextGameRunningCheck: 0,
         nextDatabaseOptimize: 3600,
-        nextBundleCheck: 60
+        nextBundleCheck: 0
     };
 
     watch(
@@ -50,7 +50,7 @@ export const useUpdateLoopStore = defineStore('UpdateLoop', () => {
             state.nextCurrentUserRefresh = 300;
             state.nextFriendsRefresh = 3600;
             state.nextGroupInstanceRefresh = 0;
-            state.nextBundleCheck = 60;
+            state.nextBundleCheck = 0;
         },
         { flush: 'sync' }
     );
