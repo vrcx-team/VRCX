@@ -1,8 +1,17 @@
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { flushPromises } from '@vue/test-utils';
 
 const mocks = vi.hoisted(() => ({
-    groupStore: { groupMemberModeration: {} },
+    groupStore: {
+        groupMemberModeration: {},
+        cachedGroups: new Map(),
+        currentUserGroups: new Map(),
+        groupInstances: [],
+        setGroupInstances(value) {
+            this.groupInstances = value;
+        }
+    },
+    getGroup: vi.fn(),
     uiStore: { openDialog: vi.fn(() => true), setDialogCrumbLabel: vi.fn() },
     instanceStore: { applyGroupDialogInstances: vi.fn(), applyInstance: vi.fn() },
     getGroupInstances: vi.fn(),
@@ -11,11 +20,14 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../../stores/group', () => ({ useGroupStore: () => mocks.groupStore }));
+vi.mock('../../stores/user', () => ({ useUserStore: () => ({}) }));
+vi.mock('../../queries', () => ({ patchGroupFromEvent: vi.fn() }));
 vi.mock('../../stores/ui', () => ({ useUiStore: () => mocks.uiStore }));
 vi.mock('../../stores/instance', () => ({ useInstanceStore: () => mocks.instanceStore }));
 vi.mock('../../api', () => ({
     queryRequest: { fetch: (...args) => mocks.fetchGroup(...args) },
     groupRequest: {
+        getGroup: mocks.getGroup,
         getGroupAuditLogTypes: vi.fn(() => new Promise(() => {})),
         getGroupInstances: (...args) => mocks.getGroupInstances(...args),
         getGroupModerationInstances: (...args) => mocks.getGroupModerationInstances(...args)
@@ -24,7 +36,8 @@ vi.mock('../../api', () => ({
 vi.mock('../../services/database', () => ({ database: {} }));
 vi.mock('../../services/config', () => ({ default: {} }));
 
-import { getGroupDialogGroup, showGroupMemberModerationDialog } from '../groupCoordinator';
+import { getGroupDialogGroup, handleGroupUserInstances, showGroupMemberModerationDialog } from '../groupCoordinator';
+import { watchState } from '../../services/watchState';
 
 const groupRef = (id, permissions) => ({ ref: { id, name: id, myMember: { permissions } } });
 
@@ -136,6 +149,41 @@ describe('showGroupMemberModerationDialog', () => {
         await flushPromises();
 
         expect(mocks.groupStore.groupMemberModeration).toMatchObject({ activeTab: 'members', activeInviteTab: 'sent' });
+    });
+});
+
+describe('handleGroupUserInstances', () => {
+    const instances = ['grp_a', 'grp_b', 'grp_c'].map((ownerId) => ({ ownerId }));
+
+    beforeEach(() => {
+        mocks.groupStore.cachedGroups = new Map([
+            ['grp_a', { id: 'grp_a' }],
+            ['grp_c', { id: 'grp_c' }]
+        ]);
+        mocks.groupStore.groupDialog = { visible: false };
+        mocks.instanceStore.applyInstance.mockImplementation((instance) => instance);
+        mocks.getGroup.mockReset();
+    });
+
+    afterEach(() => {
+        watchState.isFriendsLoaded = false;
+        vi.restoreAllMocks();
+    });
+
+    test.each(['loaded', 'pending', 'failed'])('keeps later instances when the missing group is %s', async (status) => {
+        watchState.isFriendsLoaded = status !== 'pending';
+        if (status === 'failed') {
+            vi.spyOn(console, 'error').mockImplementation(() => {});
+            mocks.getGroup.mockRejectedValueOnce(new Error('Group unavailable'));
+        } else {
+            mocks.getGroup.mockResolvedValueOnce({ json: { id: 'grp_b' } });
+        }
+        await handleGroupUserInstances({ json: { instances } });
+
+        const rows = mocks.groupStore.groupInstances.map(({ group, instance }) => [group.id, instance.ownerId]);
+        const expected = status === 'loaded' ? instances : [instances[0], instances[2]];
+        expect(rows).toEqual(expected.map(({ ownerId }) => [ownerId, ownerId]));
+        expect(mocks.getGroup).toHaveBeenCalledTimes(status === 'pending' ? 0 : 1);
     });
 });
 

@@ -1163,15 +1163,18 @@ export async function handleGroupUserInstances(args) {
             json.$fetchedAt = args.json.fetchedAt;
         }
         const instanceRef = instanceStore.applyInstance(json);
-        const groupRef = groupStore.cachedGroups.get(json.ownerId);
+        let groupRef = groupStore.cachedGroups.get(json.ownerId);
         if (typeof groupRef === 'undefined') {
-            if (watchState.isFriendsLoaded) {
-                const args = await groupRequest.getGroup({
-                    groupId: json.ownerId
-                });
-                applyGroup(args.json);
+            if (!watchState.isFriendsLoaded) {
+                continue;
             }
-            return;
+            try {
+                const group = await groupRequest.getGroup({ groupId: json.ownerId });
+                groupRef = applyGroup(group.json);
+            } catch (err) {
+                console.error(err);
+                continue;
+            }
         }
         groupStore.groupInstances.push({
             group: groupRef,
