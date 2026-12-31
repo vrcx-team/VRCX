@@ -164,6 +164,27 @@ export const useSearchStore = defineStore('Search', () => {
         let worldId;
         let shortName;
         let input = textBoxInput;
+        const regex = /(^|[^-_]\b)(?:(?<shortName>[A-Z0-9]{8})|(?<worldId>(?:wrld|wld|o)_[A-F0-9]{8}(?:-[A-F0-9]{4}){3}-[A-F0-9]{12}))($|\b[^-_])|(?=[\s\S]*?[?&]?worldId=(?<queryWorldId>(?:wrld|wld|o)_[A-F0-9]{8}(?:-[A-F0-9]{4}){3}-[A-F0-9]{12})(?=[&#\s]|$))(?:(?=[\s\S]*?[?&]?shortName=(?<queryShortName>[A-Z0-9]{8})(?=[&#\s]|$)))?(?:(?=[\s\S]*?[?&]?instanceId=(?<instanceId>[^&#\s]+)))?/i;
+        const groups = input.match(regex)?.groups;
+        if (groups) {
+            worldId = groups?.worldId ?? groups?.queryWorldId;
+            shortName = groups?.shortName ?? groups?.queryShortName;
+            const instanceId = groups?.instanceId;
+            if (worldId && instanceId) {
+                const location = `${worldId}:${instanceId}`;
+                if (shortName) {
+                    return verifyShortName(location, shortName);
+                }
+                showWorldDialog(location);
+                return true;
+            } else if (shortName) {
+                verifyShortName('', shortName);
+                return true;
+            } else if (worldId) {
+                showWorldDialog(worldId);
+                return true;
+            }
+        }
         if (input.startsWith('/home/')) {
             input = `https://vrchat.com${input}`;
         }
