@@ -471,6 +471,21 @@
                                 </SelectGroup>
                             </SelectContent>
                         </Select>
+                        <Select v-model="inventoryTabFilters.sort">
+                            <SelectTrigger size="sm" class="w-44">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectGroup>
+                                    <SelectItem value="newest">
+                                        {{ t('dialog.gallery_icons.sort_newest') }}
+                                    </SelectItem>
+                                    <SelectItem value="last_equipped">
+                                        {{ t('dialog.gallery_icons.sort_last_equipped') }}
+                                    </SelectItem>
+                                </SelectGroup>
+                            </SelectContent>
+                        </Select>
                         <label class="inline-flex items-center gap-2">
                             <Checkbox v-model="inventoryTabFilters.archived" />
                             <span>{{ t('dialog.gallery_icons.show_archived') }}</span>
@@ -481,7 +496,7 @@
                         :class="{ 'opacity-50 pointer-events-none': inventoryTabLoading }"
                         style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr))">
                         <Item
-                            v-for="item in inventoryTabTable"
+                            v-for="item in sortedInventoryItems"
                             :key="item.id"
                             variant="outline"
                             size="sm"
@@ -694,6 +709,15 @@
 
     const pendingUploads = ref(0);
     const isUploading = computed(() => pendingUploads.value > 0);
+
+    const sortedInventoryItems = computed(() => {
+        if (inventoryTabFilters.value.sort !== 'last_equipped') {
+            return inventoryTabTable.value;
+        }
+        return [...inventoryTabTable.value].sort((a, b) =>
+            (b.last_equipped_at ?? '').localeCompare(a.last_equipped_at ?? '')
+        );
+    });
 
     const inventoryTypeOptions = computed(() => {
         const labelsByType = new Map();

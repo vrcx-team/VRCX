@@ -2528,6 +2528,8 @@
             },
             "all_types": "All types",
             "show_archived": "Archived",
+            "sort_newest": "Newest",
+            "sort_last_equipped": "Recently equipped",
             "new_item": "New",
             "refresh": "Refresh",
             "upload": "Upload",

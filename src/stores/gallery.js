@@ -98,7 +98,8 @@ export const useGalleryStore = defineStore('Gallery', () => {
 
     const inventoryTabFilters = reactive({
         type: 'all',
-        archived: false
+        archived: false,
+        sort: 'newest'
     });
 
     let inventoryTabRequestId = 0;
