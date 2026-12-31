@@ -738,19 +738,9 @@ const groupReq = {
         });
     },
 
-    createGroupRole(
-        params: { groupId: string } & CreateGroupRoleRequest & {
-                isAddedOnJoin?: boolean;
-                requiresTwoFactor?: boolean;
-                requiresPurchase?: boolean;
-            }
-    ): Promise<{
+    createGroupRole(params: { groupId: string } & CreateGroupRoleRequest): Promise<{
         json: Json<GroupRole>;
-        params: { groupId: string } & CreateGroupRoleRequest & {
-                isAddedOnJoin?: boolean;
-                requiresTwoFactor?: boolean;
-                requiresPurchase?: boolean;
-            };
+        params: { groupId: string } & CreateGroupRoleRequest;
     }> {
         const { groupId, ...body } = params;
         return request(`groups/${groupId}/roles`, {
@@ -767,18 +757,10 @@ const groupReq = {
     },
 
     editGroupRole(
-        params: { groupId: string; roleId: string } & UpdateGroupRoleRequest & {
-                isAddedOnJoin?: boolean;
-                requiresTwoFactor?: boolean;
-                requiresPurchase?: boolean;
-            }
+        params: { groupId: string; roleId: string } & UpdateGroupRoleRequest & { requiresPurchase?: boolean }
     ): Promise<{
         json: Json<GroupRole[]>;
-        params: { groupId: string; roleId: string } & UpdateGroupRoleRequest & {
-                isAddedOnJoin?: boolean;
-                requiresTwoFactor?: boolean;
-                requiresPurchase?: boolean;
-            };
+        params: { groupId: string; roleId: string } & UpdateGroupRoleRequest & { requiresPurchase?: boolean };
     }> {
         const { groupId, roleId, ...body } = params;
         return request(`groups/${groupId}/roles/${roleId}`, {
@@ -1054,15 +1036,9 @@ const groupReq = {
         });
     },
 
-    editGroupEvent(
-        params: { groupId: string; eventId: string } & Json<UpdateCalendarEventRequest> & {
-                accessType?: CreateCalendarEventRequest['accessType'];
-            }
-    ): Promise<{
+    editGroupEvent(params: { groupId: string; eventId: string } & Json<UpdateCalendarEventRequest>): Promise<{
         json: Json<CalendarEvent>;
-        params: { groupId: string; eventId: string } & Json<UpdateCalendarEventRequest> & {
-                accessType?: CreateCalendarEventRequest['accessType'];
-            };
+        params: { groupId: string; eventId: string } & Json<UpdateCalendarEventRequest>;
     }> {
         return request(`calendar/${params.groupId}/${params.eventId}/event`, {
             method: 'PUT',
@@ -1089,9 +1065,9 @@ const groupReq = {
         });
     },
 
-    editGroup(params: { id: string } & UpdateGroupRequest & { allowGroupJoinPrompt?: boolean }): Promise<{
+    editGroup(params: { id: string } & UpdateGroupRequest): Promise<{
         json: Json<Group>;
-        params: { id: string } & UpdateGroupRequest & { allowGroupJoinPrompt?: boolean };
+        params: { id: string } & UpdateGroupRequest;
     }> {
         return request(`groups/${params.id}`, {
             method: 'PUT',

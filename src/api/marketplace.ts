@@ -1,6 +1,7 @@
 import type {
     AvatarList,
     Balance,
+    EconomySubscription,
     GetEconomySubscriptions,
     GetProductPurchaseHistory,
     GetProductPurchases,
@@ -93,7 +94,7 @@ const marketplaceReq = {
 
     getEconomySubscriptions(
         params: GetEconomySubscriptions['query']
-    ): Promise<{ json: unknown[]; params: GetEconomySubscriptions['query'] }> {
+    ): Promise<{ json: Json<EconomySubscription>[]; params: GetEconomySubscriptions['query'] }> {
         return request('economy/subscriptions', {
             method: 'GET',
             params

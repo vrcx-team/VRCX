@@ -26,11 +26,12 @@ import type {
     UpdateProfileThemeRequest,
     UpdateProfileThemeResponse,
     UpdateUserClientConfigRequest,
+    UpdateUserRequest,
     User,
     UserClientConfig,
     UserNote
 } from 'vrchat';
-import type { Json, SaveCurrentUserParams, VrcxCurrentUser, VrcxUser } from '../types/vrcx';
+import type { Json, VrcxCurrentUser, VrcxUser } from '../types/vrcx';
 import { patchAndRefetchActiveQuery, queryKeys } from '../queries';
 import { request } from '../services/request';
 import { useUserStore } from '../stores';
@@ -117,8 +118,8 @@ const userReq = {
     },
 
     saveCurrentUser(
-        params: SaveCurrentUserParams
-    ): Promise<{ json: Json<CurrentUser>; ref: VrcxCurrentUser; params: SaveCurrentUserParams }> {
+        params: UpdateUserRequest
+    ): Promise<{ json: Json<CurrentUser>; ref: VrcxCurrentUser; params: UpdateUserRequest }> {
         return request(`users/${getCurrentUserId()}`, {
             method: 'PUT',
             params
