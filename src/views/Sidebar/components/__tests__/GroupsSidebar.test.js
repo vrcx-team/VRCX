@@ -129,6 +129,31 @@ describe('GroupsSidebar.vue', () => {
         mocks.toastSuccess.mockClear();
     });
 
+    it.each([false, true])('filters instances before counting rows (show age-gated: %s)', (visible) => {
+        const original = mocks.groupInstances.value;
+        const { group, instance } = original[0];
+        mocks.isAgeGatedInstancesVisible.value = visible;
+        mocks.groupInstances.value = [
+            ...original,
+            { group, instance: { ...instance, id: 'inst_2', ageGate: true, location: 'wrld_2:456' } },
+            {
+                group: { groupId: 'grp_2', name: 'Group Two' },
+                instance: { ...instance, id: 'inst_3', location: 'wrld_3:789~ageGate' }
+            }
+        ];
+        try {
+            const wrapper = mount(GroupsSidebar);
+            const locations = wrapper.findAll('[data-testid="location"]').map((row) => row.text());
+            expect(locations).toEqual(visible ? ['wrld_1:123', 'wrld_2:456', 'wrld_3:789~ageGate'] : ['wrld_1:123']);
+            expect(wrapper.text()).toContain(`Group One – ${visible ? 2 : 1}`);
+            expect(wrapper.text().includes('Group Two')).toBe(visible);
+            expect(wrapper.findAll('[data-testid="ctx-item"]')).toHaveLength(visible ? 6 : 2);
+        } finally {
+            mocks.groupInstances.value = original;
+            mocks.isAgeGatedInstancesVisible.value = true;
+        }
+    });
+
     it('renders group rows and handles launch/self-invite actions', async () => {
         const wrapper = mount(GroupsSidebar);
 

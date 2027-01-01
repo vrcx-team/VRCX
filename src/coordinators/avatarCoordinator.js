@@ -1,4 +1,4 @@
-import { nextTick } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { toast } from 'vue-sonner';
 import { i18n } from '../plugins/i18n';
 
@@ -42,7 +42,7 @@ export function applyAvatar(json) {
     sanitizeEntityJson(json, ['name', 'description']);
     let ref = avatarStore.cachedAvatars.get(json.id);
     if (typeof ref === 'undefined') {
-        ref = createDefaultAvatarRef(json);
+        ref = reactive(createDefaultAvatarRef(json));
         avatarStore.cachedAvatars.set(ref.id, ref);
     } else {
         const { unityPackages } = ref;
@@ -112,9 +112,9 @@ export function showAvatarDialog(avatarId, options = {}) {
         favoriteStore.getCachedFavoritesByObjectId(avatarId) ||
         (userStore.isLocalUserVrcPlusSupporter && favoriteStore.localAvatarFavoritesList.includes(avatarId));
     D.isBlocked = avatarStore.cachedAvatarModerations.has(avatarId);
-    const ref2 = avatarStore.cachedAvatars.get(avatarId);
-    if (typeof ref2 !== 'undefined') {
-        D.ref = ref2;
+    const cachedRef = avatarStore.cachedAvatars.get(avatarId);
+    D.ref = cachedRef ?? {};
+    if (cachedRef) {
         uiStore.setDialogCrumbLabel('avatar', D.id, D.ref?.name || D.id);
         nextTick(() => (D.loading = false));
     }
@@ -124,6 +124,9 @@ export function showAvatarDialog(avatarId, options = {}) {
     loadAvatarRequest
         .then((args) => {
             const ref = applyAvatar(args.json);
+            if (D.id !== avatarId) {
+                return;
+            }
             D.ref = ref;
             uiStore.setDialogCrumbLabel('avatar', D.id, D.ref?.name || D.id);
             avatarStore.getAvatarGallery(avatarId);
@@ -149,6 +152,9 @@ export function showAvatarDialog(avatarId, options = {}) {
             }
         })
         .catch((err) => {
+            if (D.id !== avatarId) {
+                throw err;
+            }
             D.loading = false;
             D.id = null;
             D.visible = false;
@@ -157,7 +163,11 @@ export function showAvatarDialog(avatarId, options = {}) {
             throw err;
         })
         .finally(() => {
-            nextTick(() => (D.loading = false));
+            nextTick(() => {
+                if (D.id === avatarId) {
+                    D.loading = false;
+                }
+            });
         });
 }
 

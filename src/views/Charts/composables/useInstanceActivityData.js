@@ -16,7 +16,7 @@ export function useInstanceActivityData() {
         const uniqueDates = new Set();
 
         for (const utcString of utcDateStrings) {
-            const formattedDate = dayjs.utc(utcString).tz().format('YYYY-MM-DD');
+            const formattedDate = dayjs(utcString).format('YYYY-MM-DD');
             uniqueDates.add(formattedDate);
         }
 

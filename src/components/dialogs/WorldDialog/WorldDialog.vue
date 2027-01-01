@@ -11,7 +11,8 @@
             <div class="rounded-xl bg-(--profile-card) overflow-hidden flex flex-col">
                 <div class="relative aspect-4/3">
                     <img
-                        v-if="!worldDialog.loading && !imageError"
+                        v-if="worldDialog.ref.thumbnailImageUrl && !imageError"
+                        :key="worldDialog.ref.thumbnailImageUrl"
                         :src="worldDialog.ref.thumbnailImageUrl"
                         class="absolute inset-0 size-full cursor-pointer object-cover"
                         @click="showFullscreenImageDialog(worldDialog.ref.imageUrl)"
@@ -113,7 +114,7 @@
                                             {{ t('dialog.world.actions.new_instance') }}
                                         </DropdownMenuItem>
                                         <DropdownMenuItem @click="worldDialogCommand('New Instance and Self Invite')">
-                                            <MessageSquare class="size-4" />
+                                            <Mail class="size-4" />
                                             {{
                                                 canOpenInstanceInGame
                                                     ? t('dialog.world.actions.new_instance_and_open_ingame')
@@ -440,7 +441,7 @@
         Home,
         Image,
         LineChart,
-        MessageSquare,
+        Mail,
         Monitor,
         Pencil,
         RefreshCw,
@@ -566,7 +567,7 @@
     const imageError = ref(false);
 
     watch(
-        () => worldDialog.value.id,
+        () => [worldDialog.value.id, worldDialog.value.ref.thumbnailImageUrl],
         () => {
             imageError.value = false;
         }

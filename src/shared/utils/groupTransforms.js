@@ -62,7 +62,7 @@ export function createDefaultGroupRef(json) {
         roles: [],
         // group list
         $memberId: '',
-        groupId: '',
+        groupId: json.id ?? '',
         isRepresenting: false,
         memberVisibility: false,
         mutualGroup: false,

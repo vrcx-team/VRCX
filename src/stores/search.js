@@ -166,12 +166,11 @@ export const useSearchStore = defineStore('Search', () => {
         let input = textBoxInput;
         if (input.startsWith('/home/')) {
             input = `https://vrchat.com${input}`;
+        } else if (input.startsWith('https://vrch.at/')) {
+            input = new URL(input).pathname.substring(1);
         }
         if (input.length === 8) {
             return verifyShortName('', input);
-        } else if (/^https:\/\/vrch\.at\/[A-Za-z0-9]{8}$/.test(input)) {
-            shortName = input.substring(16, 24);
-            return verifyShortName('', shortName);
         } else if (input.startsWith('https://vrchat.') || input.startsWith('/home/')) {
             const url = new URL(input);
             const urlPath = url.pathname;

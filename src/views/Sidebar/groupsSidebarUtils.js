@@ -29,10 +29,9 @@ export function buildGroupHeaderRow(group, index, cfg) {
  * @param {object} ref - Group instance ref object
  * @param {number} index - Index within the group
  * @param {string} groupId - Parent group ID
- * @param {boolean} isAgeGatedVisible - Whether age-gated instances should be visible
  * @returns {object} Row object
  */
-export function buildGroupItemRow(ref, index, groupId, isAgeGatedVisible) {
+export function buildGroupItemRow(ref, index, groupId) {
     return {
         type: 'group-item',
         key: `group-item:${groupId}:${ref?.instance?.id ?? index}`,
@@ -41,8 +40,7 @@ export function buildGroupItemRow(ref, index, groupId, isAgeGatedVisible) {
         name: ref?.group?.name ?? '',
         userCount: ref?.instance?.userCount ?? 0,
         capacity: ref?.instance?.capacity ?? 0,
-        location: ref?.instance?.location ?? '',
-        isVisible: Boolean(isAgeGatedVisible || !(ref?.ageGate || ref?.location?.includes('~ageGate')))
+        location: ref?.instance?.location ?? ''
     };
 }
 

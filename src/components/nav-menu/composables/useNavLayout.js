@@ -12,6 +12,7 @@ import {
     createNavDefinitionMap,
     generateNavFolderId,
     loadStoredNavConfig,
+    migrateInventoryNavItem,
     NAV_CONFIG_KEY
 } from '../navConfigUtils';
 import { normalizeHiddenKeys, sanitizeLayout } from '../navMenuUtils';
@@ -168,6 +169,11 @@ export function useNavLayout({ t, locale, router, dashboardStore, dashboards, di
     const loadNavMenuConfig = async () => {
         let layoutData = null;
         let hiddenKeysData = [];
+        try {
+            await migrateInventoryNavItem(configRepository);
+        } catch (error) {
+            console.error('Failed to add Inventory to custom nav', error);
+        }
         try {
             const loaded = await loadStoredNavConfig(configRepository, createDefaultNavLayout(), {
                 configKey: NAV_CONFIG_KEY,

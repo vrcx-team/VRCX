@@ -76,3 +76,30 @@ export async function loadStoredNavConfig(
 
     return { layout, hiddenKeys };
 }
+
+function insertInventoryNavItem(layout) {
+    const findItemIndex = (key) => layout.findIndex((entry) => entry?.type === 'item' && entry.key === key);
+    const anchorIndex = [findItemIndex('my-avatars'), findItemIndex('tools')].find((index) => index !== -1);
+    return layout.toSpliced((anchorIndex ?? layout.length - 1) + 1, 0, { type: 'item', key: 'tool-gallery' });
+}
+
+/**
+ * Adds Inventory once to layouts saved before it became a default item.
+ *
+ * @param {any} repository
+ */
+export async function migrateInventoryNavItem(repository) {
+    if (await repository.getBool('VRCX_inventoryNavMigrated', false)) {
+        return;
+    }
+
+    const { layout, hiddenKeys } = await loadStoredNavConfig(repository, null, {});
+    if (layout?.length && !collectLayoutKeys(layout).has('tool-gallery')) {
+        await repository.setString(
+            NAV_CONFIG_KEY,
+            JSON.stringify({ layout: insertInventoryNavItem(layout), hiddenKeys })
+        );
+    }
+
+    await repository.setBool('VRCX_inventoryNavMigrated', true);
+}

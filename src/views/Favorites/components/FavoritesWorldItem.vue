@@ -36,36 +36,48 @@
                 <ItemActions v-if="editMode && !isLocalFavorite" @click.stop>
                     <Checkbox v-model="isSelected" />
                 </ItemActions>
-                <DropdownMenu v-else-if="!editMode">
-                    <DropdownMenuTrigger as-child>
+                <ItemActions v-else-if="!editMode" class="gap-1">
+                    <TooltipWrapper side="top" :content="selfInviteLabel">
                         <Button
                             size="icon-sm"
                             variant="ghost"
                             class="rounded-full"
-                            @click.stop
-                            :ariaLabel="t('nav_tooltip.manage')">
-                            <MoreHorizontal class="h-4 w-4" />
+                            :ariaLabel="selfInviteLabel"
+                            @click.stop="handleSelfInvite">
+                            <Mail class="h-4 w-4" />
                         </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <WorldActionMenuItems
-                            variant="dropdown"
-                            :can-open-instance-in-game="canOpenInstanceInGame"
-                            @view-details="handleViewDetails"
-                            @new-instance="handleNewInstance"
-                            @self-invite="handleSelfInvite">
-                            <template #append>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem @click="showFavoriteDialog('world', favorite.id)">
-                                    {{ t('view.favorite.edit_favorite_tooltip') }}
-                                </DropdownMenuItem>
-                                <DropdownMenuItem variant="destructive" @click="handleDeleteFavorite">
-                                    {{ deleteMenuLabel }}
-                                </DropdownMenuItem>
-                            </template>
-                        </WorldActionMenuItems>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                    </TooltipWrapper>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger as-child>
+                            <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                class="rounded-full"
+                                @click.stop
+                                :ariaLabel="t('nav_tooltip.manage')">
+                                <MoreHorizontal class="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <WorldActionMenuItems
+                                variant="dropdown"
+                                :can-open-instance-in-game="canOpenInstanceInGame"
+                                @view-details="handleViewDetails"
+                                @new-instance="handleNewInstance"
+                                @self-invite="handleSelfInvite">
+                                <template #append>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem @click="showFavoriteDialog('world', favorite.id)">
+                                        {{ t('view.favorite.edit_favorite_tooltip') }}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem variant="destructive" @click="handleDeleteFavorite">
+                                        {{ deleteMenuLabel }}
+                                    </DropdownMenuItem>
+                                </template>
+                            </WorldActionMenuItems>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </ItemActions>
             </Item>
         </ContextMenuTrigger>
         <ContextMenuContent>
@@ -86,11 +98,10 @@
             </WorldActionMenuItems>
         </ContextMenuContent>
     </ContextMenu>
-    <NewInstanceDialog :new-instance-dialog-location-tag="newInstanceDialogLocationTag" :last-location="lastLocation" />
 </template>
 
 <script setup>
-    import { AlertTriangle, Image, Lock, MoreHorizontal } from 'lucide-vue-next';
+    import { AlertTriangle, Image, Lock, Mail, MoreHorizontal } from 'lucide-vue-next';
     import { Button } from '@/components/ui/button';
     import { Checkbox } from '@/components/ui/checkbox';
     import {
@@ -109,17 +120,15 @@
     } from '@/components/ui/dropdown-menu';
     import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
     import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
-    import { computed, nextTick, ref } from 'vue';
+    import { computed } from 'vue';
     import { useI18n } from 'vue-i18n';
-    import { storeToRefs } from 'pinia';
 
     import { favoriteRequest } from '../../../api';
     import WorldActionMenuItems from '../../../components/WorldActionMenuItems.vue';
     import { removeLocalWorldFavorite } from '../../../coordinators/favoriteCoordinator';
     import { runNewInstanceSelfInviteFlow as newInstanceSelfInvite } from '../../../coordinators/inviteCoordinator';
     import { showWorldDialog } from '../../../coordinators/worldCoordinator';
-    import { useFavoriteStore, useInviteStore, useLocationStore } from '../../../stores';
-    import NewInstanceDialog from '../../../components/dialogs/NewInstanceDialog/NewInstanceDialog.vue';
+    import { useFavoriteStore, useInviteStore } from '../../../stores';
 
     const props = defineProps({
         group: [Object, String],
@@ -129,14 +138,11 @@
         selected: { type: Boolean, default: false }
     });
 
-    const emit = defineEmits(['toggle-select']);
+    const emit = defineEmits(['toggle-select', 'new-instance']);
     const { showFavoriteDialog } = useFavoriteStore();
-    const { lastLocation } = storeToRefs(useLocationStore());
 
     const { t } = useI18n();
-    const { canOpenInstanceInGame } = useInviteStore();
-
-    const newInstanceDialogLocationTag = ref('');
+    const { canOpenInstanceInGame } = storeToRefs(useInviteStore());
 
     const isSelected = computed({
         get: () => props.selected,
@@ -166,6 +172,12 @@
         props.isLocalFavorite ? t('view.favorite.delete_tooltip') : t('view.favorite.unfavorite_tooltip')
     );
 
+    const selfInviteLabel = computed(() =>
+        canOpenInstanceInGame.value
+            ? t('dialog.world.actions.new_instance_and_open_ingame')
+            : t('dialog.world.actions.new_instance_and_self_invite')
+    );
+
     const itemStyle = computed(() => ({
         padding: 'var(--favorites-card-padding-y, 8px) var(--favorites-card-padding-x, 10px)',
         gap: 'var(--favorites-card-content-gap, 10px)',
@@ -180,8 +192,7 @@
     }
 
     function handleNewInstance() {
-        newInstanceDialogLocationTag.value = '';
-        nextTick(() => (newInstanceDialogLocationTag.value = props.favorite.id));
+        emit('new-instance');
     }
 
     function handleSelfInvite() {

@@ -13,7 +13,8 @@
                 <!-- Banner with icon -->
                 <div class="relative aspect-17/6">
                     <img
-                        v-if="!groupDialog.loading && !bannerError && groupDialog.ref.bannerUrl"
+                        v-if="!bannerError && groupDialog.ref.bannerUrl"
+                        :key="groupDialog.ref.bannerUrl"
                         class="absolute inset-0 block h-full w-full cursor-pointer object-cover"
                         :src="groupDialog.ref.bannerUrl"
                         @click="showFullscreenImageDialog(groupDialog.ref.bannerUrl)"
@@ -28,10 +29,11 @@
                                 drop-shadow(0 2px 8px rgb(0 0 0 / 0.55));
                         ">
                         <Image
-                            v-if="groupDialog.loading || imageError"
+                            v-if="!groupDialog.ref.iconUrl || imageError"
                             class="w-full! h-full! object-cover text-muted-foreground bg-accent" />
                         <img
                             v-else
+                            :key="groupDialog.ref.iconUrl"
                             class="w-full h-full object-cover cursor-pointer"
                             :src="groupDialog.ref.iconUrl"
                             @click.stop="showFullscreenImageDialog(groupDialog.ref.iconUrl)"
@@ -809,7 +811,7 @@
     const bannerError = ref(false);
 
     watch(
-        () => groupDialog.value.id,
+        () => [groupDialog.value.id, groupDialog.value.ref.iconUrl, groupDialog.value.ref.bannerUrl],
         () => {
             imageError.value = false;
             bannerError.value = false;
