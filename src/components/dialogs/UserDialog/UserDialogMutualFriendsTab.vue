@@ -77,7 +77,7 @@
     import { RefreshCw, User, Users } from 'lucide-vue-next';
     import { Spinner } from '@/components/ui/spinner';
     import { Input } from '@/components/ui/input';
-    import { computed, ref, watch } from 'vue';
+    import { computed, reactive, ref, watch } from 'vue';
     import { storeToRefs } from 'pinia';
     import { useI18n } from 'vue-i18n';
 
@@ -142,7 +142,11 @@
      * @param userId
      */
     async function getUserMutualFriends(userId) {
-        userDialog.value.mutualFriends = [];
+        const mutualFriends = reactive([]);
+        userDialog.value.mutualFriends = mutualFriends;
+        // a newer call, for this or another user, puts its own list in the dialog
+        const isShown = () => userDialog.value.mutualFriends === mutualFriends;
+        const currentUserId = currentUser.value.id;
         if (currentUser.value.hasSharedConnectionsOptOut) {
             return;
         }
@@ -158,22 +162,26 @@
             params,
             handle: (args) => {
                 for (const json of args.json) {
-                    if (userDialog.value.mutualFriends.some((u) => u.id === json.id)) {
+                    if (mutualFriends.some((u) => u.id === json.id)) {
                         continue;
                     }
                     const ref = cachedUsers.get(json.id);
                     if (typeof ref !== 'undefined') {
-                        userDialog.value.mutualFriends.push(ref);
+                        mutualFriends.push(ref);
                     } else {
-                        userDialog.value.mutualFriends.push(json);
+                        mutualFriends.push(json);
                     }
                 }
-                setUserDialogMutualFriendSorting(userDialog.value.mutualFriendSorting);
+                if (isShown()) {
+                    setUserDialogMutualFriendSorting(userDialog.value.mutualFriendSorting);
+                }
             },
             done: (success) => {
-                userDialog.value.isMutualFriendsLoading = false;
-                if (success) {
-                    const mutualIds = userDialog.value.mutualFriends.map((u) => u.id);
+                if (isShown()) {
+                    userDialog.value.isMutualFriendsLoading = false;
+                }
+                if (success && currentUser.value.id === currentUserId) {
+                    const mutualIds = mutualFriends.map((u) => u.id);
                     database.updateMutualsForFriend(userId, mutualIds);
                 }
             }
