@@ -230,7 +230,10 @@ export async function runUpdateFriendFlow(
     if (typeof ref !== 'undefined') {
         ctx.name = ref.displayName;
         syncFriendSearchIndex(ctx);
-        await runUpdateFriendDelayedCheckFlow(ctx, ctx.ref.state, location, $location_at, { now, nowIso });
+        // applyUser reports active/offline before it updates ref.state,
+        // online waits for ref.state so the feed entry gets the fetched location
+        const newState = stateInput === 'online' ? ref.state : stateInput;
+        await runUpdateFriendDelayedCheckFlow(ctx, newState, location, $location_at, { now, nowIso });
     } else {
         friendStore.reindexSortedFriend(ctx);
     }
