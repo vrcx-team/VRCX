@@ -189,7 +189,7 @@ namespace VRCX
 
             MainForm.Instance.BeginInvoke(new MethodInvoker(() =>
             {
-                var image = Image.FromFile(path);
+                using var image = Image.FromFile(path);
                 // Clipboard.SetImage(image);
                 var data = new DataObject();
                 data.SetData(DataFormats.Bitmap, image);
