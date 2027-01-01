@@ -113,7 +113,7 @@
                                             {{ t('dialog.world.actions.new_instance') }}
                                         </DropdownMenuItem>
                                         <DropdownMenuItem @click="worldDialogCommand('New Instance and Self Invite')">
-                                            <MessageSquare class="size-4" />
+                                            <Mail class="size-4" />
                                             {{
                                                 canOpenInstanceInGame
                                                     ? t('dialog.world.actions.new_instance_and_open_ingame')
@@ -440,7 +440,7 @@
         Home,
         Image,
         LineChart,
-        MessageSquare,
+        Mail,
         Monitor,
         Pencil,
         RefreshCw,

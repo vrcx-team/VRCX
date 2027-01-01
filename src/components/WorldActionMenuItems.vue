@@ -13,7 +13,7 @@
         {{ t('dialog.world.actions.new_instance') }}
     </component>
     <component :is="itemComponent" v-if="showSelfInvite" @click="$emit('self-invite')">
-        <MessageSquare class="size-4" />
+        <Mail class="size-4" />
         {{ selfInviteLabel }}
     </component>
     <component :is="separatorComponent" v-if="showSecondarySeparator" />
@@ -27,7 +27,7 @@
 <script setup>
     import { computed } from 'vue';
     import { useI18n } from 'vue-i18n';
-    import { ExternalLink, Flag, LineChart, MessageSquare, Share2 } from 'lucide-vue-next';
+    import { ExternalLink, Flag, LineChart, Mail, Share2 } from 'lucide-vue-next';
 
     import { ContextMenuItem, ContextMenuSeparator } from './ui/context-menu';
     import { DropdownMenuItem, DropdownMenuSeparator } from './ui/dropdown-menu';

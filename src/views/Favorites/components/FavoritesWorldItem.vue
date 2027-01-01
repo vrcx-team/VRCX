@@ -36,36 +36,48 @@
                 <ItemActions v-if="editMode && !isLocalFavorite" @click.stop>
                     <Checkbox v-model="isSelected" />
                 </ItemActions>
-                <DropdownMenu v-else-if="!editMode">
-                    <DropdownMenuTrigger as-child>
+                <ItemActions v-else-if="!editMode" class="gap-1">
+                    <TooltipWrapper side="top" :content="selfInviteLabel">
                         <Button
                             size="icon-sm"
                             variant="ghost"
                             class="rounded-full"
-                            @click.stop
-                            :ariaLabel="t('nav_tooltip.manage')">
-                            <MoreHorizontal class="h-4 w-4" />
+                            :ariaLabel="selfInviteLabel"
+                            @click.stop="handleSelfInvite">
+                            <Mail class="h-4 w-4" />
                         </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <WorldActionMenuItems
-                            variant="dropdown"
-                            :can-open-instance-in-game="canOpenInstanceInGame"
-                            @view-details="handleViewDetails"
-                            @new-instance="handleNewInstance"
-                            @self-invite="handleSelfInvite">
-                            <template #append>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem @click="showFavoriteDialog('world', favorite.id)">
-                                    {{ t('view.favorite.edit_favorite_tooltip') }}
-                                </DropdownMenuItem>
-                                <DropdownMenuItem variant="destructive" @click="handleDeleteFavorite">
-                                    {{ deleteMenuLabel }}
-                                </DropdownMenuItem>
-                            </template>
-                        </WorldActionMenuItems>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                    </TooltipWrapper>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger as-child>
+                            <Button
+                                size="icon-sm"
+                                variant="ghost"
+                                class="rounded-full"
+                                @click.stop
+                                :ariaLabel="t('nav_tooltip.manage')">
+                                <MoreHorizontal class="h-4 w-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <WorldActionMenuItems
+                                variant="dropdown"
+                                :can-open-instance-in-game="canOpenInstanceInGame"
+                                @view-details="handleViewDetails"
+                                @new-instance="handleNewInstance"
+                                @self-invite="handleSelfInvite">
+                                <template #append>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem @click="showFavoriteDialog('world', favorite.id)">
+                                        {{ t('view.favorite.edit_favorite_tooltip') }}
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem variant="destructive" @click="handleDeleteFavorite">
+                                        {{ deleteMenuLabel }}
+                                    </DropdownMenuItem>
+                                </template>
+                            </WorldActionMenuItems>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </ItemActions>
             </Item>
         </ContextMenuTrigger>
         <ContextMenuContent>
@@ -90,7 +102,7 @@
 </template>
 
 <script setup>
-    import { AlertTriangle, Image, Lock, MoreHorizontal } from 'lucide-vue-next';
+    import { AlertTriangle, Image, Lock, Mail, MoreHorizontal } from 'lucide-vue-next';
     import { Button } from '@/components/ui/button';
     import { Checkbox } from '@/components/ui/checkbox';
     import {
@@ -134,7 +146,7 @@
     const { lastLocation } = storeToRefs(useLocationStore());
 
     const { t } = useI18n();
-    const { canOpenInstanceInGame } = useInviteStore();
+    const { canOpenInstanceInGame } = storeToRefs(useInviteStore());
 
     const newInstanceDialogLocationTag = ref('');
 
@@ -164,6 +176,12 @@
 
     const deleteMenuLabel = computed(() =>
         props.isLocalFavorite ? t('view.favorite.delete_tooltip') : t('view.favorite.unfavorite_tooltip')
+    );
+
+    const selfInviteLabel = computed(() =>
+        canOpenInstanceInGame.value
+            ? t('dialog.world.actions.new_instance_and_open_ingame')
+            : t('dialog.world.actions.new_instance_and_self_invite')
     );
 
     const itemStyle = computed(() => ({
