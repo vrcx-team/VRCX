@@ -137,7 +137,7 @@
     import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
     import { Field, FieldContent, FieldGroup, FieldLabel } from '@/components/ui/field';
     import { InputGroupField, InputGroupTextareaField } from '@/components/ui/input-group';
-    import { computed, ref } from 'vue';
+    import { computed, ref, watch } from 'vue';
     import { Button } from '@/components/ui/button';
     import { Checkbox } from '@/components/ui/checkbox';
     import { toast } from 'vue-sonner';
@@ -172,6 +172,16 @@
         isIconGallerySelectDialog: false
     });
     const galleryTable = ref([]);
+
+    // GroupDialog passes a new object every time the dialog is opened
+    watch(
+        () => props.selectedGalleryFile,
+        ({ selectedFileId, selectedImageUrl }) => {
+            const D = gallerySelectDialog.value;
+            D.selectedFileId = selectedFileId;
+            D.selectedImageUrl = selectedImageUrl;
+        }
+    );
 
     const groupPostEditDialog = computed({
         get() {
