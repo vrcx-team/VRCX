@@ -32,9 +32,13 @@ export async function runGameRunningChangedFlow(isGameRunning) {
     const gameLogStore = useGameLogStore();
     const vrStore = useVrStore();
     const gameStore = useGameStore();
+    const locationStore = useLocationStore();
 
     if (isGameRunning) {
         userStore.markCurrentUserGameStarted();
+        // players read from the game log while VRChat wasn't detected have no known leave time
+        locationStore.lastLocation.playerList.clear();
+        locationStore.lastLocation.friendList.clear();
     } else {
         await configRepository.setBool('isGameNoVR', gameStore.isGameNoVR);
         // persist last session data before markCurrentUserGameStopped resets $online_for
