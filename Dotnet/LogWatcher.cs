@@ -231,49 +231,56 @@ namespace VRCX
                     }
 
                     var offset = 34;
-                    if (line[offset] == '[')
+                    try
                     {
-                        if (ParseLogOnPlayerJoinedOrLeft(fileInfo, logContext, line, offset) ||
-                            ParseLogLocation(fileInfo, logContext, line, offset) ||
-                            ParseLogLocationDestination(fileInfo, logContext, line, offset) ||
-                            ParseLogPortalSpawn(fileInfo, logContext, line, offset) ||
-                            ParseLogNotification(fileInfo, logContext, line, offset) ||
-                            ParseLogAPIRequest(fileInfo, logContext, line, offset) ||
-                            ParseLogAvatarChange(fileInfo, logContext, line, offset) ||
-                            ParseLogJoinBlocked(fileInfo, logContext, line, offset) ||
-                            ParseLogAvatarPedestalChange(fileInfo, logContext, line, offset) ||
-                            ParseLogVideoError(fileInfo, logContext, line, offset) ||
-                            ParseLogVideoChange(fileInfo, logContext, line, offset) ||
-                            ParseLogAVProVideoChange(fileInfo, logContext, line, offset) ||
-                            ParseLogUsharpVideoPlay(fileInfo, logContext, line, offset) ||
-                            ParseLogUsharpVideoSync(fileInfo, logContext, line, offset) ||
-                            ParseLogWorldVRCX(fileInfo, logContext, line, offset) ||
-                            ParseLogWorldDataVRCX(fileInfo, logContext, line, offset) ||
-                            ParseLogOnAudioConfigurationChanged(fileInfo, logContext, line, offset) ||
-                            ParseLogScreenshot(fileInfo, logContext, line, offset) ||
-                            ParseLogStringDownload(fileInfo, logContext, line, offset) ||
-                            ParseLogImageDownload(fileInfo, logContext, line, offset) ||
-                            ParseVoteKick(fileInfo, logContext, line, offset) ||
-                            ParseFailedToJoin(fileInfo, logContext, line, offset) ||
-                            ParseInstanceResetWarning(fileInfo, logContext, line, offset) ||
-                            ParseVoteKickInitiation(fileInfo, logContext, line, offset) ||
-                            ParseVoteKickSuccess(fileInfo, logContext, line, offset) ||
-                            ParseStickerSpawn(fileInfo, logContext, line, offset))
+                        if (line[offset] == '[')
                         {
+                            if (ParseLogOnPlayerJoinedOrLeft(fileInfo, logContext, line, offset) ||
+                                ParseLogLocation(fileInfo, logContext, line, offset) ||
+                                ParseLogLocationDestination(fileInfo, logContext, line, offset) ||
+                                ParseLogPortalSpawn(fileInfo, logContext, line, offset) ||
+                                ParseLogNotification(fileInfo, logContext, line, offset) ||
+                                ParseLogAPIRequest(fileInfo, logContext, line, offset) ||
+                                ParseLogAvatarChange(fileInfo, logContext, line, offset) ||
+                                ParseLogJoinBlocked(fileInfo, logContext, line, offset) ||
+                                ParseLogAvatarPedestalChange(fileInfo, logContext, line, offset) ||
+                                ParseLogVideoError(fileInfo, logContext, line, offset) ||
+                                ParseLogVideoChange(fileInfo, logContext, line, offset) ||
+                                ParseLogAVProVideoChange(fileInfo, logContext, line, offset) ||
+                                ParseLogUsharpVideoPlay(fileInfo, logContext, line, offset) ||
+                                ParseLogUsharpVideoSync(fileInfo, logContext, line, offset) ||
+                                ParseLogWorldVRCX(fileInfo, logContext, line, offset) ||
+                                ParseLogWorldDataVRCX(fileInfo, logContext, line, offset) ||
+                                ParseLogOnAudioConfigurationChanged(fileInfo, logContext, line, offset) ||
+                                ParseLogScreenshot(fileInfo, logContext, line, offset) ||
+                                ParseLogStringDownload(fileInfo, logContext, line, offset) ||
+                                ParseLogImageDownload(fileInfo, logContext, line, offset) ||
+                                ParseVoteKick(fileInfo, logContext, line, offset) ||
+                                ParseFailedToJoin(fileInfo, logContext, line, offset) ||
+                                ParseInstanceResetWarning(fileInfo, logContext, line, offset) ||
+                                ParseVoteKickInitiation(fileInfo, logContext, line, offset) ||
+                                ParseVoteKickSuccess(fileInfo, logContext, line, offset) ||
+                                ParseStickerSpawn(fileInfo, logContext, line, offset))
+                            {
+                            }
+                        }
+                        else
+                        {
+                            if (ParseLogNowPlaying(fileInfo, logContext, line, offset) ||
+                                ParseLogShaderKeywordsLimit(fileInfo, logContext, line, offset) ||
+                                ParseLogSDK2VideoPlay(fileInfo, logContext, line, offset) ||
+                                ParseApplicationQuit(fileInfo, logContext, line, offset) ||
+                                ParseOpenVRInit(fileInfo, logContext, line, offset) ||
+                                ParseDesktopMode(fileInfo, logContext, line, offset) ||
+                                ParseOscFailedToStart(fileInfo, logContext, line, offset) ||
+                                ParseUntrustedUrl(fileInfo, logContext, line, offset))
+                            {
+                            }
                         }
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        if (ParseLogNowPlaying(fileInfo, logContext, line, offset) ||
-                            ParseLogShaderKeywordsLimit(fileInfo, logContext, line, offset) ||
-                            ParseLogSDK2VideoPlay(fileInfo, logContext, line, offset) ||
-                            ParseApplicationQuit(fileInfo, logContext, line, offset) ||
-                            ParseOpenVRInit(fileInfo, logContext, line, offset) ||
-                            ParseDesktopMode(fileInfo, logContext, line, offset) ||
-                            ParseOscFailedToStart(fileInfo, logContext, line, offset) ||
-                            ParseUntrustedUrl(fileInfo, logContext, line, offset))
-                        {
-                        }
+                        logger.Warn(ex, "Failed to parse log line: {0}", line);
                     }
                 }
             }
