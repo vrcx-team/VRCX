@@ -269,7 +269,8 @@
                                                 v-for="favorite in worldFavoriteSearchResults"
                                                 :key="favorite.id"
                                                 :favorite="favorite"
-                                                is-local-favorite />
+                                                is-local-favorite
+                                                @new-instance="showNewInstanceDialog(favorite.id)" />
                                         </div>
                                     </template>
                                     <div v-else class="flex items-center justify-center text-[13px] h-full">
@@ -292,7 +293,8 @@
                                                 :favorite="favorite"
                                                 :edit-mode="worldEditMode"
                                                 :selected="selectedFavoriteWorlds.includes(favorite.id)"
-                                                @toggle-select="toggleWorldSelection(favorite.id, $event)" />
+                                                @toggle-select="toggleWorldSelection(favorite.id, $event)"
+                                                @new-instance="showNewInstanceDialog(favorite.id)" />
                                         </div>
                                     </template>
                                     <div v-else class="flex items-center justify-center text-[13px] h-full">
@@ -325,7 +327,10 @@
                                                             :group="activeLocalGroupName"
                                                             :favorite="favorite.favorite"
                                                             :edit-mode="worldEditMode"
-                                                            is-local-favorite />
+                                                            is-local-favorite
+                                                            @new-instance="
+                                                                showNewInstanceDialog(favorite.favorite.id)
+                                                            " />
                                                     </div>
                                                 </div>
                                             </template>
@@ -345,6 +350,7 @@
             </ResizablePanelGroup>
         </div>
         <WorldExportDialog v-model:worldExportDialogVisible="worldExportDialogVisible" />
+        <NewInstanceDialog :new-instance-dialog-location-tag="newInstanceDialogLocationTag" />
     </div>
 </template>
 
@@ -390,6 +396,7 @@
     import FavoritesContentHeader from './components/FavoritesContentHeader.vue';
     import FavoritesToolbar from './components/FavoritesToolbar.vue';
     import FavoritesWorldItem from './components/FavoritesWorldItem.vue';
+    import NewInstanceDialog from '../../components/dialogs/NewInstanceDialog/NewInstanceDialog.vue';
     import WorldExportDialog from './dialogs/WorldExportDialog.vue';
 
     const WORLD_GROUP_PLACEHOLDERS = Array.from({ length: 4 }, (_, index) => ({
@@ -476,6 +483,7 @@
         setDragging: splitterSetDragging
     } = useFavoritesSplitter({ configKey: 'VRCX_FavoritesWorldSplitter' });
     const worldExportDialogVisible = ref(false);
+    const newInstanceDialogLocationTag = ref('');
     const worldFavoriteSearch = ref('');
     const worldFavoriteSearchResults = ref([]);
     const worldGroupPlaceholders = WORLD_GROUP_PLACEHOLDERS;
@@ -532,6 +540,11 @@
     const closeWorldToolbarMenu = () => {
         worldToolbarMenuOpen.value = false;
     };
+
+    function showNewInstanceDialog(worldId) {
+        newInstanceDialogLocationTag.value = '';
+        nextTick(() => (newInstanceDialogLocationTag.value = worldId));
+    }
 
     function handleWorldImportClick() {
         closeWorldToolbarMenu();

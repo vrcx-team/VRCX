@@ -98,7 +98,6 @@
             </WorldActionMenuItems>
         </ContextMenuContent>
     </ContextMenu>
-    <NewInstanceDialog :new-instance-dialog-location-tag="newInstanceDialogLocationTag" :last-location="lastLocation" />
 </template>
 
 <script setup>
@@ -121,17 +120,15 @@
     } from '@/components/ui/dropdown-menu';
     import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
     import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '@/components/ui/item';
-    import { computed, nextTick, ref } from 'vue';
+    import { computed } from 'vue';
     import { useI18n } from 'vue-i18n';
-    import { storeToRefs } from 'pinia';
 
     import { favoriteRequest } from '../../../api';
     import WorldActionMenuItems from '../../../components/WorldActionMenuItems.vue';
     import { removeLocalWorldFavorite } from '../../../coordinators/favoriteCoordinator';
     import { runNewInstanceSelfInviteFlow as newInstanceSelfInvite } from '../../../coordinators/inviteCoordinator';
     import { showWorldDialog } from '../../../coordinators/worldCoordinator';
-    import { useFavoriteStore, useInviteStore, useLocationStore } from '../../../stores';
-    import NewInstanceDialog from '../../../components/dialogs/NewInstanceDialog/NewInstanceDialog.vue';
+    import { useFavoriteStore, useInviteStore } from '../../../stores';
 
     const props = defineProps({
         group: [Object, String],
@@ -141,14 +138,11 @@
         selected: { type: Boolean, default: false }
     });
 
-    const emit = defineEmits(['toggle-select']);
+    const emit = defineEmits(['toggle-select', 'new-instance']);
     const { showFavoriteDialog } = useFavoriteStore();
-    const { lastLocation } = storeToRefs(useLocationStore());
 
     const { t } = useI18n();
     const { canOpenInstanceInGame } = storeToRefs(useInviteStore());
-
-    const newInstanceDialogLocationTag = ref('');
 
     const isSelected = computed({
         get: () => props.selected,
@@ -198,8 +192,7 @@
     }
 
     function handleNewInstance() {
-        newInstanceDialogLocationTag.value = '';
-        nextTick(() => (newInstanceDialogLocationTag.value = props.favorite.id));
+        emit('new-instance');
     }
 
     function handleSelfInvite() {

@@ -1,4 +1,4 @@
-import { nextTick } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { toast } from 'vue-sonner';
 import { i18n } from '../plugins/i18n';
 
@@ -64,6 +64,8 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
     }
     L.shortName = shortName;
     D.id = L.worldId;
+    D.ref = worldStore.cachedWorlds.get(L.worldId) ?? {};
+    uiStore.setDialogCrumbLabel('world', D.id, D.ref.name);
     D.$location = L;
     D.loading = true;
     D.inCache = false;
@@ -75,7 +77,8 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
     D.lastVisit = '';
     D.visitCount = 0;
     D.timeSpent = 0;
-    D.isFavorite = false;
+    D.isFavorite =
+        favoriteStore.getCachedFavoritesByObjectId(D.id) || favoriteStore.localWorldFavoritesList.includes(D.id);
     D.avatarScalingDisabled = false;
     D.focusViewDisabled = false;
     D.isPC = false;
@@ -116,6 +119,9 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
     });
     loadWorldRequest
         .catch((err) => {
+            if (D.id !== L.worldId) {
+                throw err;
+            }
             nextTick(() => (D.loading = false));
             D.id = null;
             D.visible = false;
@@ -129,10 +135,6 @@ export function showWorldDialog(tag, shortName = null, options = {}) {
                 uiStore.setDialogCrumbLabel('world', D.id, D.ref?.name || D.id);
                 D.visible = true;
                 D.loading = false;
-                D.isFavorite = favoriteStore.getCachedFavoritesByObjectId(D.id);
-                if (!D.isFavorite) {
-                    D.isFavorite = favoriteStore.localWorldFavoritesList.includes(D.id);
-                }
                 let { isPC, isQuest, isIos } = getAvailablePlatforms(args.ref.unityPackages);
                 D.avatarScalingDisabled = args.ref?.tags.includes('feature_avatar_scaling_disabled');
                 D.focusViewDisabled = args.ref?.tags.includes('feature_focus_view_disabled');
@@ -188,7 +190,7 @@ export function applyWorld(json) {
     sanitizeEntityJson(json, ['name', 'description', 'aiDisclosure']);
     let ref = worldStore.cachedWorlds.get(json.id);
     if (typeof ref === 'undefined') {
-        ref = createDefaultWorldRef(json);
+        ref = reactive(createDefaultWorldRef(json));
         evictMapCache(worldStore.cachedWorlds, 10000, () => false, {
             logLabel: 'World cache cleanup'
         });
