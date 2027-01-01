@@ -27,8 +27,8 @@ export async function runRefreshPlayerModerationsFlow() {
                 for (let json of res[0].json) {
                     moderationStore.applyPlayerModeration(json);
                 }
+                moderationStore.deleteExpiredPlayerModerations();
             }
-            moderationStore.deleteExpiredPlayerModerations();
         })
         .catch((error) => {
             console.error('Failed to load player/avatar moderations:', error);
