@@ -76,7 +76,7 @@ describe('buildGroupItemRow', () => {
     };
 
     test('builds item row with correct properties', () => {
-        const row = buildGroupItemRow(ref, 0, 'grp_1', true);
+        const row = buildGroupItemRow(ref, 0, 'grp_1');
         expect(row).toEqual({
             type: 'group-item',
             key: 'group-item:grp_1:inst_123',
@@ -85,45 +85,23 @@ describe('buildGroupItemRow', () => {
             name: 'My Group',
             userCount: 5,
             capacity: 16,
-            location: 'wrld_abc:inst_123~private',
-            isVisible: true
+            location: 'wrld_abc:inst_123~private'
         });
     });
 
     test('uses index as fallback key when instance id is missing', () => {
-        const row = buildGroupItemRow({}, 7, 'grp_1', true);
+        const row = buildGroupItemRow({}, 7, 'grp_1');
         expect(row.key).toBe('group-item:grp_1:7');
     });
 
     test('defaults to empty/zero values for missing properties', () => {
-        const row = buildGroupItemRow({}, 0, 'grp_1', true);
+        const row = buildGroupItemRow({}, 0, 'grp_1');
         expect(row.ownerId).toBe('');
         expect(row.iconUrl).toBe('');
         expect(row.name).toBe('');
         expect(row.userCount).toBe(0);
         expect(row.capacity).toBe(0);
         expect(row.location).toBe('');
-    });
-
-    test('hides age-gated instances when isAgeGatedVisible is false', () => {
-        const ageGatedRef = { ...ref, ageGate: true };
-        const row = buildGroupItemRow(ageGatedRef, 0, 'grp_1', false);
-        expect(row.isVisible).toBe(false);
-    });
-
-    test('shows age-gated instances when isAgeGatedVisible is true', () => {
-        const ageGatedRef = { ...ref, ageGate: true };
-        const row = buildGroupItemRow(ageGatedRef, 0, 'grp_1', true);
-        expect(row.isVisible).toBe(true);
-    });
-
-    test('detects age gate from location string', () => {
-        const refWithAgeGateLocation = {
-            ...ref,
-            location: 'wrld_abc:inst_123~ageGate'
-        };
-        const row = buildGroupItemRow(refWithAgeGateLocation, 0, 'grp_1', false);
-        expect(row.isVisible).toBe(false);
     });
 });
 
