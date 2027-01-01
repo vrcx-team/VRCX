@@ -32,7 +32,11 @@ const mutualGraph = {
         return snapshot;
     },
 
-    async saveMutualGraphSnapshot(entries) {
+    /**
+     * @param {Map<string, string[]>} entries
+     * @param {string[]} [failedFriendIds] Friends that could not be fetched, their saved data is kept
+     */
+    async saveMutualGraphSnapshot(entries, failedFriendIds = []) {
         if (!dbVars.userPrefix) {
             return;
         }
@@ -40,13 +44,14 @@ const mutualGraph = {
         const linkTable = `${dbVars.userPrefix}_mutual_graph_links`;
         const metaTable = `${dbVars.userPrefix}_mutual_graph_meta`;
         const pairs = entries instanceof Map ? entries : new Map();
+        const failedIds = failedFriendIds.map((friendId) => `'${friendId.replace(/'/g, "''")}'`).join(',');
         await sqliteService.executeNonQuery('BEGIN');
         try {
             await sqliteService.executeNonQuery(
-                `DELETE FROM ${linkTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1)`
+                `DELETE FROM ${linkTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1) AND friend_id NOT IN (${failedIds})`
             );
             await sqliteService.executeNonQuery(
-                `DELETE FROM ${friendTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1)`
+                `DELETE FROM ${friendTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1) AND friend_id NOT IN (${failedIds})`
             );
             if (pairs.size === 0) {
                 await sqliteService.executeNonQuery('COMMIT');

@@ -222,6 +222,7 @@ export const useChartsStore = defineStore('Charts', () => {
         const friendSnapshot = Array.from(friendStore.friends.values());
         const mutualMap = new Map();
         const metaEntries = new Map();
+        const failedFriendIds = [];
 
         let cancelled = false;
 
@@ -254,6 +255,8 @@ export const useChartsStore = defineStore('Charts', () => {
                     const status = err?.status;
                     if (status === 403 || status === 404) {
                         metaEntries.set(friend.id, { optedOut: true });
+                    } else {
+                        failedFriendIds.push(friend.id);
                     }
                     console.warn('[MutualNetworkGraph] Skipping friend due to fetch error', friend.id, err);
                     continue;
@@ -298,7 +301,7 @@ export const useChartsStore = defineStore('Charts', () => {
 
                     entries.set(normalizedFriendId, ids);
                 });
-                await database.saveMutualGraphSnapshot(entries);
+                await database.saveMutualGraphSnapshot(entries, failedFriendIds);
             } catch (persistErr) {
                 console.error('[MutualNetworkGraph] Failed to cache data', persistErr);
             }
