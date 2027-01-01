@@ -10,6 +10,15 @@ describe('createDefaultGroupRef', () => {
         expect(ref.roles).toEqual([]);
     });
 
+    it('keeps cached groups distinct before the membership list supplies groupId', () => {
+        const groups = [
+            { id: 'grp_a', name: 'Alpha' },
+            { id: 'grp_b', name: 'Bravo' }
+        ].map(createDefaultGroupRef);
+
+        expect(groups.map((group) => group.groupId)).toEqual(['grp_a', 'grp_b']);
+    });
+
     it('spreads json over defaults', () => {
         const ref = createDefaultGroupRef({
             id: 'grp_123',
