@@ -956,12 +956,16 @@ export async function checkInvalidLocalAvatars(targetGroup = null, onProgress = 
                 await avatarRequest.getAvatar({
                     avatarId: favorite.id
                 });
-                await new Promise((resolve) => setTimeout(resolve, 500));
             } catch (err) {
+                // -1 is a 403/404 that request() already got in the last 15 minutes
+                if (![-1, 403, 404].includes(err.status)) {
+                    throw err;
+                }
                 console.error(`Failed to fetch avatar ${favorite.id}:`, err);
                 result.invalid++;
                 result.invalidIds.push(favorite.id);
             }
+            await new Promise((resolve) => setTimeout(resolve, 500));
         }
     }
 
