@@ -33,8 +33,6 @@ export async function runUpdateFriendDelayedCheckFlow(
     const { friends, localFavoriteFriends } = friendStore;
 
     let feed;
-    let groupName;
-    let worldName;
     const id = ctx.id;
     if (AppDebug.debugFriendState) {
         console.log(`${ctx.name} updateFriendState ${ctx.state} -> ${newState}`);
@@ -58,24 +56,16 @@ export async function runUpdateFriendDelayedCheckFlow(
             }
             const ts = now();
             const time = ts - $location_at;
-            worldName = await getWorldName(location);
-            groupName = await getGroupName(location);
             feed = {
                 created_at: nowIso(),
                 type: 'Offline',
                 userId: ref.id,
                 displayName: ref.displayName,
                 location,
-                worldName,
-                groupName,
+                worldName: '',
+                groupName: '',
                 time
             };
-            notificationStore.queueFeedNoty(feed);
-            sharedFeedStore.addEntry(feed);
-            const persistedFeed = await database.addOnlineOfflineToDatabase(feed);
-            if (persistedFeed) {
-                feedStore.addFeedEntry(persistedFeed);
-            }
         } else if (newState === 'online' && (ctx.state === 'offline' || ctx.state === 'active')) {
             ctx.ref.$previousLocation = '';
             ctx.ref.$travelingToTime = now();
@@ -83,24 +73,16 @@ export async function runUpdateFriendDelayedCheckFlow(
             ctx.ref.$online_for = now();
             ctx.ref.$offline_for = '';
             ctx.ref.$active_for = '';
-            worldName = await getWorldName(location);
-            groupName = await getGroupName(location);
             feed = {
                 created_at: nowIso(),
                 type: 'Online',
                 userId: id,
                 displayName: ctx.name,
                 location,
-                worldName,
-                groupName,
+                worldName: '',
+                groupName: '',
                 time: ''
             };
-            notificationStore.queueFeedNoty(feed);
-            sharedFeedStore.addEntry(feed);
-            const persistedFeed = await database.addOnlineOfflineToDatabase(feed);
-            if (persistedFeed) {
-                feedStore.addFeedEntry(persistedFeed);
-            }
         }
         if (newState === 'active') {
             ctx.ref.$active_for = now();
@@ -116,6 +98,17 @@ export async function runUpdateFriendDelayedCheckFlow(
     }
     ctx.isVIP = isVIP;
     friendStore.reindexSortedFriend(ctx);
+    if (feed) {
+        // only await after the state is set, the next presence event can arrive meanwhile
+        feed.worldName = await getWorldName(location);
+        feed.groupName = await getGroupName(location);
+        notificationStore.queueFeedNoty(feed);
+        sharedFeedStore.addEntry(feed);
+        const persistedFeed = await database.addOnlineOfflineToDatabase(feed);
+        if (persistedFeed) {
+            feedStore.addFeedEntry(persistedFeed);
+        }
+    }
 }
 
 /**
