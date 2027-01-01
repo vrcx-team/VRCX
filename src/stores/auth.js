@@ -338,23 +338,19 @@ export const useAuthStore = defineStore('Auth', () => {
                     }
 
                     const savedCredentials = JSON.parse(await configRepository.getString('savedCredentials', '{}'));
-                    for (const userId in savedCredentials) {
-                        if (!savedCredentials[userId].loginParams.password) continue;
-                        security
-                            .decrypt(savedCredentials[userId].loginParams.password, value)
-                            .then(async (pt) => {
-                                credentialsToSave.value = {
-                                    username: savedCredentials[userId].loginParams.username,
-                                    password: pt
-                                };
-                                await updateStoredUser(savedCredentials[userId].user);
-                                await configRepository.setBool('enablePrimaryPassword', false);
-                            })
-                            .catch(async () => {
-                                advancedSettingsStore.setEnablePrimaryPassword(true);
-                                advancedSettingsStore.setEnablePrimaryPasswordConfigRepository(true);
-                            });
+                    try {
+                        for (const userId in savedCredentials) {
+                            const { loginParams } = savedCredentials[userId];
+                            // old versions could leave some passwords unencrypted, hex of 12 byte iv + 16 byte tag at least
+                            if (!/^[0-9a-f]{56,}$/.test(loginParams.password)) continue;
+                            loginParams.password = await security.decrypt(loginParams.password, value);
+                        }
+                    } catch (err) {
+                        toast.error(t('message.auth.incorrect_primary_password'));
+                        throw err;
                     }
+                    await configRepository.setString('savedCredentials', JSON.stringify(savedCredentials));
+                    await configRepository.setBool('enablePrimaryPassword', false);
                 })
                 .catch((err) => {
                     console.error(err);
