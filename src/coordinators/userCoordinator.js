@@ -217,10 +217,11 @@ export function applyUser(json) {
             ref.$customTag = '';
             ref.$customTagColour = '';
         }
+        const { playerList } = locationStore.lastLocation;
         const { deletedCount } = evictMapCache(
             cachedUsers,
             friendStore.friends.size + 300,
-            (_value, key) => friendStore.friends.has(key),
+            (_value, key) => friendStore.friends.has(key) || playerList.has(key) || key === currentUser.id,
             { logLabel: 'User cache cleanup' }
         );
         if (deletedCount > 0) {
