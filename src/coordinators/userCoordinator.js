@@ -384,7 +384,7 @@ export function showUserDialog(userId) {
     }
     D.id = userId;
     D.ref = userStore.cachedUsers.get(userId) ?? {};
-    D.friend = friendStore.friends.get(userId) ?? {};
+    D.friend = friendStore.friends.get(userId);
     D.isFriend = Boolean(D.friend);
     D.incomingRequest = false;
     D.outgoingRequest = false;
