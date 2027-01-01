@@ -120,9 +120,14 @@ const avatarFavorites = {
         return data;
     },
 
-    clearAvatarHistory() {
-        sqliteService.executeNonQuery(`DELETE FROM ${dbVars.userPrefix}_avatar_history`);
-        sqliteService.executeNonQuery('DELETE FROM cache_avatar');
+    async clearAvatarHistory() {
+        // cache_avatar also holds the details of local favorites and of other accounts' history
+        await sqliteService.executeNonQuery(
+            `DELETE FROM cache_avatar
+            WHERE id IN (SELECT avatar_id FROM ${dbVars.userPrefix}_avatar_history)
+            AND id NOT IN (SELECT avatar_id FROM favorite_avatar)`
+        );
+        await sqliteService.executeNonQuery(`DELETE FROM ${dbVars.userPrefix}_avatar_history`);
     },
 
     addAvatarToFavorites(avatarId, groupName) {
