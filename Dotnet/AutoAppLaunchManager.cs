@@ -209,6 +209,8 @@ namespace VRCX
                 while (Process32Next(snapshot, ref procEntry));
             }
 
+            WinApi.CloseHandle(snapshot);
+
             return pids;
         }
 
