@@ -11,7 +11,7 @@
                     <Spinner v-if="loading" />
                     <RefreshCw v-else />
                 </Button>
-                <Button size="sm" variant="outline" @click="$emit('select-all', tableData.data)">{{
+                <Button size="sm" variant="outline" @click="$emit('select-all', filteredRows)">{{
                     t('dialog.group_member_moderation.select_all')
                 }}</Button>
                 <span class="text-sm mx-1.5">{{ tableData.data.length }}</span>
