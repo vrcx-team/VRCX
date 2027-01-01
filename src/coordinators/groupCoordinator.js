@@ -357,6 +357,8 @@ export function showGroupDialog(groupId, options = {}) {
 export function clearGroupMemberModerationDialog() {
     const groupStore = useGroupStore();
     const D = groupStore.groupMemberModeration;
+    D.selectedUsers = {};
+    D.selectedUsersArray = [];
     D.tables.members.data = [];
     D.tables.members.pageIndex = 0;
     D.tables.bans.data = [];

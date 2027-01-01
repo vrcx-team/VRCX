@@ -78,6 +78,21 @@ describe('showGroupMemberModerationDialog', () => {
         expect(mocks.groupStore.groupMemberModeration.openWithHistoryUser).toBeNull();
     });
 
+    test('keeps the selection on breadcrumb Back but clears it when switching groups', () => {
+        mocks.fetchGroup.mockReturnValue(new Promise(() => {}));
+        const dialog = mocks.groupStore.groupMemberModeration;
+        const user = { userId: 'usr_1', displayName: 'Alex' };
+        dialog.selectedUsers = { [user.userId]: user };
+        dialog.selectedUsersArray = [user];
+
+        showGroupMemberModerationDialog('grp_a');
+        expect(dialog.selectedUsersArray).toEqual([user]);
+
+        showGroupMemberModerationDialog('grp_b');
+        expect(dialog.selectedUsers).toEqual({});
+        expect(dialog.selectedUsersArray).toEqual([]);
+    });
+
     test('opening another group resets the log filters and invalidates a running logs load', () => {
         mocks.fetchGroup.mockReturnValue(new Promise(() => {}));
         const { tables } = mocks.groupStore.groupMemberModeration;
