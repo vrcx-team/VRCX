@@ -275,10 +275,6 @@ export const useChartsStore = defineStore('Charts', () => {
             mutualGraphStatus.friendSignature = friendCount.value;
             mutualGraphStatus.needsRefetch = false;
 
-            // Write meta first so saveMutualGraphSnapshot's DELETE
-            // uses up-to-date opted_out flags to decide what to preserve.
-            // If this fails, we must NOT proceed with snapshot save because
-            // the DELETE would use stale meta and corrupt data.
             if (metaEntries.size > 0) {
                 await database.bulkUpsertMutualGraphMeta(metaEntries);
             }
@@ -298,7 +294,11 @@ export const useChartsStore = defineStore('Charts', () => {
 
                     entries.set(normalizedFriendId, ids);
                 });
-                await database.saveMutualGraphSnapshot(entries);
+                const friendIds = [];
+                for (const friend of friendSnapshot) {
+                    if (friend?.id) friendIds.push(friend.id);
+                }
+                await database.saveMutualGraphSnapshot(entries, friendIds);
             } catch (persistErr) {
                 console.error('[MutualNetworkGraph] Failed to cache data', persistErr);
             }

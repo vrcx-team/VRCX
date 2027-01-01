@@ -1117,6 +1117,20 @@
         renderGraph(graph);
     }
 
+    function buildMutualMapFromSnapshot(snapshot) {
+        const mutualMap = new Map();
+        for (const [friendId, mutualIds] of snapshot) {
+            if (!friendId) continue;
+            const friend = friends.value?.get(friendId) || { id: friendId, ref: cachedUsers.get(friendId) };
+            const mutuals = [];
+            for (const id of mutualIds) {
+                if (id !== 'usr_00000000-0000-0000-0000-000000000000') mutuals.push({ id });
+            }
+            mutualMap.set(friendId, { friend, mutuals });
+        }
+        return mutualMap;
+    }
+
     async function loadGraphFromDatabase() {
         if (!watchState.isLoggedIn || !currentUser.value?.id) return;
         if (!watchState.isFriendsLoaded) return;
@@ -1148,21 +1162,7 @@
                 return;
             }
 
-            const mutualMap = new Map();
-            snapshot.forEach((mutualIds, friendId) => {
-                if (!friendId) return;
-                const friendEntry = friends.value?.get ? friends.value.get(friendId) : undefined;
-                const fallbackRef = friendEntry?.ref || cachedUsers.get(friendId);
-
-                let normalizedMutuals = Array.isArray(mutualIds) ? mutualIds : [];
-                normalizedMutuals = normalizedMutuals.filter((id) => id != 'usr_00000000-0000-0000-0000-000000000000');
-
-                mutualMap.set(friendId, {
-                    friend: friendEntry || (fallbackRef ? { id: friendId, ref: fallbackRef } : { id: friendId }),
-                    mutuals: normalizedMutuals.map((id) => ({ id }))
-                });
-            });
-
+            const mutualMap = buildMutualMapFromSnapshot(snapshot);
             if (!mutualMap.size) {
                 await promptInitialFetch();
                 return;
@@ -1216,9 +1216,19 @@
     async function startFetch() {
         if (isFetching.value) return;
         if (isOptOut.value && !(await promptEnableMutualFriendsSharing())) return;
-        const mutualMap = await chartsStore.fetchMutualGraph();
-        if (!mutualMap) return;
+        const fetchedMap = await chartsStore.fetchMutualGraph();
+        if (!fetchedMap) return;
         try {
+            const [snapshot, meta] = await Promise.all([
+                database.getMutualGraphSnapshot(),
+                database.getMutualGraphMeta()
+            ]);
+            graphMeta.value = meta;
+            // Saved links fill in friends that failed to fetch
+            const mutualMap = buildMutualMapFromSnapshot(snapshot);
+            for (const [friendId, entry] of fetchedMap) {
+                mutualMap.set(friendId, entry);
+            }
             await applyGraph(mutualMap);
         } catch (err) {
             console.error('[MutualNetworkGraph] Failed to apply graph after fetch', err);
@@ -1299,20 +1309,7 @@
 
             const snapshot = await database.getMutualGraphSnapshot();
             if (snapshot && snapshot.size > 0) {
-                const mutualMap = new Map();
-                snapshot.forEach((mutualIds, fId) => {
-                    if (!fId) return;
-                    const friendEntry = friends.value?.get ? friends.value.get(fId) : undefined;
-                    const fallbackRef = friendEntry?.ref || cachedUsers.get(fId);
-                    let normalizedMutuals = Array.isArray(mutualIds) ? mutualIds : [];
-                    normalizedMutuals = normalizedMutuals.filter(
-                        (id) => id != 'usr_00000000-0000-0000-0000-000000000000'
-                    );
-                    mutualMap.set(fId, {
-                        friend: friendEntry || (fallbackRef ? { id: fId, ref: fallbackRef } : { id: fId }),
-                        mutuals: normalizedMutuals.map((id) => ({ id }))
-                    });
-                });
+                const mutualMap = buildMutualMapFromSnapshot(snapshot);
                 await applyGraph(mutualMap);
             }
         } catch (err) {

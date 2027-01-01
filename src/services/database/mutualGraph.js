@@ -32,29 +32,35 @@ const mutualGraph = {
         return snapshot;
     },
 
-    async saveMutualGraphSnapshot(entries) {
+    /**
+     * Replaces the links of every fetched friend and removes users who are no longer friends.
+     * Friends missing from entries keep their saved links.
+     *
+     * @param {Map<string, string[]>} entries
+     * @param {string[]} friendIds All current friends
+     */
+    async saveMutualGraphSnapshot(entries, friendIds) {
         if (!dbVars.userPrefix) {
             return;
         }
         const friendTable = `${dbVars.userPrefix}_mutual_graph_friends`;
         const linkTable = `${dbVars.userPrefix}_mutual_graph_links`;
-        const metaTable = `${dbVars.userPrefix}_mutual_graph_meta`;
         const pairs = entries instanceof Map ? entries : new Map();
+        let currentFriends = '';
+        for (const friendId of friendIds) {
+            currentFriends += `'${friendId.replace(/'/g, "''")}',`;
+        }
+        currentFriends = currentFriends.slice(0, -1);
         await sqliteService.executeNonQuery('BEGIN');
         try {
+            await sqliteService.executeNonQuery(`DELETE FROM ${linkTable} WHERE friend_id NOT IN (${currentFriends})`);
             await sqliteService.executeNonQuery(
-                `DELETE FROM ${linkTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1)`
-            );
-            await sqliteService.executeNonQuery(
-                `DELETE FROM ${friendTable} WHERE friend_id NOT IN (SELECT friend_id FROM ${metaTable} WHERE opted_out = 1)`
+                `DELETE FROM ${friendTable} WHERE friend_id NOT IN (${currentFriends})`
             );
             if (pairs.size === 0) {
                 await sqliteService.executeNonQuery('COMMIT');
                 return;
             }
-            // Also clean links for friends in the new entries even if they
-            // were previously opted_out. We have fresh data for them now so
-            // old links must not linger.
             let idsToClean = '';
             pairs.forEach((_, friendId) => {
                 if (!friendId) return;
