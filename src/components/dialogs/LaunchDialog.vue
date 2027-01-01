@@ -71,7 +71,7 @@
                     </FieldContent>
                 </Field>
             </FieldGroup>
-            <DialogFooter>
+            <DialogFooter class="sm:flex-wrap">
                 <TooltipWrapper side="top" :content="t('dialog.launch.launch_options')">
                     <Button
                         class="mr-auto"
@@ -83,7 +83,6 @@
                     </Button>
                 </TooltipWrapper>
                 <Button
-                    class="mr-1.5"
                     variant="outline"
                     :disabled="!checkCanInvite(launchDialog.location)"
                     @click="showInviteDialog(launchDialog.location)">
@@ -99,7 +98,6 @@
                 <Button
                     v-else
                     variant="outline"
-                    class="mr-1.25"
                     :disabled="!launchDialog.secureOrShortName"
                     @click="selfInvite(launchDialog.location, launchDialog.shortName)">
                     {{ t('dialog.launch.self_invite') }}
