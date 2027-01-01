@@ -386,8 +386,8 @@ export const useActivityStore = defineStore('Activity', () => {
         try {
             const snapshot = await hydrateSnapshot(userId, true);
 
-            if (!snapshot.sync.updatedAt) {
-                await fullRefresh(snapshot, 90);
+            if (!snapshot.sync.sourceLastCreatedAt) {
+                await fullRefresh(snapshot, Math.max(90, snapshot.sync.cachedRangeDays));
             }
 
             const currentDays = snapshot.sync.cachedRangeDays || 90;
@@ -528,8 +528,11 @@ async function ensureSnapshot(userId, { isSelf, rangeDays, forceRefresh = false 
 
     const job = (async () => {
         const snapshot = await hydrateSnapshot(userId, isSelf);
-        if (forceRefresh || !snapshot.sync.updatedAt) {
+        if (forceRefresh) {
             await fullRefresh(snapshot, rangeDays);
+        } else if (!snapshot.sync.sourceLastCreatedAt) {
+            // no cursor: never built, or built before this user had any events
+            await fullRefresh(snapshot, Math.max(rangeDays, snapshot.sync.cachedRangeDays));
         } else {
             await incrementalRefresh(snapshot);
             if (rangeDays > snapshot.sync.cachedRangeDays) {
@@ -578,10 +581,6 @@ async function fullRefresh(snapshot, rangeDays) {
 }
 
 async function incrementalRefresh(snapshot) {
-    if (!snapshot.sync.sourceLastCreatedAt) {
-        return;
-    }
-
     const sourceItems = await database.getActivitySourceAfterV2({
         userId: snapshot.userId,
         isSelf: snapshot.isSelf,
