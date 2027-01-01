@@ -786,6 +786,9 @@ namespace VRCX
                 return false;
 
             var data = line.Substring(offset + 44);
+            if (data.Length == 0)
+                return false;
+
             data = data.Remove(data.Length - 1);
 
             AppendLog(new[]
@@ -811,6 +814,9 @@ namespace VRCX
                 return false;
 
             var data = line.Substring(offset + 32);
+            if (data.Length == 0)
+                return false;
+
             data = data.Remove(data.Length - 1);
 
             AppendLog(new[]
@@ -832,7 +838,7 @@ namespace VRCX
                 return false;
 
             var pos = line.LastIndexOf(" added URL ", StringComparison.Ordinal);
-            if (pos < 0)
+            if (pos < offset + 5)
                 return false;
 
             var displayName = line.Substring(offset + 5, pos - (offset + 5));
@@ -953,7 +959,7 @@ namespace VRCX
                 return false;
 
             var pos = line.LastIndexOf(" to avatar ", StringComparison.Ordinal);
-            if (pos < 0)
+            if (pos < offset + 22)
                 return false;
 
             var displayName = line.Substring(offset + 22, pos - (offset + 22));
@@ -1216,10 +1222,10 @@ namespace VRCX
                 return true;
 
             var stringData = line.Substring(lineOffset + check.Length);
-            stringData = stringData.Remove(stringData.Length - 1);
+            if (stringData.Length == 0)
+                return true;
 
-            if (stringData.StartsWith("http://127.0.0.1:22500") || stringData.StartsWith("http://localhost:22500"))
-                return true; // ignore own requests
+            stringData = stringData.Remove(stringData.Length - 1);
 
             AppendLog(new[]
             {
@@ -1243,10 +1249,10 @@ namespace VRCX
                 return true;
 
             var imageData = line.Substring(lineOffset + check.Length);
-            imageData = imageData.Remove(imageData.Length - 1);
+            if (imageData.Length == 0)
+                return true;
 
-            if (imageData.StartsWith("http://127.0.0.1:22500") || imageData.StartsWith("http://localhost:22500"))
-                return true; // ignore own requests
+            imageData = imageData.Remove(imageData.Length - 1);
 
             AppendLog(new[]
             {
@@ -1384,6 +1390,9 @@ namespace VRCX
             }
 
             var inventoryIdIndex = info.IndexOf("inv_", StringComparison.Ordinal);
+            if (inventoryIdIndex < 0)
+                return false;
+
             var inventoryId = info.Substring(inventoryIdIndex);
             inventoryId = CleanId.Replace(inventoryId, string.Empty);
 
@@ -1441,10 +1450,11 @@ namespace VRCX
             string userId;
 
             var pos = userInfo.LastIndexOf(" (", StringComparison.Ordinal);
-            if (pos >= 0)
+            var endPos = userInfo.LastIndexOf(')');
+            if (pos >= 0 && endPos > pos)
             {
                 userDisplayName = userInfo.Substring(0, pos);
-                userId = userInfo.Substring(pos + 2, userInfo.LastIndexOf(')') - (pos + 2));
+                userId = userInfo.Substring(pos + 2, endPos - (pos + 2));
                 userId = CleanId.Replace(userId, string.Empty);
             }
             else
