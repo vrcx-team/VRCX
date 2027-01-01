@@ -12,7 +12,7 @@ import {
     parseLocation,
     replaceBioSymbols
 } from '../shared/utils';
-import { getAllUserMemos } from '../coordinators/memoCoordinator';
+import { getAllGroupMemos, getAllUserMemos } from '../coordinators/memoCoordinator';
 import { queryRequest, userRequest, cosmeticsRequest, marketplaceRequest, miscRequest } from '../api';
 import { AppDebug } from '../services/appConfig';
 import { database } from '../services/database';
@@ -479,6 +479,7 @@ export const useUserStore = defineStore('User', () => {
         (isFriendsLoaded) => {
             if (isFriendsLoaded) {
                 getAllUserMemos();
+                getAllGroupMemos();
                 initUserNotes();
             }
         },

@@ -1,6 +1,6 @@
 import { useFriendStore, useUserStore } from '../stores';
 import { database } from '../services/database';
-import { syncFriendSearchIndex } from './searchIndexCoordinator';
+import { syncFriendSearchIndex, syncGroupMemoSearchIndex } from './searchIndexCoordinator';
 
 /**
  * @returns {Promise<void>}
@@ -105,6 +105,50 @@ async function getWorldMemo(worldId) {
     }
 }
 
+/**
+ * @param {string} groupId
+ * @returns
+ */
+async function getGroupMemo(groupId) {
+    try {
+        return await database.getGroupMemo(groupId);
+    } catch (err) {
+        console.error(err);
+        return {
+            groupId: '',
+            editedAt: '',
+            memo: ''
+        };
+    }
+}
+
+/**
+ * @param {string} groupId
+ * @param {string} memo
+ */
+async function saveGroupMemo(groupId, memo) {
+    if (memo) {
+        await database.setGroupMemo({
+            groupId,
+            editedAt: new Date().toJSON(),
+            memo
+        });
+    } else {
+        await database.deleteGroupMemo(groupId);
+    }
+    syncGroupMemoSearchIndex(groupId, memo);
+}
+
+/**
+ * @returns {Promise<void>}
+ */
+async function getAllGroupMemos() {
+    const memos = await database.getAllGroupMemos();
+    for (const memo of memos) {
+        syncGroupMemoSearchIndex(memo.groupId, memo.memo);
+    }
+}
+
 // async function getAvatarMemo(avatarId) {
 //     try {
 //         return await database.getAvatarMemoDB(avatarId);
@@ -123,6 +167,9 @@ export {
     getUserMemo,
     saveUserMemo,
     getAllUserMemos,
-    getWorldMemo
+    getWorldMemo,
+    getGroupMemo,
+    saveGroupMemo,
+    getAllGroupMemos
     // getAvatarMemo
 };

@@ -2134,7 +2134,9 @@
                 "load_more_events": "Load more events",
                 "member_info": "Member Info",
                 "visibility": "Visibility",
-                "short_code": "Short Code"
+                "short_code": "Short Code",
+                "memo": "Memo",
+                "memo_placeholder": "Click to add a memo"
             },
             "posts": {
                 "header": "Posts",

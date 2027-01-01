@@ -41,6 +41,22 @@
             }}</pre>
         </div>
 
+        <!-- Memo card -->
+        <div class="text-xs rounded-xl bg-(--profile-card) p-3">
+            <div
+                class="text-[10px] font-bold uppercase tracking-wide text-muted-foreground mb-2 pb-2 border-b border-border">
+                {{ t('dialog.group.info.memo') }}
+            </div>
+            <InputGroupTextareaField
+                v-model="groupDialog.memo"
+                class="text-xs"
+                :rows="1"
+                :autosize="true"
+                :placeholder="t('dialog.group.info.memo_placeholder')"
+                input-class="resize-none min-h-0"
+                @change="saveGroupMemo(groupDialog.id, groupDialog.memo)" />
+        </div>
+
         <!-- Announcement card -->
         <div class="rounded-xl bg-(--profile-card) p-3">
             <div class="flex items-center justify-between mb-2 pb-2 border-b border-border">
@@ -207,6 +223,7 @@
 <script setup>
     import { Eye, Image, Pencil, Trash2 } from 'lucide-vue-next';
     import { Button } from '@/components/ui/button';
+    import { InputGroupTextareaField } from '@/components/ui/input-group';
     import { Spinner } from '@/components/ui/spinner';
     import { ref, watch } from 'vue';
     import { storeToRefs } from 'pinia';
@@ -215,6 +232,7 @@
     import { formatDateFilter, hasGroupPermission } from '../../../shared/utils';
     import { loadMoreGroupDialogCalendar } from '../../../coordinators/groupCoordinator';
     import { refreshInstancePlayerCount } from '../../../coordinators/instanceCoordinator';
+    import { saveGroupMemo } from '../../../coordinators/memoCoordinator';
     import { useGalleryStore, useGroupStore } from '../../../stores';
     import { useGroupCalendarEvents } from './useGroupCalendarEvents';
 

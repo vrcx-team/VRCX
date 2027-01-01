@@ -118,7 +118,7 @@ function isPrefixMatch(name, cleanQuery, comparer) {
 let indexedFriends = []; // { id, name, memo, note, imageUrl }
 let indexedAvatars = []; // { id, name, authorId, imageUrl }
 let indexedWorlds = []; // { id, name, authorId, imageUrl }
-let indexedGroups = []; // { id, name, ownerId, imageUrl }
+let indexedGroups = []; // { id, name, ownerId, memo, imageUrl }
 let indexedFavAvatars = []; // { id, name, imageUrl }
 let indexedFavWorlds = []; // { id, name, imageUrl }
 
@@ -228,6 +228,31 @@ function searchItems(cleanQuery, items, type, comparer, ownerKey, ownerId, limit
     return sortAndLimit(results, cleanQuery, comparer, limit);
 }
 
+function searchGroups(query, cleanQuery, comparer, ownerId, limit = 10) {
+    const results = [];
+    for (const ref of indexedGroups) {
+        if (!ref.name) continue;
+        if (ownerId && ref.ownerId !== ownerId) continue;
+        let match = matchName(ref.name, cleanQuery, comparer, ref._normalized);
+        let matchedField = match ? 'name' : null;
+        if (!match && ref.memo && query.length >= 2) {
+            match = localeIncludes(ref.memo, query, comparer);
+            if (match) matchedField = 'memo';
+        }
+        if (match) {
+            results.push({
+                id: ref.id,
+                name: ref.name,
+                type: 'group',
+                imageUrl: ref.imageUrl,
+                memo: ref.memo,
+                matchedField
+            });
+        }
+    }
+    return sortAndLimit(results, cleanQuery, comparer, limit);
+}
+
 function handleSearch(payload) {
     const { seq, query, currentUserId, language } = payload;
 
@@ -261,8 +286,8 @@ function handleSearch(payload) {
     const favAvatars = searchItems(cleanQuery, indexedFavAvatars, 'avatar', comparer, null, null);
     const ownWorlds = searchItems(cleanQuery, indexedWorlds, 'world', comparer, 'authorId', currentUserId);
     const favWorlds = searchItems(cleanQuery, indexedFavWorlds, 'world', comparer, null, null);
-    const ownGroups = searchItems(cleanQuery, indexedGroups, 'group', comparer, 'ownerId', currentUserId);
-    const joinedGroups = searchItems(cleanQuery, indexedGroups, 'group', comparer, null, null);
+    const ownGroups = searchGroups(query, cleanQuery, comparer, currentUserId);
+    const joinedGroups = searchGroups(query, cleanQuery, comparer, null);
 
     // Deduplicate favorites against own
     const ownAvatarIds = new Set(ownAvatars.map((r) => r.id));

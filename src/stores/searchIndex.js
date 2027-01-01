@@ -9,6 +9,7 @@ export const useSearchIndexStore = defineStore('SearchIndex', () => {
     const avatars = new Map();
     const worlds = new Map();
     const groups = new Map();
+    const groupMemos = new Map();
     const favAvatars = new Map();
     const favWorlds = new Map();
 
@@ -148,6 +149,7 @@ export const useSearchIndexStore = defineStore('SearchIndex', () => {
             id: ref.id,
             name: ref.name || '',
             ownerId: ref.ownerId || '',
+            memo: groupMemos.get(ref.id) || '',
             imageUrl: ref.iconUrl || ref.bannerUrl || ''
         };
         const existing = groups.get(ref.id);
@@ -155,6 +157,7 @@ export const useSearchIndexStore = defineStore('SearchIndex', () => {
             existing &&
             existing.name === entry.name &&
             existing.ownerId === entry.ownerId &&
+            existing.memo === entry.memo &&
             existing.imageUrl === entry.imageUrl
         ) {
             return;
@@ -168,6 +171,23 @@ export const useSearchIndexStore = defineStore('SearchIndex', () => {
      */
     function removeGroup(id) {
         if (groups.delete(id)) {
+            version.value++;
+        }
+    }
+
+    /**
+     * @param {string} id
+     * @param {string} memo
+     */
+    function setGroupMemo(id, memo) {
+        if (memo) {
+            groupMemos.set(id, memo);
+        } else {
+            groupMemos.delete(id);
+        }
+        const existing = groups.get(id);
+        if (existing) {
+            existing.memo = memo || '';
             version.value++;
         }
     }
@@ -305,6 +325,7 @@ export const useSearchIndexStore = defineStore('SearchIndex', () => {
 
         upsertGroup,
         removeGroup,
+        setGroupMemo,
         clearGroups,
         rebuildFavoritesFromStore,
         clearFavorites,

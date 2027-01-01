@@ -71,6 +71,14 @@ export function removeGroupSearchIndex(id) {
     useSearchIndexStore().removeGroup(id);
 }
 
+/**
+ * @param {string} groupId
+ * @param {string} memo
+ */
+export function syncGroupMemoSearchIndex(groupId, memo) {
+    useSearchIndexStore().setGroupMemo(groupId, memo);
+}
+
 export function clearGroupSearchIndex() {
     useSearchIndexStore().clearGroups();
 }

@@ -32,6 +32,7 @@ export const useGroupStore = defineStore('Group', () => {
         memberRoles: [],
         lastVisit: '',
         joinCount: 0,
+        memo: '',
         memberFilter: {
             name: 'dialog.group.members.filters.everyone',
             id: null

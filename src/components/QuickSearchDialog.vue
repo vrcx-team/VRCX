@@ -237,7 +237,14 @@
                                     class="size-6 rounded object-cover"
                                     loading="lazy" />
                                 <Users v-else class="size-4" />
-                                <span class="truncate">{{ item.name }}</span>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="truncate">{{ item.name }}</span>
+                                    <span
+                                        v-if="item.matchedField !== 'name' && item.memo"
+                                        class="truncate text-xs text-muted-foreground">
+                                        Memo: {{ item.memo }}
+                                    </span>
+                                </div>
                             </CommandItem>
                         </CommandGroup>
 
@@ -256,7 +263,14 @@
                                     class="size-6 rounded object-cover"
                                     loading="lazy" />
                                 <Users v-else class="size-4" />
-                                <span class="truncate">{{ item.name }}</span>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="truncate">{{ item.name }}</span>
+                                    <span
+                                        v-if="item.matchedField !== 'name' && item.memo"
+                                        class="truncate text-xs text-muted-foreground">
+                                        Memo: {{ item.memo }}
+                                    </span>
+                                </div>
                             </CommandItem>
                         </CommandGroup>
                     </template>

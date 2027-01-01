@@ -134,6 +134,55 @@ const memos = {
         });
     },
 
+    // group memos
+
+    async getGroupMemo(groupId) {
+        var row = {};
+        await sqliteService.execute(
+            (dbRow) => {
+                row = {
+                    groupId: dbRow[0],
+                    editedAt: dbRow[1],
+                    memo: dbRow[2]
+                };
+            },
+            `SELECT * FROM group_memos WHERE group_id = @group_id`,
+            {
+                '@group_id': groupId
+            }
+        );
+        return row;
+    },
+
+    async getAllGroupMemos() {
+        var memos = [];
+        await sqliteService.execute((dbRow) => {
+            var row = {
+                groupId: dbRow[0],
+                memo: dbRow[1]
+            };
+            memos.push(row);
+        }, 'SELECT group_id, memo FROM group_memos');
+        return memos;
+    },
+
+    async setGroupMemo(entry) {
+        await sqliteService.executeNonQuery(
+            `INSERT OR REPLACE INTO group_memos (group_id, edited_at, memo) VALUES (@group_id, @edited_at, @memo)`,
+            {
+                '@group_id': entry.groupId,
+                '@edited_at': entry.editedAt,
+                '@memo': entry.memo
+            }
+        );
+    },
+
+    async deleteGroupMemo(groupId) {
+        await sqliteService.executeNonQuery(`DELETE FROM group_memos WHERE group_id = @group_id`, {
+            '@group_id': groupId
+        });
+    },
+
     // user notes
 
     async addUserNote(note) {

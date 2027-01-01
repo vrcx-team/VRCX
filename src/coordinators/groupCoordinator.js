@@ -19,6 +19,7 @@ import { useNotificationStore } from '../stores/notification';
 import { useUiStore } from '../stores/ui';
 import { useUserStore } from '../stores/user';
 import { useGroupStore } from '../stores/group';
+import { getGroupMemo } from './memoCoordinator';
 import { syncGroupSearchIndex, removeGroupSearchIndex, clearGroupSearchIndex } from './searchIndexCoordinator';
 import { watchState } from '../services/watchState';
 
@@ -326,6 +327,12 @@ export function showGroupDialog(groupId, options = {}) {
     D.calendar = [];
     D.calendarNextCursor = null;
     D.isCalendarLoadingMore = false;
+    D.memo = '';
+    getGroupMemo(groupId).then((memo) => {
+        if (memo.groupId === D.id) {
+            D.memo = memo.memo;
+        }
+    });
     const loadGroupRequest = groupRequest.getGroup({
         groupId,
         includeRoles: true
