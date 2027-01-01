@@ -6,6 +6,7 @@ using System.Linq;
 using System.Management;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 #if !LINUX
@@ -157,7 +158,9 @@ namespace VRCX
                 if (commandLine.Contains(VrcxLaunchArguments.Overlay))
                     continue; // we aren't an overlay, ignore overlay instances
 
-                var processArguments = ParseArgs(commandLine.Split(' '));
+                var processArguments = ParseArgs(Regex.Matches(commandLine, "(?:\"[^\"]*\"|[^\\s\"])+")
+                    .Select(match => match.Value.Replace("\"", string.Empty))
+                    .ToArray());
                 if (processArguments.ConfigDirectory == launchArguments.ConfigDirectory)
                 {
                     isDuplicateProcessRunning = true;

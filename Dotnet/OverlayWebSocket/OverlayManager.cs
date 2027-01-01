@@ -39,10 +39,8 @@ public class OverlayManager
         if (StartupArgs.LaunchArguments.ConfigDirectory != null)
             args.Add($"{StartupArgs.VrcxLaunchArguments.ConfigDirectoryPrefix}={StartupArgs.LaunchArguments.ConfigDirectory}");
 
-        var startInfo = new ProcessStartInfo
+        var startInfo = new ProcessStartInfo(Environment.ProcessPath, args)
         {
-            FileName = Environment.ProcessPath,
-            Arguments = string.Join(' ', args),
             UseShellExecute = false,
             CreateNoWindow = true,
             WorkingDirectory = Program.BaseDirectory

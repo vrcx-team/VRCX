@@ -98,10 +98,8 @@ namespace VRCX
 
             var vrcxProcess = new Process
             {
-                StartInfo = new ProcessStartInfo
+                StartInfo = new ProcessStartInfo(Path.Join(Program.BaseDirectory, "VRCX.exe"), args)
                 {
-                    FileName = Path.Join(Program.BaseDirectory, "VRCX.exe"),
-                    Arguments = string.Join(' ', args),
                     UseShellExecute = true,
                     WorkingDirectory = Program.BaseDirectory
                 }
