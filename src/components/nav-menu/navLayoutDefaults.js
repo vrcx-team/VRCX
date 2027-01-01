@@ -26,6 +26,7 @@ export function createBaseDefaultNavLayout(t) {
         },
         { type: 'item', key: 'notification' },
         { type: 'item', key: 'my-avatars' },
+        { type: 'item', key: 'tool-gallery' },
         {
             type: 'folder',
             id: 'default-folder-charts',
