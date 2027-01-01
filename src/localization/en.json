@@ -2109,6 +2109,7 @@
             },
             "info": {
                 "header": "Info",
+                "description": "Description",
                 "instances": "Instances",
                 "announcement": "Announcement",
                 "rules": "Rules",

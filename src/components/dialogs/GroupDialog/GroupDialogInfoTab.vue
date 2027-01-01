@@ -34,7 +34,7 @@
         <div class="rounded-xl bg-(--profile-card) p-3">
             <div
                 class="text-[10px] font-bold uppercase tracking-wide text-muted-foreground mb-2 pb-2 border-b border-border">
-                {{ t('dialog.group.info.header') }}
+                {{ t('dialog.group.info.description') }}
             </div>
             <pre class="text-xs font-[inherit]" style="white-space: pre-wrap; max-height: 210px; overflow-y: auto">{{
                 groupDialog.ref.description || '—'
