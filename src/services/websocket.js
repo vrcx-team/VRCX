@@ -26,6 +26,11 @@ let webSocket = null;
 let lastWebSocketMessage = '';
 let webSocketClosedGracefully = true;
 
+const RECONNECT_DELAY = 5000;
+const MAX_RECONNECT_DELAY = 60000;
+let reconnectDelay = RECONNECT_DELAY;
+let reconnectTimer = null;
+
 const refreshOwnedItems = debounce(() => useUserStore().getAllProductPurchases(), 5000);
 
 /**
@@ -47,6 +52,7 @@ export function initWebsocket() {
         method: 'GET'
     })
         .then((json) => {
+            reconnectDelay = RECONNECT_DELAY;
             const args = {
                 json
             };
@@ -56,7 +62,18 @@ export function initWebsocket() {
         })
         .catch((err) => {
             console.error('WebSocket init error:', err);
+            scheduleReconnect();
+            reconnectDelay = Math.min(reconnectDelay * 2, MAX_RECONNECT_DELAY);
         });
+}
+
+function scheduleReconnect() {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = setTimeout(() => {
+        if (watchState.isLoggedIn && watchState.isFriendsLoaded && webSocket === null) {
+            initWebsocket();
+        }
+    }, reconnectDelay);
 }
 
 /**
@@ -98,11 +115,7 @@ function connectWebSocket(token) {
         if (!webSocketClosedGracefully || AppDebug.debugWebSocket) {
             console.log('WebSocket closed', { code, reason });
         }
-        setTimeout(() => {
-            if (watchState.isLoggedIn && watchState.isFriendsLoaded && webSocket === null) {
-                initWebsocket();
-            }
-        }, 5000);
+        scheduleReconnect();
     };
     socket.onerror = () => {
         if (AppDebug.errorNoty) {
