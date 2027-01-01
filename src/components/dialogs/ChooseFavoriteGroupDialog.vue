@@ -6,29 +6,17 @@
             </DialogHeader>
             <div>
                 <span style="display: block; text-align: center">{{ t('dialog.favorite.vrchat_favorites') }}</span>
-                <template v-if="favoriteDialog.currentGroup && favoriteDialog.currentGroup.key">
-                    <Button
-                        variant="outline"
-                        style="width: 100%; white-space: initial"
-                        class="my-1"
-                        @click="deleteFavoriteNoConfirm(favoriteDialog.objectId)">
-                        <Check />{{ favoriteDialog.currentGroup.displayName }} ({{
-                            favoriteDialog.currentGroup.count
-                        }}
-                        / {{ favoriteDialog.currentGroup.capacity }})
-                    </Button>
-                </template>
-                <template v-else>
-                    <Button
-                        variant="outline"
-                        v-for="group in groups"
-                        :key="group.key"
-                        style="width: 100%; white-space: initial"
-                        class="my-1"
-                        @click="addFavorite(group)">
-                        {{ group.displayName }} ({{ group.count }} / {{ group.capacity }})
-                    </Button>
-                </template>
+                <Button
+                    variant="outline"
+                    v-for="group in groups"
+                    :key="group.key"
+                    style="width: 100%; white-space: initial"
+                    class="my-1"
+                    :disabled="loading || (!isCurrentGroup(group) && group.count >= group.capacity)"
+                    @click="selectGroup(group)">
+                    <Check v-if="isCurrentGroup(group)" />{{ group.displayName }} ({{ group.count }} /
+                    {{ group.capacity }})
+                </Button>
             </div>
             <div v-if="favoriteDialog.type === 'friend'" style="margin-top: 20px">
                 <span style="display: block; text-align: center">{{ t('dialog.favorite.local_favorites') }}</span>
@@ -138,6 +126,7 @@
         hasLocalAvatarFavorite,
         localAvatarFavGroupLength,
         deleteFavoriteNoConfirm,
+        updateFavoriteDialog,
         localFriendFavGroupLength,
         hasLocalFriendFavorite
     } = favoriteStore;
@@ -177,17 +166,48 @@
 
     /**
      * @param {object} group
+     * @returns {boolean}
+     */
+    function isCurrentGroup(group) {
+        return favoriteDialog.value.currentGroup?.key === group.key;
+    }
+
+    /**
+     * @param {object} group
      * @returns {void}
      */
-    function addFavorite(group) {
-        const D = favoriteDialog.value;
+    function selectGroup(group) {
+        const { objectId, currentGroup } = favoriteDialog.value;
+        if (isCurrentGroup(group)) {
+            deleteFavoriteNoConfirm(objectId);
+        } else if (currentGroup?.key) {
+            moveFavorite(objectId, currentGroup, group);
+        } else {
+            addFavorite(objectId, group);
+        }
+    }
+
+    /**
+     * @param {string} objectId
+     * @param {object} group
+     * @returns {Promise<object>}
+     */
+    function requestAddFavorite(objectId, group) {
+        return favoriteRequest.addFavorite({
+            type: group.type,
+            favoriteId: objectId,
+            tags: [group.name]
+        });
+    }
+
+    /**
+     * @param {string} objectId
+     * @param {object} group
+     * @returns {void}
+     */
+    function addFavorite(objectId, group) {
         loading.value = true;
-        favoriteRequest
-            .addFavorite({
-                type: group.type,
-                favoriteId: D.objectId,
-                tags: [group.name]
-            })
+        requestAddFavorite(objectId, group)
             .then(() => {
                 isVisible.value = false;
                 toast.success('Favorite added!');
@@ -195,5 +215,32 @@
             .finally(() => {
                 loading.value = false;
             });
+    }
+
+    /**
+     * @param {string} objectId
+     * @param {object} fromGroup
+     * @param {object} toGroup
+     * @returns {Promise<void>}
+     */
+    async function moveFavorite(objectId, fromGroup, toGroup) {
+        loading.value = true;
+        try {
+            await favoriteRequest.deleteFavorite({ objectId });
+            try {
+                await requestAddFavorite(objectId, toGroup);
+            } catch (err) {
+                // put it back so a failed move doesn't lose the favorite
+                await requestAddFavorite(objectId, fromGroup);
+                throw err;
+            }
+            isVisible.value = false;
+            toast.success('Favorite moved!');
+        } catch (err) {
+            console.error('Failed to move favorite:', err);
+            updateFavoriteDialog(objectId);
+        } finally {
+            loading.value = false;
+        }
     }
 </script>
