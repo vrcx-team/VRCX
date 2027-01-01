@@ -278,7 +278,11 @@ export async function addGameLogEntry(gameLog, location) {
             if (gameLogStore.hasNowPlayingProducer()) {
                 break;
             }
-            gameLog.videoUrl = decodeURI(gameLog.videoUrl);
+            try {
+                gameLog.videoUrl = decodeURI(gameLog.videoUrl);
+            } catch {
+                // keep the logged URL when it has an invalid percent escape
+            }
             if (gameLogStore.lastVideoUrl === gameLog.videoUrl) {
                 break;
             }
@@ -541,7 +545,11 @@ async function updateGameLog(dateTill) {
             if (gameLog.type === 'location') {
                 location = gameLog.location;
             }
-            await addGameLogEntry(gameLog, location);
+            try {
+                await addGameLogEntry(gameLog, location);
+            } catch (err) {
+                console.error('Failed to process game log entry:', gameLog, err);
+            }
         }
     });
 }
