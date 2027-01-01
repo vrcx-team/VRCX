@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
+using NLog;
 
 namespace VRCX
 {
@@ -16,12 +17,24 @@ namespace VRCX
     // Couldn't be me... oh wait
     internal class ScreenshotMetadataDatabase
     {
+        private static readonly Logger logger = LogManager.GetCurrentClassLogger();
         private readonly SQLiteConnection _sqlite;
 
         public ScreenshotMetadataDatabase(string databaseLocation)
         {
-            _sqlite = new SQLiteConnection($"Data Source=\"{databaseLocation}\";Version=3;PRAGMA locking_mode=NORMAL;PRAGMA busy_timeout=5000;PRAGMA journal_mode=WAL;PRAGMA optimize=0x10002;", true);
+            _sqlite = new SQLiteConnection($"Data Source=\"{databaseLocation}\";Version=3;", true);
             _sqlite.Open();
+
+            try
+            {
+                using var walCommand = new SQLiteCommand("PRAGMA journal_mode=WAL;", _sqlite);
+                walCommand.ExecuteNonQuery();
+            }
+            catch (SQLiteException e)
+            {
+                logger.Warn(e, "Failed to enable WAL");
+            }
+
             using var cmd = new SQLiteCommand(_sqlite);
             cmd.CommandText = @"CREATE TABLE IF NOT EXISTS cache (
                                     id INTEGER PRIMARY KEY AUTOINCREMENT,

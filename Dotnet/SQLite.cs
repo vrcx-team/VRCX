@@ -5,11 +5,13 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
+using NLog;
 
 namespace VRCX
 {
     public class SQLite
     {
+        private static readonly Logger logger = LogManager.GetCurrentClassLogger();
         public static SQLite Instance;
         private readonly ReaderWriterLockSlim m_ConnectionLock;
         private SQLiteConnection m_Connection;
@@ -34,9 +36,19 @@ namespace VRCX
             if (!string.IsNullOrEmpty(jsonDataSource))
                 dataSource = jsonDataSource;
 
-            m_Connection = new SQLiteConnection($"Data Source=\"{dataSource}\";Version=3;PRAGMA locking_mode=NORMAL;PRAGMA busy_timeout=5000;PRAGMA journal_mode=WAL;PRAGMA optimize=0x10002;", true);
+            m_Connection = new SQLiteConnection($"Data Source=\"{dataSource}\";Version=3;", true);
 
             m_Connection.Open();
+
+            try
+            {
+                using var walCommand = new SQLiteCommand("PRAGMA journal_mode=WAL;", m_Connection);
+                walCommand.ExecuteNonQuery();
+            }
+            catch (SQLiteException e)
+            {
+                logger.Warn(e, "Failed to enable WAL");
+            }
         }
 
         public void Exit()
