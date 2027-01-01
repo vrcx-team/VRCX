@@ -508,17 +508,21 @@ export function showUserDialog(userId) {
                 }
                 if (userId !== currentUser.id && watchState.isFriendsLoaded) {
                     database.getUserStats(D.ref, inCurrentWorld).then(async (ref1) => {
-                        if (ref1.userId === D.id) {
-                            D.lastSeen = ref1.lastSeen;
-                            D.joinCount = ref1.joinCount;
-                            D.timeSpent = ref1.timeSpent;
+                        if (ref1.userId !== D.id) {
+                            return;
                         }
+                        D.lastSeen = ref1.lastSeen;
+                        D.joinCount = ref1.joinCount;
+                        D.timeSpent = ref1.timeSpent;
                         const displayNameMap = ref1.previousDisplayNames;
                         const userNotifications = await database.getFriendLogHistoryForUserId(D.id, [
                             'DisplayName',
                             'Friend',
                             'Unfriend'
                         ]);
+                        if (ref1.userId !== D.id) {
+                            return;
+                        }
                         const dateFriendedInfo = [];
                         for (const notification of userNotifications) {
                             if (notification.userId !== D.id) {
@@ -540,12 +544,10 @@ export function showUserDialog(userId) {
                             D.unFriended = latestFriendedInfo.type === 'Unfriend';
                             D.dateFriended = latestFriendedInfo.created_at;
                         }
-                        displayNameMap.forEach((updated_at, displayName) => {
-                            D.previousDisplayNames.push({
-                                displayName,
-                                updated_at
-                            });
-                        });
+                        D.previousDisplayNames = Array.from(displayNameMap, ([displayName, updated_at]) => ({
+                            displayName,
+                            updated_at
+                        }));
                     });
                     AppApi.GetVRChatUserModeration(currentUser.id, userId).then((result) => {
                         D.avatarModeration = result;
