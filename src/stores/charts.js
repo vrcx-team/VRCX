@@ -9,6 +9,7 @@ import { database } from '../services/database';
 import { useFriendStore } from './friend';
 import { useUserStore } from './user';
 import { userRequest } from '../api';
+import { watchState } from '../services/watchState';
 
 function createDefaultFetchState() {
     return {
@@ -46,6 +47,7 @@ export const useChartsStore = defineStore('Charts', () => {
         needsRefetch: false,
         cancelRequested: false
     });
+    let mutualGraphSession = 0; // changes on logout, results of an older session must not be saved
 
     const friendCount = computed(() => friendStore.friends.size || 0);
     const currentUser = computed(() => userStore.currentUser);
@@ -95,7 +97,16 @@ export const useChartsStore = defineStore('Charts', () => {
         }
     });
 
+    watch(
+        () => watchState.isLoggedIn,
+        (isLoggedIn) => {
+            if (!isLoggedIn) resetMutualGraphState();
+        },
+        { flush: 'sync' }
+    );
+
     function resetMutualGraphState() {
+        mutualGraphSession += 1;
         Object.assign(mutualGraphFetchState, createDefaultFetchState());
         mutualGraphStatus.isFetching = false;
         mutualGraphStatus.hasFetched = false;
@@ -174,8 +185,12 @@ export const useChartsStore = defineStore('Charts', () => {
             return { success: false, mutuals: [], optedOut: false };
         }
 
+        const session = mutualGraphSession;
+        const isLoggedOut = () => session !== mutualGraphSession;
+
         try {
-            const mutuals = await fetchMutualFriendsForUser(friendId);
+            const mutuals = await fetchMutualFriendsForUser(friendId, { isCancelled: isLoggedOut });
+            if (isLoggedOut()) return { success: false, mutuals: [], optedOut: false };
 
             const mutualIds = mutuals.map((entry) => normalizeIdentifier(entry?.id)).filter(isValidMutualIdentifier);
             await database.updateMutualsForFriend(friendId, mutualIds);
@@ -186,7 +201,7 @@ export const useChartsStore = defineStore('Charts', () => {
             return { success: true, mutuals, optedOut: false };
         } catch (err) {
             const status = err?.status;
-            if (status === 403 || status === 404) {
+            if (!isLoggedOut() && (status === 403 || status === 404)) {
                 await database.upsertMutualGraphMeta(friendId, {
                     optedOut: true
                 });
@@ -210,7 +225,9 @@ export const useChartsStore = defineStore('Charts', () => {
             intervalMs: 1000
         });
 
-        const isCancelled = () => mutualGraphStatus.cancelRequested === true;
+        const session = mutualGraphSession;
+        const isLoggedOut = () => session !== mutualGraphSession;
+        const isCancelled = () => isLoggedOut() || mutualGraphStatus.cancelRequested === true;
 
         mutualGraphStatus.isFetching = true;
         mutualGraphStatus.completionNotified = false;
@@ -266,6 +283,7 @@ export const useChartsStore = defineStore('Charts', () => {
                 }
             }
 
+            if (isLoggedOut()) return null;
             if (cancelled) {
                 mutualGraphStatus.hasFetched = false;
                 showInfoMessage(t('view.charts.mutual_friend.messages.fetch_cancelled_graph_not_updated'), 'warning');
@@ -277,6 +295,7 @@ export const useChartsStore = defineStore('Charts', () => {
 
             if (metaEntries.size > 0) {
                 await database.bulkUpsertMutualGraphMeta(metaEntries);
+                if (isLoggedOut()) return null;
             }
 
             try {
@@ -303,14 +322,18 @@ export const useChartsStore = defineStore('Charts', () => {
                 console.error('[MutualNetworkGraph] Failed to cache data', persistErr);
             }
 
+            if (isLoggedOut()) return null;
             markMutualGraphLoaded({ notify: true });
             return mutualMap;
         } catch (err) {
             console.error('[MutualNetworkGraph] fetch aborted', err);
             return null;
         } finally {
-            mutualGraphStatus.isFetching = false;
-            mutualGraphStatus.cancelRequested = false;
+            // after a logout these already belong to the next session
+            if (!isLoggedOut()) {
+                mutualGraphStatus.isFetching = false;
+                mutualGraphStatus.cancelRequested = false;
+            }
         }
     }
 
