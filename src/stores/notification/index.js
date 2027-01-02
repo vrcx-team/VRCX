@@ -625,12 +625,15 @@ export const useNotificationStore = defineStore('Notification', () => {
             return;
         }
         json.id = notificationId;
-        handleNotificationV2({
-            json,
-            params: {
-                notificationId
-            }
-        });
+        // updates can be partial, never create a notification (e.g. a deleted one) from them
+        if (notificationTable.value.data.some((n) => n.id === notificationId)) {
+            handleNotificationV2({
+                json,
+                params: {
+                    notificationId
+                }
+            });
+        }
         if (json.seen) {
             handleNotificationSee(notificationId);
         }
