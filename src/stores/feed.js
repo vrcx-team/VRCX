@@ -14,6 +14,7 @@ export const useFeedStore = defineStore('Feed', () => {
 
     const feedTableData = shallowRef([]);
     const excludedUserNames = new Map();
+    let isSearchResult = false; // feedTableData was loaded with searchLimit instead of maxTableSize
     const feedTable = ref({
         search: '',
         dateFrom: '',
@@ -153,18 +154,19 @@ export const useFeedStore = defineStore('Feed', () => {
             }
             const search = feedTable.value.search.trim();
             const { dateFrom, dateTo, excludedUserIds } = feedTable.value;
-            const rows =
-                search || dateFrom || dateTo
-                    ? await database.searchFeedDatabase(
-                          search,
-                          feedTable.value.filter,
-                          vipList,
-                          vrcxStore.searchLimit,
-                          dateFrom,
-                          dateTo,
-                          excludedUserIds
-                      )
-                    : await database.lookupFeedDatabase(feedTable.value.filter, vipList, undefined, excludedUserIds);
+            const isSearch = Boolean(search || dateFrom || dateTo);
+            const rows = isSearch
+                ? await database.searchFeedDatabase(
+                      search,
+                      feedTable.value.filter,
+                      vipList,
+                      vrcxStore.searchLimit,
+                      dateFrom,
+                      dateTo,
+                      excludedUserIds
+                  )
+                : await database.lookupFeedDatabase(feedTable.value.filter, vipList, undefined, excludedUserIds);
+            isSearchResult = isSearch;
             feedTableData.value = [];
             feedTableData.value = [...feedTableData.value, ...rows];
         } finally {
@@ -203,7 +205,8 @@ export const useFeedStore = defineStore('Feed', () => {
 
     function sweepFeed() {
         const j = feedTableData.value.length;
-        if (j > vrcxStore.maxTableSize + 50) {
+        const limit = isSearchResult ? vrcxStore.searchLimit : vrcxStore.maxTableSize;
+        if (j > limit + 50) {
             feedTableData.value = feedTableData.value.slice(0, -50);
         }
     }
