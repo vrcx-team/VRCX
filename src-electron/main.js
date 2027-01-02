@@ -163,6 +163,10 @@ if (!gotTheLock) {
     app.quit();
 } else {
     app.on('second-instance', (_event, commandLine, _workingDirectory) => {
+        // switchavatar links run in the background
+        if (mainWindow && !commandLine.some((arg) => arg.startsWith(`${VRCX_URI_PREFIX}://switchavatar/`))) {
+            mainWindow.show();
+        }
         if (mainWindow && commandLine.length >= 2) {
             try {
                 mainWindow.webContents.send(
