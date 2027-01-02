@@ -92,6 +92,9 @@ public partial class Merger(SQLiteConnection dbConn, string oldDBName, string ne
         logger.Info("Merging memos into new database...");
         MergeMemos();
 
+        logger.Info("Merging avatar tags into new database...");
+        MergeAvatarTags();
+
         logger.Info("Merging favorites into new database...");
         MergeFavorites();
 
@@ -153,11 +156,20 @@ public partial class Merger(SQLiteConnection dbConn, string oldDBName, string ne
         );
     }
 
+    private void MergeAvatarTags()
+    {
+        MergeTable(
+            table => table == "avatar_tags",
+            [0, 1],
+            (old, existing) => existing ?? old
+        );
+    }
+
     private void MergeFavorites()
     {
         MergeTable(
             table => table == "favorite_print",
-            [1, 2],
+            [1],
             (old, existing) =>
             {
                 if (existing == null)
@@ -258,7 +270,7 @@ public partial class Merger(SQLiteConnection dbConn, string oldDBName, string ne
 
         MergeTable(
             table => table == "gamelog_join_leave",
-            [1, 3],
+            [1, 2, 3],
             (old, existing) =>
             {
                 if (existing != null)
@@ -278,7 +290,7 @@ public partial class Merger(SQLiteConnection dbConn, string oldDBName, string ne
     {
         MergeTable(
             table => userIDRegex.IsMatch(table) &&
-                     (table.EndsWith("_notifications") || table.EndsWith("_moderation")),
+                     (table.EndsWith("_notifications") || table.EndsWith("_notifications_v2") || table.EndsWith("_moderation")),
             [0],
             (old, existing) =>
             {
@@ -325,7 +337,7 @@ public partial class Merger(SQLiteConnection dbConn, string oldDBName, string ne
                 var oldAvatarTime = (old.Length >= 3 && old[2] != null) ? Convert.ToInt64(old[2]) : 0L;
                 var newAvatarTime = (existing.Length >= 3 && existing[2] != null) ? Convert.ToInt64(existing[2]) : 0L;
 
-                if (oldDateTime <= newDateTime)
+                if (oldDateTime > newDateTime)
                 {
                     old.CopyTo(existing, 0);
                 }
@@ -356,9 +368,9 @@ public partial class Merger(SQLiteConnection dbConn, string oldDBName, string ne
             i--;
 
             // Skip friend log current for obvious reasons
-            // Skip notes and mutual friends since they aren't time based
+            // Skip notes, mutual friends and user profiles since they aren't time based
             // Skip activity tables, they're only used for cache data
-            if (table.EndsWith("_friend_log_current") || table.EndsWith("_notes") ||
+            if (table.EndsWith("_friend_log_current") || table.EndsWith("_notes") || table.EndsWith("_user_profile") ||
                 table.EndsWith("_mutual_graph_friends") || table.EndsWith("_mutual_graph_links") || table.EndsWith("_mutual_graph_meta") ||
                 table.Contains("_activity_"))
             {
