@@ -3,6 +3,11 @@ import { dbVars } from '../database';
 import sqliteService from '../sqlite.js';
 
 const gameLog = {
+    /**
+     * Gets the last visited instance, followed by the players who joined or left since then.
+     *
+     * @returns {Promise<object[]>} Oldest first, empty when there was no instance recently
+     */
     async getGamelogDatabase() {
         var gamelogDatabase = [];
         var date = new Date();
@@ -20,92 +25,27 @@ const gameLog = {
                 groupName: dbRow[6]
             };
             gamelogDatabase.push(row);
-        }, `SELECT * FROM gamelog_location WHERE created_at >= date('${dateOffset}') ORDER BY id DESC LIMIT ${dbVars.maxTableSize}`);
-        await sqliteService.execute((dbRow) => {
-            var row = {
-                rowId: dbRow[0],
-                created_at: dbRow[1],
-                type: dbRow[2],
-                displayName: dbRow[3],
-                location: dbRow[4],
-                userId: dbRow[5],
-                time: dbRow[6]
-            };
-            gamelogDatabase.push(row);
-        }, `SELECT * FROM gamelog_join_leave WHERE created_at >= date('${dateOffset}') ORDER BY id DESC LIMIT ${dbVars.maxTableSize}`);
-        await sqliteService.execute((dbRow) => {
-            var row = {
-                rowId: dbRow[0],
-                created_at: dbRow[1],
-                type: 'PortalSpawn',
-                displayName: dbRow[2],
-                location: dbRow[3],
-                userId: dbRow[4],
-                instanceId: dbRow[5],
-                worldName: dbRow[6]
-            };
-            gamelogDatabase.push(row);
-        }, `SELECT * FROM gamelog_portal_spawn WHERE created_at >= date('${dateOffset}') ORDER BY id DESC LIMIT ${dbVars.maxTableSize}`);
-        await sqliteService.execute((dbRow) => {
-            var row = {
-                rowId: dbRow[0],
-                created_at: dbRow[1],
-                type: 'VideoPlay',
-                videoUrl: dbRow[2],
-                videoName: dbRow[3],
-                videoId: dbRow[4],
-                location: dbRow[5],
-                displayName: dbRow[6],
-                userId: dbRow[7]
-            };
-            gamelogDatabase.push(row);
-        }, `SELECT * FROM gamelog_video_play WHERE created_at >= date('${dateOffset}') ORDER BY id DESC LIMIT ${dbVars.maxTableSize}`);
-        await sqliteService.execute((dbRow) => {
-            var row = {
-                rowId: dbRow[0],
-                created_at: dbRow[1],
-                type: dbRow[3],
-                resourceUrl: dbRow[2],
-                location: dbRow[4]
-            };
-            gamelogDatabase.push(row);
-        }, `SELECT * FROM gamelog_resource_load WHERE created_at >= date('${dateOffset}') ORDER BY id DESC LIMIT ${dbVars.maxTableSize}`);
-        await sqliteService.execute((dbRow) => {
-            var row = {
-                rowId: dbRow[0],
-                created_at: dbRow[1],
-                type: 'Event',
-                data: dbRow[2]
-            };
-            gamelogDatabase.push(row);
-        }, `SELECT * FROM gamelog_event WHERE created_at >= date('${dateOffset}') ORDER BY id DESC LIMIT ${dbVars.maxTableSize}`);
-        await sqliteService.execute((dbRow) => {
-            var row = {
-                rowId: dbRow[0],
-                created_at: dbRow[1],
-                type: 'External',
-                message: dbRow[2],
-                displayName: dbRow[3],
-                userId: dbRow[4],
-                location: dbRow[5]
-            };
-            gamelogDatabase.push(row);
-        }, `SELECT * FROM gamelog_external WHERE created_at >= date('${dateOffset}') ORDER BY id DESC LIMIT ${dbVars.maxTableSize}`);
-        var compareByCreatedAt = function (a, b) {
-            var A = a.created_at;
-            var B = b.created_at;
-            if (A < B) {
-                return -1;
-            }
-            if (A > B) {
-                return 1;
-            }
-            return 0;
-        };
-        gamelogDatabase.sort(compareByCreatedAt);
-        if (gamelogDatabase.length > dbVars.maxTableSize) {
-            gamelogDatabase.splice(0, gamelogDatabase.length - dbVars.maxTableSize);
+        }, `SELECT * FROM gamelog_location WHERE created_at >= date('${dateOffset}') ORDER BY created_at DESC, id DESC LIMIT 1`);
+        if (gamelogDatabase.length === 0) {
+            return gamelogDatabase;
         }
+        // sorting by id alone would make SQLite scan the whole table
+        await sqliteService.execute(
+            (dbRow) => {
+                var row = {
+                    rowId: dbRow[0],
+                    created_at: dbRow[1],
+                    type: dbRow[2],
+                    displayName: dbRow[3],
+                    location: dbRow[4],
+                    userId: dbRow[5],
+                    time: dbRow[6]
+                };
+                gamelogDatabase.push(row);
+            },
+            `SELECT * FROM gamelog_join_leave WHERE created_at >= @created_at ORDER BY created_at, id`,
+            { '@created_at': gamelogDatabase[0].created_at }
+        );
         return gamelogDatabase;
     },
 
