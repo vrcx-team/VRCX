@@ -10,11 +10,12 @@ const mocks = vi.hoisted(() => ({
         reindexSortedFriend: vi.fn(),
         updateOnlineFriendCounter: vi.fn()
     },
+    getUser: vi.fn(),
     getWorldName: vi.fn(),
     userStore: { cachedUsers: new Map() }
 }));
 
-vi.mock('../../api', () => ({ userRequest: { getUser: vi.fn() } }));
+vi.mock('../../api', () => ({ userRequest: { getUser: mocks.getUser } }));
 vi.mock('../../services/appConfig', () => ({ AppDebug: {} }));
 vi.mock('../../services/database', () => ({
     database: { addOnlineOfflineToDatabase: mocks.addOnlineOfflineToDatabase }
@@ -23,7 +24,7 @@ vi.mock('../../services/watchState', () => ({ watchState: { isFriendsLoaded: tru
 vi.mock('../../shared/utils', () => ({
     getGroupName: async () => '',
     getWorldName: mocks.getWorldName,
-    isRealInstance: () => true
+    isRealInstance: (location) => location.startsWith('wrld_')
 }));
 vi.mock('../../stores/feed', () => ({ useFeedStore: () => ({ addFeedEntry: vi.fn() }) }));
 vi.mock('../../stores/friend', () => ({ useFriendStore: () => mocks.friendStore }));
@@ -101,5 +102,44 @@ describe('presence events received while a world name loads', () => {
                 .map((feed) => feed.type)
                 .sort()
         ).toEqual(['Offline', 'Online']);
+    });
+});
+
+describe('presence events received before the cached user has the new state', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        mocks.friendStore.friends.clear();
+        mocks.friendStore.pendingOfflineMap.clear();
+        mocks.getWorldName.mockReset().mockResolvedValue('World A');
+    });
+
+    test.each([
+        ['offline', 'active'],
+        ['active', 'offline']
+    ])('moves a friend from %s to %s', async (from, to) => {
+        const ctx = addFriend(from);
+
+        await runUpdateFriendFlow('usr_a', to);
+
+        expect(ctx.state).toBe(to);
+        expect(savedFeed()).toEqual([]);
+    });
+
+    test('logs a friend coming online only after their location was fetched', async () => {
+        const ctx = addFriend('offline');
+        ctx.ref.location = 'offline';
+        ctx.ref.$lastFetch = 0;
+
+        await runUpdateFriendFlow('usr_a', 'online');
+
+        expect(mocks.getUser).toHaveBeenCalledWith({ userId: 'usr_a' });
+        expect(ctx.state).toBe('offline');
+        expect(savedFeed()).toEqual([]);
+
+        ctx.ref.location = 'wrld_a:1';
+        await receive('online');
+
+        expect(ctx.state).toBe('online');
+        expect(savedFeed()).toEqual([expect.objectContaining({ type: 'Online', location: 'wrld_a:1' })]);
     });
 });
