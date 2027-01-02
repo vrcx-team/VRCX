@@ -411,9 +411,7 @@ export const useAuthStore = defineStore('Auth', () => {
     }
 
     function queueSaveCredentials() {
-        if (loginForm.value.saveCredentials) {
-            credentialsToSave.value = {};
-        }
+        credentialsToSave.value = loginForm.value.saveCredentials ? {} : null;
     }
 
     async function migrateStoredUsers() {
@@ -483,6 +481,8 @@ export const useAuthStore = defineStore('Auth', () => {
      */
     async function relogin(user, { shouldTrackLoginNetworkIssueHint = !attemptingAutoLogin.value } = {}) {
         const { loginParams } = user;
+        // left over from a failed or abandoned login, would be stored under this user
+        credentialsToSave.value = null;
         if (user.cookies) {
             await webApiService.setCookies(user.cookies);
         }
@@ -575,6 +575,7 @@ export const useAuthStore = defineStore('Auth', () => {
         await webApiService.clearCookies();
         if (!loginForm.value.loading) {
             loginForm.value.loading = true;
+            credentialsToSave.value = null;
             resetLoginNetworkIssueHintStateIfCredentialsChanged({
                 username: loginForm.value.username,
                 password: loginForm.value.password,
