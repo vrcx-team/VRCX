@@ -55,12 +55,13 @@ export function clearVRCXCache() {
             removeWorldFromCache(id);
         }
     });
+    const avatarHistoryIds = new Set(avatarStore.avatarHistory.map((avatar) => avatar.id));
     avatarStore.cachedAvatars.forEach((ref, id) => {
         if (
             !favoriteStore.getCachedFavoritesByObjectId(id) &&
             ref.authorId !== userStore.currentUser.id &&
             !favoriteStore.localAvatarFavoritesList.includes(id) &&
-            !avatarStore.avatarHistory.includes(id)
+            !avatarHistoryIds.has(id)
         ) {
             removeAvatarFromCache(id);
         }
