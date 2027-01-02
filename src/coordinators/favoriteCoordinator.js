@@ -752,7 +752,7 @@ export function removeLocalAvatarFavorite(avatarId, group) {
         }
     }
     if (!avatarInFavorites) {
-        if (!avatarStore.avatarHistory.includes(avatarId)) {
+        if (!avatarStore.avatarHistory.some((avatar) => avatar.id === avatarId)) {
             database.removeAvatarFromCache(avatarId);
         }
     }
@@ -817,7 +817,7 @@ export function deleteLocalAvatarFavoriteGroup(group) {
             }
         }
         if (!avatarInFavorites) {
-            if (!avatarStore.avatarHistory.includes(id)) {
+            if (!avatarStore.avatarHistory.some((avatar) => avatar.id === id)) {
                 database.removeAvatarFromCache(id);
             }
         }
