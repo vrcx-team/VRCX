@@ -377,14 +377,14 @@ export const useVrcxStore = defineStore('Vrcx', () => {
      * @param json
      */
     async function ipcEvent(json) {
-        if (!watchState.isLoggedIn) {
-            return;
-        }
         let data;
         try {
             data = JSON.parse(json);
         } catch {
             console.log(`IPC invalid JSON, ${json}`);
+            return;
+        }
+        if (!watchState.isLoggedIn && data.type !== 'LaunchCommand') {
             return;
         }
 
@@ -549,6 +549,10 @@ export const useVrcxStore = defineStore('Vrcx', () => {
      */
     function eventLaunchCommand(input) {
         if (!watchState.isLoggedIn) {
+            // commands need a login, but launching VRCX again should still show the window
+            if (!input.startsWith('switchavatar/')) {
+                AppApi.FocusWindow();
+            }
             return;
         }
         console.log('LaunchCommand:', input);
