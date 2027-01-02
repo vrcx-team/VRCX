@@ -1041,10 +1041,25 @@ export const useInstanceStore = defineStore('Instance', () => {
         D.instances = rooms;
     }
 
+    function announceQueue(state, instanceId, ref) {
+        AppApi.SendIpc(
+            'InstanceQueue',
+            JSON.stringify({
+                state,
+                location: instanceId,
+                position: ref?.position ?? 0,
+                queueSize: ref?.queueSize ?? 0,
+                worldName: ref?.$worldName ?? '',
+                groupName: ref?.$groupName ?? ''
+            })
+        );
+    }
+
     function removeAllQueuedInstances() {
         queuedInstances.forEach((ref) => {
             toast.info(`Removed instance ${ref.$worldName} from queue`);
             toast.dismiss(ref.$msgBox);
+            announceQueue('left', ref.location, ref);
         });
         queuedInstances.clear();
     }
@@ -1058,6 +1073,7 @@ export const useInstanceStore = defineStore('Instance', () => {
             toast.dismiss(ref.$msgBox);
             queuedInstances.delete(instanceId);
         }
+        announceQueue('left', instanceId, ref);
     }
 
     /**
@@ -1073,6 +1089,7 @@ export const useInstanceStore = defineStore('Instance', () => {
                 );
                 toast.dismiss(ref.$msgBox);
                 queuedInstances.delete(ref.location);
+                announceQueue('left', ref.location, ref);
             }
         });
         if (!instanceId) {
@@ -1114,6 +1131,7 @@ export const useInstanceStore = defineStore('Instance', () => {
         const worldName = ref?.$worldName ?? '';
         const location = displayLocation(instanceId, worldName, groupName);
         toast.success(`Instance ready to join ${location}`);
+        announceQueue('ready', instanceId, ref);
         const noty = {
             created_at: new Date().toJSON(),
             type: 'group.queueReady',
@@ -1175,6 +1193,7 @@ export const useInstanceStore = defineStore('Instance', () => {
             }
         );
         queuedInstances.set(instanceId, ref);
+        announceQueue('queued', instanceId, ref);
         // setTimeout(this.instanceQueueTimeout, 3600000);
     }
 
