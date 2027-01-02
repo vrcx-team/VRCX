@@ -318,11 +318,14 @@ export const useVrcxStore = defineStore('Vrcx', () => {
 
     /**
      * @param path
+     * @param {boolean} isBacklog Taken before VRCX started
      */
-    async function processScreenshot(path) {
+    async function processScreenshot(path, isBacklog = false) {
         let newPath = path;
-        if (advancedSettingsStore.screenshotHelper) {
-            const location = parseLocation(locationStore.lastLocation.location);
+        const location = parseLocation(locationStore.lastLocation.location);
+        // the location and player list are only reliable while VRChat is running and in an instance
+        const isLocationKnown = gameStore.isGameRunning && location.tag && !location.isTraveling;
+        if (advancedSettingsStore.screenshotHelper && isLocationKnown) {
             const metadata = {
                 application: 'VRCX',
                 version: 1,
@@ -366,7 +369,7 @@ export const useVrcxStore = defineStore('Vrcx', () => {
             }
             console.log('Screenshot metadata added', newPath);
         }
-        if (advancedSettingsStore.screenshotHelperCopyToClipboard) {
+        if (advancedSettingsStore.screenshotHelperCopyToClipboard && !isBacklog) {
             await AppApi.CopyImageToClipboard(newPath);
             console.log('Screenshot copied to clipboard', newPath);
         }
