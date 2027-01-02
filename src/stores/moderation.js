@@ -165,6 +165,7 @@ export const useModerationStore = defineStore('Moderation', () => {
             if (!ref.$isExpired) {
                 continue;
             }
+            cachedPlayerModerations.delete(ref.id);
             handlePlayerModerationAtDelete({
                 ref,
                 params: {
