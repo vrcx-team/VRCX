@@ -103,9 +103,9 @@
             resizeObserver.value.disconnect();
             resizeObserver.value = null;
         }
-        if (echartsInstance.value) {
-            echartsInstance.value.dispose();
-            echartsInstance.value = null;
+        if (echartsInstance) {
+            echartsInstance.dispose();
+            echartsInstance = null;
         }
     });
 
@@ -140,8 +140,7 @@
 
         const afterInit = () => {
             if (!echartsInstance) {
-                console.error('ECharts instance not initialized');
-                isLoading.value = false;
+                // unmounted in the meantime
                 return;
             }
 
