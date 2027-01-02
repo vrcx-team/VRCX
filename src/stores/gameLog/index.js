@@ -111,6 +111,8 @@ export const useGameLogStore = defineStore('GameLog', () => {
 
     const lastResourceloadUrl = ref('');
 
+    let isSearchResult = false; // gameLogTableData was loaded with searchLimit instead of maxTableSize
+
     // Latest entry ref for GameLog Widget to watch
     const latestGameLogEntry = ref(null);
     let initPromise = Promise.resolve();
@@ -410,6 +412,7 @@ export const useGameLogStore = defineStore('GameLog', () => {
                 row.isFriend = gameLogIsFriend(row);
                 row.isFavorite = gameLogIsFavorite(row);
             }
+            isSearchResult = Boolean(search);
             gameLogTableData.value = rows;
         } finally {
             gameLogTable.value.loading = false;
@@ -484,7 +487,8 @@ export const useGameLogStore = defineStore('GameLog', () => {
 
     function sweepGameLog() {
         const j = gameLogTableData.value.length;
-        if (j > vrcxStore.maxTableSize + 50) {
+        const limit = isSearchResult ? vrcxStore.searchLimit : vrcxStore.maxTableSize;
+        if (j > limit + 50) {
             gameLogTableData.value = gameLogTableData.value.slice(0, -50);
         }
     }
