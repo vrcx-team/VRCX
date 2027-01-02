@@ -130,8 +130,9 @@ export async function tryLoadPlayerList() {
  *
  * @param {object} gameLog
  * @param {string} location
+ * @param {boolean} isBacklog
  */
-export async function addGameLogEntry(gameLog, location) {
+export async function addGameLogEntry(gameLog, location, isBacklog = false) {
     const gameLogStore = useGameLogStore();
     const locationStore = useLocationStore();
     const instanceStore = useInstanceStore();
@@ -305,7 +306,7 @@ export async function addGameLogEntry(gameLog, location) {
             persistedEntryPromise = database.addGamelogResourceLoadToDatabase(entry);
             break;
         case 'screenshot':
-            vrcxStore.processScreenshot(gameLog.screenshotPath);
+            vrcxStore.processScreenshot(gameLog.screenshotPath, isBacklog);
             break;
         case 'api-request':
             logWebRequest('[GAMELOG API]', gameLog.url);
@@ -546,7 +547,7 @@ async function updateGameLog(dateTill) {
                 location = gameLog.location;
             }
             try {
-                await addGameLogEntry(gameLog, location);
+                await addGameLogEntry(gameLog, location, true);
             } catch (err) {
                 console.error('Failed to process game log entry:', gameLog, err);
             }
