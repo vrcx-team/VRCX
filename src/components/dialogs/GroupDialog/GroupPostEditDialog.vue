@@ -82,10 +82,10 @@
                     <Field>
                         <FieldLabel>{{ t('dialog.group_post_edit.image') }}</FieldLabel>
                         <FieldContent>
-                            <template v-if="gallerySelectDialog.selectedFileId">
+                            <template v-if="groupPostEditDialog.imageId">
                                 <div class="mr-1.5" style="display: inline-block; flex: none">
                                     <img
-                                        :src="gallerySelectDialog.selectedImageUrl"
+                                        :src="groupPostEditDialog.imageUrl"
                                         style="
                                             flex: none;
                                             width: 60px;
@@ -93,13 +93,9 @@
                                             border-radius: var(--radius-md);
                                             object-fit: cover;
                                         "
-                                        @click="showFullscreenImageDialog(gallerySelectDialog.selectedImageUrl)"
+                                        @click="showFullscreenImageDialog(groupPostEditDialog.imageUrl)"
                                         loading="lazy" />
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        style="vertical-align: top"
-                                        @click="clearImageGallerySelect">
+                                    <Button size="sm" variant="outline" style="vertical-align: top" @click="clearImage">
                                         {{ t('dialog.invite_message.clear_selected_image') }}
                                     </Button>
                                 </div>
@@ -128,7 +124,9 @@
                 </div>
             </DialogFooter>
 
-            <GallerySelectDialog :gallery-select-dialog="gallerySelectDialog" />
+            <GallerySelectDialog
+                :gallery-select-dialog="gallerySelectDialog"
+                @select-image="handleGalleryImageSelect" />
         </DialogContent>
     </Dialog>
 </template>
@@ -154,8 +152,7 @@
         dialogData: {
             type: Object,
             required: true
-        },
-        selectedGalleryFile: { type: Object, default: () => ({}) }
+        }
     });
 
     const emit = defineEmits(['update:dialogData']);
@@ -201,9 +198,24 @@
     }
 
     function showGallerySelectDialog() {
-        const D = gallerySelectDialog.value;
-        D.visible = true;
+        const D = groupPostEditDialog.value;
+        gallerySelectDialog.value = {
+            visible: true,
+            selectedFileId: D.imageId,
+            selectedImageUrl: D.imageUrl,
+            isIconGallerySelectDialog: false
+        };
     }
+
+    function handleGalleryImageSelect({ fileId, imageUrl }) {
+        groupPostEditDialog.value.imageId = fileId;
+        groupPostEditDialog.value.imageUrl = imageUrl;
+    }
+
+    function clearImage() {
+        handleGalleryImageSelect({ fileId: '', imageUrl: '' });
+    }
+
     async function refreshGalleryTable() {
         const params = {
             n: 100,
@@ -231,11 +243,8 @@
             text: D.text,
             roleIds: D.roleIds,
             visibility: D.visibility,
-            imageId: null
+            imageId: D.imageId || null
         };
-        if (gallerySelectDialog.value.selectedFileId) {
-            params.imageId = gallerySelectDialog.value.selectedFileId;
-        }
         groupRequest.editGroupPost(params).then((args) => {
             handleGroupPost(args);
             toast.success('Group post edited');
@@ -255,20 +264,12 @@
             roleIds: D.roleIds,
             visibility: D.visibility,
             sendNotification: D.sendNotification,
-            imageId: null
+            imageId: D.imageId || null
         };
-        if (gallerySelectDialog.value.selectedFileId) {
-            params.imageId = gallerySelectDialog.value.selectedFileId;
-        }
         groupRequest.createGroupPost(params).then((args) => {
             handleGroupPost(args);
             toast.success('Group post created');
         });
         D.visible = false;
-    }
-    function clearImageGallerySelect() {
-        const D = gallerySelectDialog.value;
-        D.selectedFileId = '';
-        D.selectedImageUrl = '';
     }
 </script>

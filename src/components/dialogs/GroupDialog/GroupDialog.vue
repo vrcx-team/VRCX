@@ -645,7 +645,7 @@
                 </template>
             </TabsUnderline>
         </div>
-        <GroupPostEditDialog :dialog-data="groupPostEditDialog" :selected-gallery-file="selectedGalleryFile" />
+        <GroupPostEditDialog :dialog-data="groupPostEditDialog" />
         <GroupTransferDialog :dialog-data="groupTransferDialog" @close="groupTransferDialog.visible = false" />
     </div>
 </template>
@@ -821,10 +821,6 @@
     const photosTabRef = ref(null);
     const storeTabRef = ref(null);
 
-    const selectedGalleryFile = ref({
-        selectedFileId: '',
-        selectedImageUrl: ''
-    });
     const groupPostEditDialog = reactive({
         visible: false,
         groupRef: {},
@@ -834,7 +830,9 @@
         visibility: 'group',
         roleIds: [],
         postId: '',
-        groupId: ''
+        groupId: '',
+        imageId: '',
+        imageUrl: ''
     });
 
     watch(
@@ -996,10 +994,8 @@
         D.roleIds = [];
         D.postId = '';
         D.groupId = groupId;
-        selectedGalleryFile.value = {
-            selectedFileId: '',
-            selectedImageUrl: ''
-        };
+        D.imageId = '';
+        D.imageUrl = '';
 
         if (post) {
             D.title = post.title;
@@ -1007,10 +1003,8 @@
             D.visibility = post.visibility;
             D.roleIds = post.roleIds;
             D.postId = post.id;
-            selectedGalleryFile.value = {
-                selectedFileId: post.imageId,
-                selectedImageUrl: post.imageUrl
-            };
+            D.imageId = post.imageId;
+            D.imageUrl = post.imageUrl;
         }
         queryRequest.fetch('group.dialog', { groupId }).then((args) => {
             D.groupRef = args.ref;
