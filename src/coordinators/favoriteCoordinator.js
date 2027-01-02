@@ -1070,21 +1070,44 @@ export function removeLocalFriendFavorite(userId, group) {
 }
 
 /**
+ * Renames or removes a local friend group in every setting that refers to it.
+ *
+ * @param {string} group
+ * @param {string} [newName] Omitted when the group was deleted
+ */
+function updateLocalFriendGroupSettings(group, newName) {
+    const generalSettingsStore = useGeneralSettingsStore();
+    const appearanceSettingsStore = useAppearanceSettingsStore();
+    const key = `local:${group}`;
+
+    const update = (groups, setGroups) => {
+        if (groups.includes(key)) {
+            setGroups(
+                newName ? groups.map((k) => (k === key ? `local:${newName}` : k)) : groups.filter((k) => k !== key)
+            );
+        }
+    };
+
+    update(generalSettingsStore.localFavoriteFriendsGroups, generalSettingsStore.setLocalFavoriteFriendsGroups);
+    update(generalSettingsStore.autoAcceptInviteGroups, generalSettingsStore.setAutoAcceptInviteGroups);
+    // no groups means any friend counts as company, so keep the key of a deleted group if it is the only one
+    if (newName || generalSettingsStore.autoStateChangeGroups.length > 1) {
+        update(generalSettingsStore.autoStateChangeGroups, generalSettingsStore.setAutoStateChangeGroups);
+    }
+    update(appearanceSettingsStore.sidebarFavoriteGroups, appearanceSettingsStore.setSidebarFavoriteGroups);
+    update(appearanceSettingsStore.sidebarFavoriteGroupOrder, appearanceSettingsStore.setSidebarFavoriteGroupOrder);
+}
+
+/**
  * @param {string} group
  */
 export function deleteLocalFriendFavoriteGroup(group) {
     const favoriteStore = useFavoriteStore();
     const friendStore = useFriendStore();
-    const generalSettingsStore = useGeneralSettingsStore();
 
     delete favoriteStore.localFriendFavorites[group];
     database.deleteFriendFavoriteGroup(group);
-    const key = `local:${group}`;
-    if (generalSettingsStore.localFavoriteFriendsGroups.includes(key)) {
-        generalSettingsStore.setLocalFavoriteFriendsGroups(
-            generalSettingsStore.localFavoriteFriendsGroups.filter((k) => k !== key)
-        );
-    }
+    updateLocalFriendGroupSettings(group);
     friendStore.updateLocalFavoriteFriends();
 }
 
@@ -1120,7 +1143,6 @@ export async function getLocalFriendFavorites() {
  */
 export function renameLocalFriendFavoriteGroup(newName, group) {
     const favoriteStore = useFavoriteStore();
-    const generalSettingsStore = useGeneralSettingsStore();
     const { t } = i18n.global;
     if (favoriteStore.localFriendFavoriteGroups.includes(newName)) {
         toast.error(
@@ -1133,13 +1155,7 @@ export function renameLocalFriendFavoriteGroup(newName, group) {
     favoriteStore.localFriendFavorites[newName] = favoriteStore.localFriendFavorites[group];
     delete favoriteStore.localFriendFavorites[group];
     database.renameFriendFavoriteGroup(newName, group);
-    const oldKey = `local:${group}`;
-    const idx = generalSettingsStore.localFavoriteFriendsGroups.indexOf(oldKey);
-    if (idx !== -1) {
-        const updated = [...generalSettingsStore.localFavoriteFriendsGroups];
-        updated[idx] = `local:${newName}`;
-        generalSettingsStore.setLocalFavoriteFriendsGroups(updated);
-    }
+    updateLocalFriendGroupSettings(group, newName);
 }
 
 // --- Sort / Init ---
