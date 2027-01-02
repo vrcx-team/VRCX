@@ -24,8 +24,9 @@ export async function runLogoutFlow() {
     const userStore = useUserStore();
     const notificationStore = useNotificationStore();
     const t = i18n.global.t;
+    const wasLoggedIn = watchState.isLoggedIn;
 
-    if (watchState.isLoggedIn) {
+    if (wasLoggedIn) {
         new Noty({
             type: 'success',
             text: t('message.auth.logout_greeting', {
@@ -39,7 +40,10 @@ export async function runLogoutFlow() {
     watchState.isFriendsLoaded = false;
     watchState.isFavoritesLoaded = false;
     notificationStore.setNotificationInitStatus(false);
-    await authStore.updateStoredUser(userStore.currentUser);
+    if (wasLoggedIn) {
+        // after a failed login currentUser is still the previous user, but the cookies are not theirs
+        await authStore.updateStoredUser(userStore.currentUser);
+    }
     webApiService.clearCookies();
     authStore.loginForm.lastUserLoggedIn = '';
     await configRepository.remove('lastUserLoggedIn');
