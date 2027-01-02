@@ -462,9 +462,17 @@ export const useNotificationStore = defineStore('Notification', () => {
                         shouldRetry: (err) => err?.status === 429 || (err?.message || '').includes('429')
                     }
                 );
-            } catch {
+            } catch (err) {
                 console.warn('Failed to mark notification as seen:', id);
-                if (version >= 2) {
+                const status = err?.status;
+                if (!status || status === 401 || status === 429 || status >= 500) {
+                    // temporary failure, it's still active and unseen on the server
+                    seenIds.delete(id);
+                    const ref = notificationTable.value.data.find((n) => n.id === id);
+                    if (ref && !ref.seen && !unseenNotifications.value.includes(id)) {
+                        unseenNotifications.value.push(id);
+                    }
+                } else if (version >= 2) {
                     handleNotificationV2Hide(id);
                 }
             }
